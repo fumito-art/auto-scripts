@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>からだ作戦室</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="ジョグと自宅筋トレの記録アプリ。記録と写真は端末の中だけに保存します。">
+<meta name="theme-color" content="#b2371f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="からだ作戦室">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script><script src="store.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17100e);--ink:light-dark(#1c1412,#f7efec);--sub:light-dark(#6a5853,#bda9a2);--soft:light-dark(#f6efec,#261a17);--line:light-dark(#e2d5d0,#43302a);--track:light-dark(#b2371f,#9a2f1a);--deep:light-dark(#932a15,#7a2413);--red:light-dark(#b2371f,#ff8468);--tape:#ffd02e;--num:'Barlow Condensed','Zen Kaku Gothic New','Hiragino Sans',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Zen Kaku Gothic New','Hiragino Sans','Noto Sans CJK JP',sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}h2{font-size:21px;font-weight:900;line-height:1.3}h3{font-size:17px;font-weight:700;line-height:1.35}
+small,.s{font-size:14px;color:var(--sub)}b.n,.n{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.w{width:100%;max-width:760px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;background:var(--soft);padding:8px 14px;font-weight:700;cursor:pointer;touch-action:manipulation}
+button.p{background:var(--track);color:#fff}button.y{background:var(--tape);color:#1c1412}button.q{background:none;text-decoration:underline;text-underline-offset:3px;padding:8px 4px}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:46px;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+claude-header{display:flex;align-items:center;gap:8px;min-height:48px;--claude-color:#fff;--claude-background:transparent}
+.top{background:var(--track);color:#fff;padding-top:env(safe-area-inset-top,0px);position:sticky;top:0;z-index:5}
+.top h1{font-size:17px;font-weight:900;flex:1}.top button{background:none;color:#fff;padding:8px;display:flex}
+#msg{background:var(--tape);color:#1c1412;font-size:14px;font-weight:700;padding:8px 0}
+main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+</style>
+<div class="top"><claude-header class="w"><h1>からだ作戦室</h1><button id="gear" aria-label="設定"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></claude-header></div>
+<div id="msg" hidden><div class="w"></div></div>
+<style>
+#inst{background:var(--tape);color:#1c1412;padding:14px 0}#inst ol{font-size:15px}
+#gmap{height:300px;background:var(--soft);z-index:0}.gw{position:relative}#center{position:absolute;right:12px;bottom:28px;z-index:2;background:var(--tape);color:#1c1412}
+#lock{position:fixed;inset:0;background:#000;color:#fff;z-index:20;display:grid;place-content:center;text-align:center;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none}#lock b{font:700 clamp(84px,27vw,130px)/1 var(--num)}#lock span{font:700 44px/1.15 var(--num)}#lock p{margin-top:40px;padding:14px 26px;border:2px solid #777;border-radius:8px}#lock.h p{background:var(--tape);color:#1c1412;border-color:var(--tape)}
+#hmap{height:56vh;border-radius:8px;margin:10px 0;z-index:0}
+</style>
+<div id="inst" hidden><div class="w"><b>先にホーム画面へ追加しましょう</b><ol><li>Safariの共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面のアイコンから開く</li></ol><p style="font-size:14px;margin-top:6px">ここで付けた記録は、追加したアプリには引き継がれません。</p></div></div>
+<main>
+
+<!-- 今日 -->
+<section id="v-today">
+<style>
+.hero{background:var(--track);color:#fff;padding:4px 0 22px}
+.hero .d{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:500}
+.hero h2{font-size:34px;line-height:1.1;margin:6px 0 2px}
+#track{display:block;width:100%;max-width:560px;margin:10px auto 4px}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px;margin:0 auto 16px;text-align:center;font-size:14px;line-height:1.3}
+.lanes b{display:block;font:700 24px/1.1 var(--num)}
+.act{display:grid;gap:10px;max-width:560px;margin:auto}.act button:only-child{grid-column:1/-1}.act button{min-height:54px;font-size:17px}
+.act .line{background:var(--deep);color:#fff}
+.blk{padding-top:26px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.week div{background:var(--soft);border-radius:8px;text-align:center;padding:7px 0 8px;font-size:13px;line-height:1.35}
+.week .t{outline:2.5px solid var(--ink)}.week .ok{background:var(--track);color:#fff}.week .half{background:var(--tape);color:#1c1412}
+.week b{display:block;font:700 19px/1.2 var(--num)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chk{display:grid;gap:8px;margin-top:10px}.chk button{display:flex;align-items:center;gap:12px;text-align:left;font-weight:500;width:100%}
+.chk i{flex:none;width:24px;height:24px;border:2px solid var(--sub);border-radius:6px;display:grid;place-items:center}
+.chk [aria-pressed=true] i{background:var(--track);border-color:var(--track)}.chk [aria-pressed=true] i::after{content:"";width:11px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}.row>button{flex:none}
+</style>
+<div class="hero"><div class="w">
+ <div class="d"><span id="hDate"></span><span id="hLeft"></span></div>
+ <h2 id="hPlan"></h2><p id="hSub"></p>
+ <svg id="track" viewBox="0 0 360 196" role="img"></svg>
+ <div class="lanes" id="lanes"></div>
+ <div class="act"><button class="y" id="go"></button><button class="line" id="mini"></button></div>
+</div></div>
+<div class="w blk" id="stre" hidden><h2>今日のストレッチ(各30秒を2回)</h2><ol><li><b>股関節</b>: 足を大きく開いて腰を落とし、両手で膝を外へ押す</li><li><b>もも裏</b>: 床に座って片脚を伸ばし、背中を丸めずに前へ倒れる</li><li><b>胸と肩</b>: 壁に手のひらをつけ、体を反対側へひねる</li></ol></div>
+<div class="w blk"><h2>今週の作戦</h2><div class="week" id="week"></div><p class="s" id="weekNote" style="margin-top:8px"></p></div>
+<div class="w blk"><h2>食事と睡眠</h2><p class="s">体をしぼる土台。できたものだけ押します。</p><div class="chk" id="checks"></div></div>
+<div class="w blk"><h2>体重</h2>
+ <form id="wForm" class="row" style="margin-top:8px"><label>今日の体重(kg)<input id="wKg" inputmode="decimal" autocomplete="off"></label><label>腹囲(cm・任意)<input id="wWaist" inputmode="decimal" autocomplete="off"></label><button class="p">記録</button></form>
+ <p class="s" id="wNote" style="margin-top:8px"></p></div>
+</section>
+
+<!-- ジョグ -->
+<section id="v-jog" hidden>
+<style>
+.jt{background:var(--track);color:#fff;padding:14px 0 24px;text-align:center}
+#clock{font:700 clamp(76px,24vw,120px)/1 var(--num);font-variant-numeric:tabular-nums;margin:8px 0 2px}
+.jt .lanes{margin-bottom:14px}.jt .act{grid-template-columns:repeat(2,minmax(0,1fr))}
+.imp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.file{display:flex;flex-direction:column;justify-content:center;background:var(--soft);border-radius:8px;padding:12px;min-height:76px;cursor:pointer;font-size:16px;line-height:1.35;position:relative}
+.file small{font-weight:500}.file input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--tape)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.grid .f{grid-column:1/-1}
+.seg{display:flex;gap:6px;margin-top:4px}.seg button{flex:1;padding:8px 4px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.run{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.run .big{font:700 27px/1.1 var(--num)}.run svg{grid-column:1/-1;width:100%;height:150px;background:var(--soft);border-radius:8px;margin-top:6px}
+.run .s{grid-column:1/-1}
+</style>
+<div class="jt"><div class="w"><p id="jPlan" style="font-weight:700"></p><div id="clock" role="timer">0:00</div>
+ <div class="lanes" id="jStat"></div>
+ <div class="act"><button class="y" id="jStart">スタート</button><button class="line" id="jLock" hidden>画面ロック</button><button id="jLap" hidden></button><button class="line" id="jEnd" hidden style="grid-column:1/-1">終了して記録へ</button></div>
+ <p style="font-size:14px;margin-top:12px" id="gpsN" role="status"></p></div></div><div class="gw"><div id="gmap" hidden></div><button id="center" hidden>現在地へ</button></div>
+<div class="w blk"><h2>ほかのアプリの記録を取り込む</h2><p class="s" style="margin-top:4px">GPXファイルを選ぶと、距離・時間・コースを読み込みます。</p>
+ <div class="imp"><label class="file" id="shotL" hidden>結果画面のスクショ<small>距離と時間を自動入力</small><input type="file" id="shot" accept="image/*"></label><label class="file">GPXファイル<small>コースの形も残る</small><input type="file" id="gpx"></label></div>
+ <p class="s" id="impNote" role="status" style="margin-top:8px"></p></div>
+<div class="w blk"><h2 id="jfT">ジョグを記録</h2>
+ <form id="jForm" class="grid">
+ <label class="f">日付<input type="date" id="jDate"></label>
+ <label>距離(km)<input id="jKm" inputmode="decimal" autocomplete="off" placeholder="3.0"></label>
+ <label>時間(分:秒)<input id="jTime" inputmode="numeric" autocomplete="off" placeholder="24:30"></label>
+ <div class="f"><label>きつさ</label><div class="seg" id="jFeel"></div></div>
+ <label class="f">メモ(任意)<input id="jMemo" autocomplete="off"></label>
+ <p class="f s" id="jCalc"></p>
+ <button class="p">保存</button><button type="button" id="jClear">クリア</button>
+ </form></div>
+<div class="w blk"><h2>ジョグの履歴</h2><div id="runs"></div></div>
+</section>
+
+<!-- 筋トレ -->
+<section id="v-gym" hidden>
+<style>
+.gh{background:var(--track);color:#fff;padding:8px 0 18px}.gh .seg button{background:var(--deep);color:#fff}.gh .seg [aria-pressed=true]{background:#fff;color:#1c1412}
+.gh .bar{height:12px;background:var(--deep);border-radius:6px;margin-top:14px;overflow:hidden}.gh .bar i{display:block;height:100%;background:var(--tape)}
+.gh .m{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}.gh input{width:auto;background:var(--deep);color:#fff;border-color:transparent;color-scheme:dark}
+.ex{padding:18px 0;border-bottom:1px solid var(--line)}
+.ex .h{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center}
+.fig{display:block;width:100%;background:var(--soft);border-radius:8px}
+.must{display:inline-block;background:var(--tape);color:#1c1412;font-size:13px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.sets{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}.sets>*{min-width:50px;height:44px;padding:0 8px;border-radius:8px;display:grid;place-items:center;font:700 20px/1 var(--num)}
+.sets button{background:var(--track);color:#fff}.sets span{border:2px dashed var(--line);color:var(--sub)}
+.ctl{display:grid;grid-template-columns:48px 64px 48px minmax(0,1fr);gap:6px;align-items:center}.ctl output{text-align:center;font:700 28px/1 var(--num)}.ctl output small{font-size:14px}
+details{margin-top:8px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;font-size:15px}summary::after{content:"＋";margin-left:auto}details[open]>summary::after{content:"−"}
+ol,ul{margin:8px 0 0;padding-left:1.3em}li{margin:4px 0}
+.up{background:var(--tape);color:#1c1412;border-radius:8px;padding:12px;margin-top:10px;font-size:15px}.up button{background:#1c1412;color:#fff;margin-top:8px}
+#rest{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));background:var(--tape);color:#1c1412;z-index:6}
+#rest .w{display:flex;align-items:center;gap:8px;min-height:58px}#rest b{font:700 34px/1 var(--num);flex:1}#rest button{background:#1c1412;color:#fff}
+</style>
+<div class="gh"><div class="w"><div class="seg" id="gMode"></div><div class="bar"><i id="gBar"></i></div><div class="m"><b id="gCount"></b><input type="date" id="gDate" aria-label="記録する日"></div></div></div>
+<div class="w"><div id="cards"></div>
+ <div style="padding:18px 0"><label>種目を追加<select id="addEx"></select></label></div>
+ <p class="s">鋭い痛みやしびれが出たら中止。腹筋ローラーは膝つきで、腰が反る手前で戻します。持病や腰・肩の不安がある場合は、始める前に医師へ相談を。</p></div>
+</section>
+
+<!-- 推移 -->
+<section id="v-prog" hidden>
+<style>
+.ph{background:var(--track);color:#fff;padding:10px 0 20px}.ph .pb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.ph .pb b{display:block;font:700 36px/1.05 var(--num)}.ph .pb span{font-size:14px}
+.ch{width:100%;height:180px;display:block;margin-top:8px}.ch text{font:600 14px var(--num);fill:var(--sub)}.ch .v{fill:var(--ink);font-size:16px}
+.mus{display:grid;gap:9px;margin-top:12px}.mus div{display:grid;grid-template-columns:44px minmax(0,1fr) 72px;gap:8px;align-items:center;font-size:15px}.mus u{height:16px;background:var(--soft);border-radius:4px;overflow:hidden;display:block}.mus u i{display:block;height:100%;background:var(--track)}.mus b{font:700 18px/1 var(--num);text-align:right;white-space:nowrap}#miles div{grid-template-columns:52px minmax(0,1fr) 108px}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:12px}.heat i{aspect-ratio:1;border-radius:4px;background:var(--soft)}.heat .a1{background:var(--tape)}.heat .a2{background:var(--track)}.heat .x{visibility:hidden}
+.empty{background:var(--soft);border-radius:8px;padding:18px;margin-top:10px;color:var(--sub);font-size:15px}
+</style>
+<div class="ph"><div class="w"><div class="pb" id="pbs"></div></div></div>
+<div class="w blk"><h2>次の節目</h2><div class="mus" id="miles"></div></div>
+<div class="w blk"><h2>続いた日</h2><div class="heat" id="heat" role="img" aria-label="直近12週の記録"></div><p class="s" style="margin-top:8px">直近12週。赤はメニュー完了、黄は一部または最低ライン。</p></div>
+<div class="w blk"><h2>今週の部位別セット数</h2><p class="s">筋肉をつける目安は、1部位あたり週10セットほど(ACSM 2026年指針)。</p><div class="mus" id="mus"></div></div>
+<div class="w blk"><div class="seg" id="span"></div></div>
+<div class="w blk"><h2>ジョグの週間距離</h2><div id="c1"></div></div>
+<div class="w blk"><h2>ペース(上ほど速い)</h2><div id="c2"></div></div>
+<div class="w blk"><h2>体重</h2><div id="c3"></div></div>
+<div class="w blk"><h2>腕立ての週間合計</h2><div id="c4"></div></div>
+</section>
+
+<!-- 写真 -->
+<section id="v-photo" hidden>
+<style>
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--track)}.cmp figure{margin:0;color:#fff}.cmp .im{aspect-ratio:3/4;background:var(--deep);display:grid;place-items:center;overflow:hidden}.cmp img{width:100%;height:100%;object-fit:cover}.cmp figcaption{padding:8px 10px;font-size:14px;line-height:1.35}.cmp b{font:700 22px/1.1 var(--num);display:block}
+.cmp svg{width:46%;opacity:.5}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.pics button{padding:0;overflow:hidden;background:var(--soft);font-size:13px;font-weight:500;line-height:1.3;padding-bottom:6px}.pics img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;margin-bottom:5px}
+</style>
+<div class="cmp" id="cmp"></div>
+<div class="w blk"><div class="seg" id="pose"></div>
+ <p class="s" id="poseTip" style="margin-top:10px">同じ場所・同じ時間・同じ姿勢で、週1回。変化が一番よく見えます。</p>
+ <div class="row" style="margin-top:10px"><label>撮影日<input type="date" id="pDate"></label></div>
+ <label class="file" style="margin-top:10px;background:var(--track);color:#fff;text-align:center;font-size:17px">写真を追加<input type="file" id="pFile" accept="image/*"></label>
+ <p class="s" id="pNote" role="status" style="margin-top:8px"></p></div>
+<div class="w blk"><h2>アルバム</h2><div class="pics" id="pics"></div></div>
+</section>
+</main>
+
+<div id="rest" hidden><div class="w"><span>休憩</span><b id="restN"></b><button id="restAdd">+30秒</button><button id="restX">終了</button></div></div>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:7}
+nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px}nav button{background:none;border-radius:0;padding:7px 0 5px;min-height:63px;font-size:13px;line-height:1.3;color:var(--sub)}nav svg{display:block;margin:0 auto 2px}
+nav [aria-current=page]{color:var(--red);box-shadow:inset 0 3px var(--red)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(132px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:9;font-weight:700;min-height:52px}#toast span{flex:1}#toast button{background:var(--tape);color:#1c1412}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:86vh;padding:20px 16px;overflow:auto}dialog::backdrop{background:#1c1412b3}
+dialog .grid{margin-top:14px}dialog img{width:100%;border-radius:8px;display:block}
+.days{display:grid;gap:8px}.days label{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;font-size:16px}
+</style>
+<nav><div class="w" id="nav"></div></nav>
+<div id="toast" role="status" hidden><span></span><button hidden>元に戻す</button></div>
+
+<dialog id="set"><h2>設定</h2><form id="sForm" class="grid">
+ <label class="f">いつやるか(先に決めると続きます)<input id="sWhen" autocomplete="off" placeholder="例: 帰宅して着替えたらすぐ"></label>
+ <label>週のジョグ目標(km)<input id="sKm" inputmode="decimal"></label><label>目標体重(kg)<input id="sW" inputmode="decimal"></label>
+ <label class="f">セット間の休憩(秒)<input id="sRest" inputmode="numeric"></label>
+ <div class="f"><h3 style="margin-bottom:8px">曜日ごとのメニュー</h3><div class="days" id="sDays"></div></div>
+ <button class="p">保存</button><button type="button" id="sX">閉じる</button></form>
+ <div style="margin-top:22px"><h3>バックアップ</h3><p class="s">記録と写真は、このiPhoneの中だけにあります。アプリを消すと記録も消えるため、月1回の書き出しがおすすめです。</p><p class="s" id="bkN"></p><div class="two" style="margin-top:8px"><button id="bkS">書き出す</button><label class="file" style="min-height:44px;padding:8px;text-align:center">復元する<input type="file" id="bkR" accept=".json,application/json"></label></div><p style="margin-top:10px"><button id="csv">全記録をCSVで書き出す</button></p></div></dialog>
+<dialog id="mapD"><h3 id="mapT"></h3><div id="hmap"></div><button class="p" id="mapX">閉じる</button></dialog>
+<div id="lock" hidden role="dialog" aria-label="画面ロック中"><b id="lkC">0:00</b><span id="lkD"></span><span id="lkP"></span><p>長押しで解除</p></div>
+<dialog id="pic"><img id="picI" alt=""><p id="picT" style="margin:10px 0;font-weight:700"></p><div class="two"><button id="picDel">この写真を削除</button><button class="p" id="picX">閉じる</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'),ymd=(d=new Date())=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return ymd(d)};
+const WD='日月火水木金土',md=s=>{const d=dt(s);return (d.getMonth()+1)+'/'+d.getDate()},mdw=s=>md(s)+'('+WD[dt(s).getDay()]+')';
+const mon=s=>add(s,-((dt(s).getDay()+6)%7));
+const num=v=>{const n=parseFloat(String(v).replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(',','.'));return isFinite(n)?n:null};
+const hms=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+p2(m):m)+':'+p2(s%60)};
+const pace=s=>isFinite(s)&&s>0?Math.floor(Math.round(s)/60)+"'"+p2(Math.round(s)%60)+'"':'--';
+const r1=n=>Math.round(n*10)/10;
+
+/* ---- 種目 ---- m=主に効く部位(1セット=1) s=補助(0.5) f=[始め,終わり] */
+const A1=[84,38,70,50,72,32],mir=a=>a.map((v,i)=>i%2?v:200-v),front=a=>({h:[100,22],l:[[84,38,116,38],[100,38,100,72],[100,72,91,96,89,120],[100,72,109,96,111,120],a,mir(a)],d:[a.slice(-2),mir(a).slice(-2)]});
+const EX={
+push:{n:'腕立て伏せ',m:['胸'],s:['腕','肩'],lo:8,hi:15,must:1,lv:['膝つき','通常','3秒かけて下ろす','足を椅子に乗せる'],st:1,
+ c:['手は肩幅より少し広く。頭からかかとまで一直線','肘は体の斜め後ろへ曲げ、胸を床の近くまで下ろす','床を押し切って戻る。腰が落ちたらそのセットは終了'],
+ f:[{h:[139,76],l:[[124,84,88,96,64,105,40,115],[124,84,125,101,124,119]]},{h:[141,103],l:[[126,108,90,111,65,113,40,116],[126,108,111,100,122,119]]}]},
+narrow:{n:'ナロー腕立て',m:['胸','腕'],s:['肩'],lo:6,hi:12,lv:['膝つき','通常','3秒かけて下ろす'],st:0,
+ c:['手は肩の真下、肩幅で置く','脇を締め、肘を真後ろへ曲げる','二の腕の裏で押す感覚。きつければ膝をつく'],
+ f:[{h:[139,76],l:[[124,84,88,96,64,105,40,115],[124,84,122,101,124,119]]},{h:[141,101],l:[[126,106,90,110,65,113,40,116],[126,106,109,104,122,119]]}]},
+press:{n:'ダンベル肩プレス',m:['肩'],s:['腕'],lo:10,hi:20,w:'7kg×2',lv:['両手','3秒かけて下ろす','片手ずつ・上で2秒止める'],st:0,
+ c:['足は腰幅。ダンベルを耳の横に構える','腹に力を入れ、頭上へまっすぐ押し上げる','腰を反らせない。ゆっくり耳の横へ戻す'],
+ f:[front(A1),front([84,38,80,23,85,10])]},
+roller:{n:'腹筋ローラー',m:['腹'],s:['肩'],lo:5,hi:12,must:1,lv:['膝つき・半分まで','膝つき・床すれすれまで','最後に2秒止める'],st:0,
+ c:['膝をつき、ローラーを肩の真下に置く。おへそをのぞくように背中を丸める','丸めたまま、腰が反る手前まで前へ転がす','腹で引き戻す。壁の前でやると転がりすぎを防げる'],
+ f:[{h:[106,68],l:[[95,77,62,93,54,118,30,119],[95,77,96,93,98,110]],r:[98,113]},{h:[123,97],l:[[111,100,76,101,54,118,30,119],[111,100,127,106,143,112]],r:[145,113]}]},
+crunch:{n:'クランチ',m:['腹'],s:[],lo:12,hi:25,must:1,lv:['基本','上で2秒止める','ダンベルを胸に抱える'],st:0,
+ c:['仰向けで膝を立て、手は耳の横に添える','息を吐きながら、肩甲骨が浮くまで丸める','首を手で引っぱらない。ゆっくり戻す'],
+ f:[{h:[38,108],l:[[52,113,90,115,107,95,117,119],[52,113,56,98,42,101]]},{h:[50,87],l:[[58,97,90,115,107,95,117,119],[58,97,67,84,54,80]]}]},
+legr:{n:'レッグレイズ',m:['腹'],s:[],lo:8,hi:15,must:1,lv:['膝を曲げて','脚を伸ばして','3秒かけて下ろす'],st:0,
+ c:['仰向けで手は体の横。腰を床に押しつける','脚をそろえて真上まで上げる','腰が浮く手前まで、ゆっくり下ろす'],
+ f:[{h:[34,110],l:[[48,115,86,115,111,112,135,109],[48,115,62,118,78,118]]},{h:[34,110],l:[[48,115,86,115,91,90,95,66],[48,115,62,118,78,118]]}]},
+plank:{n:'プランク',m:['腹'],s:[],lo:30,hi:60,u:'秒',must:1,lv:['膝つき','通常','片足を浮かせて左右'],st:1,
+ c:['肘は肩の真下。頭からかかとまで一直線','お尻を締め、腹を薄く固める','呼吸は止めない。腰が落ちたら終了'],
+ f:[{h:[139,92],l:[[124,99,88,105,64,111,40,117],[124,99,124,118,142,119]]},{h:[139,90],l:[[124,97,88,103,64,110,40,117],[124,97,124,118,142,119]]}]},
+squat:{n:'ゴブレットスクワット',m:['脚'],s:[],lo:12,hi:20,must:1,w:'7kg×1',lv:['ダンベル1つを胸の前','両手に2つ','下で2秒止める'],st:0,
+ c:['足は肩幅、つま先は少し外。ダンベルを胸の前で抱える','椅子に座るようにお尻を後ろへ。ももが床と平行まで','かかとで床を押して立つ。膝はつま先と同じ向き'],
+ f:[{h:[100,20],l:[[100,35,100,71,101,96,99,120,110,120],[100,35,106,50,115,41]],d:[[118,40]]},{h:[110,56],l:[[104,70,82,99,108,97,99,120,110,120],[104,70,110,86,120,77]],d:[[123,76]]}]},
+bulg:{n:'ブルガリアンスクワット',m:['脚'],s:[],lo:8,hi:12,side:1,w:'7kg×2',lv:['ダンベルなし','7kgを2つ持つ','3秒かけて下ろす'],st:0,
+ c:['後ろ足の甲を椅子に乗せ、前足は大きく一歩前','真下へ沈む。前の膝が90度になるまで','前足のかかとで押して戻る。椅子は動かない場所に'],
+ chair:[48,95],f:[{h:[107,21],l:[[106,36,104,72,114,96,112,120,122,120],[104,72,92,97,70,92],[106,36,107,52,107,68]],d:[[107,71]]},{h:[101,44],l:[[99,59,93,95,118,97,112,120,122,120],[93,95,86,117,66,92],[99,59,100,75,100,91]],d:[[100,94]]}]},
+rdl:{n:'ルーマニアンデッドリフト',m:['脚'],s:['背中'],lo:12,hi:20,w:'7kg×2',lv:['両脚','3秒かけて下ろす','片脚ずつ'],st:0,
+ c:['ダンベルをももの前に。膝は軽くゆるめる','背中を伸ばしたまま、お尻を真後ろへ引く','もも裏が張ったら、お尻を締めて立つ'],
+ f:[{h:[100,20],l:[[100,35,100,71,101,96,99,120,110,120],[100,35,104,51,107,67]],d:[[108,70]]},{h:[136,56],l:[[122,62,86,74,103,97,99,120,110,120],[122,62,121,78,119,94]],d:[[119,97]]}]},
+row:{n:'ダンベルローイング',m:['背中'],s:['腕'],lo:12,hi:20,w:'7kg×2',lv:['両手','引いて2秒止める','3秒かけて下ろす'],st:0,
+ c:['お尻を引いて上体を倒し、背中をまっすぐ保つ','肘を後ろへ引き、肩甲骨を寄せる','肩をすくめない。ゆっくり下ろす'],
+ f:[{h:[133,54],l:[[119,61,84,76,102,98,97,120,108,120],[119,61,119,77,119,93]],d:[[119,96]]},{h:[133,54],l:[[119,61,84,76,102,98,97,120,108,120],[119,61,103,62,107,78]],d:[[107,81]]}]},
+curl:{n:'アームカール',m:['腕'],s:[],lo:10,hi:20,w:'7kg×2',lv:['両手','3秒かけて下ろす'],st:0,
+ c:['肘を脇腹に固定する','反動を使わず、ダンベルを肩の前まで','ゆっくり下ろす。腕は伸ばし切る手前まで'],
+ f:[front([84,38,79,54,77,70]),front([84,38,79,54,74,39])]},
+side:{n:'サイドレイズ',m:['肩'],s:[],lo:8,hi:15,w:'7kg×2',lv:['片手ずつ','両手','上で1秒止める'],st:0,
+ c:['肘を軽く曲げ、体の横に構える','肩の高さまで、肘から横へ上げる','肩をすくめない。重ければ片手ずつ'],
+ f:[front([84,38,78,53,76,68]),front([84,38,68,40,52,42])]},
+floor:{n:'ダンベルフロアプレス',m:['胸'],s:['腕'],lo:15,hi:25,w:'7kg×2',lv:['両手','胸の近くで2秒止める'],st:0,
+ c:['仰向けで膝を立て、肘を床につけて構える','胸を寄せるように天井へ押す','肘が床に触れる手前まで下ろす'],
+ f:[{h:[36,110],l:[[50,115,88,115,104,95,114,119],[50,115,64,117,62,101]],d:[[62,99]]},{h:[36,110],l:[[50,115,88,115,104,95,114,119],[50,115,52,99,52,83]],d:[[52,81]]}]},
+climb:{n:'マウンテンクライマー',m:['腹'],s:['脚'],lo:20,hi:40,u:'秒',lv:['ゆっくり交互に','テンポよく'],st:0,
+ c:['腕立ての姿勢をとる','片膝ずつ胸へ引きつける','お尻が上がりすぎないように続ける'],
+ f:[{h:[139,74],l:[[124,83,88,92,64,104,40,116],[88,92,108,106,86,116],[124,83,125,101,124,119]]},{h:[139,74],l:[[124,83,88,92,108,106,86,116],[88,92,64,104,40,116],[124,83,125,101,124,119]]}]}
+};
+const MENU={A:[['push',4],['roller',3],['press',3],['narrow',2],['crunch',2]],B:[['push',2],['legr',3],['squat',3],['row',4],['rdl',2],['plank',1]]};
+const PL={A:'筋トレA',B:'筋トレB',jog:'ジョグ',rest:'整える日'},PS={A:'胸・肩・腹を約25分',B:'背中・脚・腹を約25分',rest:'ストレッチ3つを約5分'};
+const DEF={plan:['B','A','jog','B','rest','A','jog'],km:6,rest:60,lv:{},lvAt:{}};
+const CK=[['p','毎食、手のひら1枚分のたんぱく質'],['s','夕食後の間食をしない'],['z','7時間眠った']];
+
+/* ---- 保存 ---- */
+const D={train:{},runs:{},body:{},photos:{},settings:{}},pend={},loaded={};let db=null,assets=null,sample=null,dl=null,mode='wait';
+const S=()=>({...DEF,...(D.settings.main||{})});
+const say=t=>{$('msg').hidden=!t;$('msg').firstElementChild.textContent=t||''};
+let tT;const toast=(t,undo)=>{const e=$('toast'),b=e.lastElementChild;e.hidden=false;e.firstElementChild.textContent=t;b.hidden=!undo;b.onclick=()=>{undo();e.hidden=true};clearTimeout(tT);tT=setTimeout(()=>e.hidden=true,undo?6000:2800)};
+const ready=()=>{if(mode==='local'||mode==='db')return true;toast('記録を読み込み中です。数秒後にもう一度押してください');return false};
+const flush=async k=>{const q=pend[k];if(q.busy)return;q.busy=1;
+ while(q.next!==undefined){const v=q.next;q.next=undefined;for(let i=0;;i++)try{v===null?await db.doc(k).delete():await db.doc(k).set(v);break}catch(e){if(e.code==='unavailable'&&!i){await new Promise(r=>setTimeout(r,900+Math.random()*900));continue}
+  say(e.code==='quota_exceeded'?'保存できる量の上限です。古い写真の記録を減らしてください。':'保存できませんでした。通信を確認して、もう一度記録してください。');delete pend[k];return}}
+ delete pend[k]};
+const put=(c,id,v)=>{if(!ready())return false;v=v&&JSON.parse(JSON.stringify(v));if(v)D[c][id]=v;else delete D[c][id];
+ if(mode==='local'){try{localStorage.setItem('karada',JSON.stringify(D))}catch(e){say('この端末に保存できませんでした。')}}
+ else{const k=c+'/'+id;(pend[k]??={}).next=v||null;flush(k)}return true};
+const local=t=>{mode='local';try{const o=JSON.parse(localStorage.getItem('karada')||'{}');for(const c in D)Object.assign(D[c],o[c]||{})}catch(e){}say(t);all()};
+const boot=async()=>{if(!window.claude?.use)return local('プレビュー表示です。記録はこの端末だけに残ります。');
+ claude.use('assets').then(a=>assets=a);claude.use('sample').then(async s=>{sample=s;const l=await s?.limits().catch(()=>null);$('shotL').hidden=!l?.images});claude.use('downloads').then(d=>{dl=d;$('csv').hidden=!d});
+ const t=setTimeout(()=>mode==='wait'&&say('記録につながりにくい状態です。つながると自動で表示します。'),10000);
+ db=await claude.use('db');if(!db){clearTimeout(t);return local('クラウド保存が使えないため、記録はこの端末だけに残ります。')}
+ for(const c in D)db.collection(c).onSnapshot(q=>{const o={};for(const d of q.docs)o[d.id]=d.data();for(const k in pend)if(k.startsWith(c+'/')){const id=k.slice(c.length+1);if(D[c][id])o[id]=D[c][id];else delete o[id]}D[c]=o;
+   if(!q.metadata.fromCache){loaded[c]=1;if(mode==='wait'&&Object.keys(loaded).length===5){mode='db';clearTimeout(t);say('')}}all()},
+  ()=>{clearTimeout(t);mode='wait';say('記録との接続が切れました。画面を開き直してください。')})};
+
+/* ---- 集計 ---- */
+const tr=d=>D.train[d]||{},runsOf=d=>Object.values(D.runs).filter(r=>r.date===d),runs=()=>Object.entries(D.runs).map(([id,r])=>({id,...r})).sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0));
+const planOf=d=>S().plan[dt(d).getDay()];
+const setN=d=>Object.values(tr(d).sets||{}).reduce((a,s)=>a+s.length,0);
+const menuDone=(d,m)=>{const t=MENU[m].reduce((a,[,n])=>a+n,0),x=MENU[m].reduce((a,[e,n])=>a+Math.min(n,(tr(d).sets?.[e]||[]).length),0);return[x,t]};
+const active=d=>setN(d)>0||tr(d).mini||tr(d).stretch||runsOf(d).length>0;
+const full=d=>{const p=planOf(d);return runsOf(d).length>0||(tr(d).stretch&&p==='rest')||['A','B'].some(m=>{const[a,b]=menuDone(d,m);return a/b>=.8})};
+const ratio=d=>{const p=planOf(d);if(p==='jog')return runsOf(d).length?1:0;if(p==='rest')return active(d)?1:0;const[a,b]=menuDone(d,p);return a/b};
+const streak=()=>{const t=ymd();let c=0,g=0;for(let i=0;i<3000;i++){if(active(add(t,-i))){c++;g=0}else if(i&&++g>1)break}return c};
+const weekD=(s=ymd())=>Array.from({length:7},(_,i)=>add(mon(s),i));
+const weekKm=s=>weekD(s).reduce((a,d)=>a+runsOf(d).reduce((x,r)=>x+r.km,0),0);
+const exDays=(e,before)=>Object.keys(D.train).filter(d=>(tr(d).sets?.[e]||[]).length&&(!before||d<before)&&d>=(S().lvAt[e]||'')).sort().reverse();
+const weights=()=>Object.entries(D.body).filter(([,b])=>b.weight).map(([d,b])=>({d,v:b.weight})).sort((a,b)=>a.d.localeCompare(b.d));
+const jogPlan=()=>{const n=runs().length;return n<4?['20分','3分走る+2分歩く を4回']:n<8?['25分','4分走る+1分歩く を5回']:['30分','会話できる速さで通しで']};
+
+/* ---- 今日 ---- */
+const LN=[[16,0],[34,18],[52,36]];
+const lane=(o)=>{const x1=96,x2=264,yb=184-o,yt=12+o,r=(yb-yt)/2;return `M${x2} ${yb}A${r} ${r} 0 0 0 ${x2} ${yt}H${x1}A${r} ${r} 0 0 0 ${x1} ${yb}H${x2}`};
+const today=()=>{const t=ymd(),p=planOf(t),s=S(),now=new Date(),left=Math.ceil((dt(add(t,1))-now)/60000),c=streak(),wk=weekD(),ad=wk.filter(active).length,km=r1(weekKm()),jp=jogPlan();
+ $('hDate').textContent=(now.getMonth()+1)+'月'+now.getDate()+'日('+WD[now.getDay()]+')';$('hLeft').textContent='今日の残り '+Math.floor(left/60)+'時間'+left%60+'分';
+ $('hPlan').textContent=PL[p]+(p==='jog'?' '+jp[0]:'');$('hSub').textContent=p==='jog'?jp[1]:PS[p];
+ const R=[ratio(t),ad/7,s.km?km/s.km:0].map(v=>Math.min(1,v)),W=17;
+ $('track').innerHTML=LN.map((_,i)=>{const o=i*19+6,q=lane(o),f=R[i];return `<path d="${q}" fill="none" stroke="#fff" stroke-width="${W+2.5}"/><path d="${q}" fill="none" stroke="var(--deep)" stroke-width="${W}"/>`+(f?`<path d="${q}" fill="none" stroke="#ffd02e" stroke-width="${W}" pathLength="100" stroke-dasharray="${f*100} 101"/>`:'')+`<text x="257" y="${184-o+5.5}" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" fill="${f>.97?'#1c1412':'#fff'}">${i+1}</text>`}).join('')+`<path d="M264 ${184-6-9-38}V187" stroke="#fff" stroke-width="3"/><text x="180" y="82" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="Zen Kaku Gothic New,Hiragino Sans,sans-serif">継続</text><text x="180" y="122" text-anchor="middle" fill="#fff" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="42">${c}<tspan font-size="17" font-family="Zen Kaku Gothic New,Hiragino Sans,sans-serif"> 日</tspan></text>`;
+ $('track').setAttribute('aria-label','継続'+c+'日。今日'+Math.round(R[0]*100)+'%');
+ const md2=p==='A'||p==='B'?menuDone(t,p):[ratio(t),1];
+ $('lanes').innerHTML=[[p==='A'||p==='B'?'1 今日のセット':'1 今日',md2[0]+'/'+md2[1]],['2 今週',ad+'/7日'],['3 ジョグ',km+'/'+s.km+'km']].map(([a,b])=>`<div><b>${esc(b)}</b>${a}</div>`).join('');
+ const g=$('go'),done=ratio(t)>=1;g.textContent=done?'今日のメニュー完了!':p==='jog'?'ジョグを始める':p==='rest'?'ストレッチを終えた':'筋トレを始める';g.disabled=done&&p==='rest';
+ const m=$('mini');m.textContent=tr(t).mini?'最低ラインを記録済み':'最低ライン: 腕立て10回+クランチ15回';m.disabled=!!tr(t).mini;m.hidden=active(t)&&!tr(t).mini;$('stre').hidden=p!=='rest';
+ $('week').innerHTML=wk.map(d=>`<div class="${d===t?'t ':''}${active(d)?full(d)?'ok':'half':''}">${WD[dt(d).getDay()]}<b>${dt(d).getDate()}</b>${{A:'筋A',B:'筋B',jog:'走',rest:'整'}[planOf(d)]}</div>`).join('');
+ const gap=!active(t)&&!active(add(t,-1))&&c>0;
+ $('weekNote').textContent=(gap?'昨日が空白です。今日記録すれば継続は途切れません。':'1日の空白はセーフ。2日続けて空くと継続は0に戻ります。')+(s.when?' 実行の合図: '+s.when:'');
+ const b=D.body[t]||{};$('checks').innerHTML=CK.map(([k,l])=>`<button data-c="${k}" aria-pressed="${!!b.ck?.[k]}"><i></i>${l}</button>`).join('');
+ const ws=weights(),l=ws.at(-1);if(document.activeElement!==$('wKg')&&!$('wKg').dataset.e){$('wKg').value=b.weight||'';$('wKg').placeholder=l?l.v:'例 70.0'}if(document.activeElement!==$('wWaist')&&!$('wWaist').dataset.e)$('wWaist').value=b.waist||'';
+ $('wNote').textContent=l?'前回 '+mdw(l.d)+' '+l.v+'kg'+(ws.length>1?'、最初の記録から '+(l.v-ws[0].v>0?'+':'')+r1(l.v-ws[0].v)+'kg':'')+(s.goalW?'、目標まで '+r1(Math.abs(l.v-s.goalW))+'kg':''):'朝起きてすぐ、同じ条件で測ると変化が読みやすくなります。'};
+$('go').onclick=()=>{const p=planOf(ymd());if(p==='rest'){const t=ymd();if(put('train',t,{...tr(t),date:t,stretch:true})){all();toast('記録しました。整える日も継続です!')}}else show(p==='jog'?'jog':'gym')};
+$('mini').onclick=()=>{const t=ymd(),o=D.train[t];if(put('train',t,{...tr(t),date:t,mini:true,sets:{...tr(t).sets,push:[10],crunch:[15]}})){all();toast('最低ラインを記録しました!',()=>{put('train',t,o||null);all()})}};
+$('checks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=ymd(),o=D.body[t]||{date:t},k=b.dataset.c;if(put('body',t,{...o,ck:{...o.ck,[k]:!o.ck?.[k]}}))today()};
+for(const i of['wKg','wWaist'])$(i).oninput=()=>$(i).dataset.e=1;
+$('wForm').onsubmit=e=>{e.preventDefault();const v=num($('wKg').value),w=num($('wWaist').value),t=ymd();if(!v||v<25||v>250)return toast('体重を数字で入れてください');if(put('body',t,{...(D.body[t]||{}),date:t,weight:r1(v),...(w?{waist:r1(w)}:{})})){delete $('wKg').dataset.e;delete $('wWaist').dataset.e;document.activeElement.blur();all();toast('体重を記録しました')}};
+
+/* ---- ジョグ ---- */
+let J=null,feel='',editId=null,route=null,src='manual';try{J=JSON.parse(localStorage.getItem('karada-j')||'null')}catch(e){}
+const keepJ=()=>{try{J?localStorage.setItem('karada-j',JSON.stringify(J)):localStorage.removeItem('karada-j')}catch(e){}};
+const el=()=>J?(J.acc+(J.on?Date.now()-J.on:0))/1000:0;
+let tick=()=>{const s=el(),L=J?.laps||[],a=L.length?L.at(-1)/L.length:0,last=L.length?L.at(-1)-(L.at(-2)||0):0;$('clock').textContent=hms(Math.floor(s));
+ $('jStat').innerHTML=[['通過',L.length+'km'],['直近1km',pace(last)],['平均/km',pace(a)]].map(([x,y])=>`<div><b>${y}</b>${x}</div>`).join('');
+ $('jStart').textContent=!J?'スタート':J.on?'一時停止':'再開';$('jLap').disabled=!J?.on;$('jEnd').hidden=!J};
+$('jStart').onclick=()=>{if(!J)J={acc:0,on:Date.now(),laps:[],d:ymd()};else if(J.on){J.acc+=Date.now()-J.on;J.on=0}else J.on=Date.now();keepJ();tick()};
+$('jLap').onclick=()=>{J.laps.push(el());keepJ();tick();toast(J.laps.length+'km通過!',()=>{J?.laps.pop();keepJ();tick()})};
+$('jEnd').onclick=()=>{const s=el();J.acc=s*1000;J.on=0;keepJ();tick();clearJ();fill({date:J.d,sec:s,km:J.laps.length||''});src='timer';$('jForm').scrollIntoView({block:'start'});toast('距離を確認して保存してください')};
+setInterval(()=>{if(J?.on&&!document.hidden)tick()},1000);
+const FE=['楽','ちょうどいい','きつい'],feels=()=>$('jFeel').innerHTML=FE.map(f=>`<button type="button" aria-pressed="${f===feel}">${f}</button>`).join('');
+$('jFeel').onclick=e=>{if(e.target.tagName==='BUTTON'){feel=e.target.textContent;feels()}};
+const secOf=v=>{const a=String(v).replace(/[：]/g,':').replace(/分/,':').replace(/秒/,'').split(':').map(num);if(a[0]===null)return null;return a.length>2?a[0]*3600+(a[1]||0)*60+(a[2]||0):a[0]*60+(a[1]||0)};
+const calc=()=>{const k=num($('jKm').value),s=secOf($('jTime').value),w=weights().at(-1)?.v;$('jCalc').textContent=k>0&&s>0?'ペース '+pace(s/k)+'/km、時速 '+r1(k/s*3600)+'km'+(w?'、消費 約'+Math.round(k*w)+'kcal(体重×距離の概算)':''):'距離と時間を入れると、ペースと時速を計算します。'};
+const fill=r=>{$('jDate').value=r.date||ymd();$('jKm').value=r.km??'';$('jTime').value=r.sec?hms(r.sec):'';$('jMemo').value=r.memo||'';feel=r.feel||'';feels();calc()};
+const clearJ=()=>{editId=null;route=null;src='manual';fill({});$('jfT').textContent='ジョグを記録';$('jDate').dataset.a=1};
+$('jDate').onchange=()=>delete $('jDate').dataset.a;$('jClear').onclick=()=>{const o=J;if(src==='timer'&&J){J=null;keepJ();tick();toast('今回の計測を消しました',()=>{J=o;keepJ();tick()})}clearJ();$('impNote').textContent=''};$('jKm').oninput=$('jTime').oninput=calc;
+$('jForm').onsubmit=e=>{e.preventDefault();const km=num($('jKm').value),sec=secOf($('jTime').value),date=$('jDate').value||ymd();if(!(km>0&&km<200))return toast('距離を入れてください');if(!(sec>0))return toast('時間を 24:30 の形で入れてください');if(date>ymd())return toast('未来の日付は記録できません');
+ const id=editId||'r'+Date.now().toString(36),old=D.runs[id];if(!put('runs',id,{...old,date,km:Math.round(km*100)/100,sec:Math.round(sec),feel,memo:$('jMemo').value.trim(),at:old?.at||Date.now(),src:old?.src||src,...(J&&src==='timer'&&J.laps.length?{laps:J.laps.map(Math.round)}:{}),...(route||{})}))return;
+ if(src==='timer'){J=null;keepJ()}const best=!old&&runs().every(r=>r.id===id||r.km<km)&&runs().length>1;clearJ();$('impNote').textContent='';document.activeElement.blur();tick();all();toast(best?'保存しました。自己最長距離です!':'ジョグを保存しました!')};
+const jog=()=>{const jp=jogPlan();$('jPlan').textContent='今日の目安 '+jp[0]+': '+jp[1];if($('jDate').dataset.a)$('jDate').value=ymd();tick();
+ const L=runs();$('runs').innerHTML=L.length?L.slice(0,60).map(r=>`<div class="run"><div><small>${mdw(r.date)}</small><div class="big">${r.km}km　${pace(r.sec/r.km)}<small>/km</small></div></div><div>${r.geo?`<button class="q" data-m="${esc(r.id)}">地図</button> `:''}<button class="q" data-e="${esc(r.id)}">編集</button> <button class="q" data-d="${esc(r.id)}">削除</button></div><div class="s">${hms(r.sec)}、時速${r1(r.km/r.sec*3600)}km${r.feel?'、'+esc(r.feel):''}${r.memo?'、'+esc(r.memo):''}${r.laps?'、1kmごと '+r.laps.map((x,i)=>pace(x-(r.laps[i-1]||0))).join(' '):''}</div>${r.path?`<svg viewBox="-6 -6 ${(+r.pw||100)+12} ${(+r.ph||100)+12}" role="img" aria-label="走ったコースの形"><polyline points="${esc(r.path)}" fill="none" stroke="var(--red)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`:''}</div>`).join(''):'<p class="empty">最初の1本を記録すると、ここに並びます。歩き混じりで十分です。</p>'};
+$('runs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.e||b.dataset.d,r=D.runs[i];if(!i)return;if(b.dataset.e){editId=i;route=null;fill(r);delete $('jDate').dataset.a;$('jfT').textContent='ジョグを編集';$('jfT').scrollIntoView()}else if(put('runs',i,null)){all();toast('削除しました',()=>{put('runs',i,r);all()})}};
+const shrink=(f,max)=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(Error()),'image/jpeg',.84)};i.onerror=()=>{URL.revokeObjectURL(u);no(Error())};i.src=u});
+$('shot').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const N=$('impNote');if(!sample)return N.textContent='この表示では自動読み取りが使えません。下の欄に距離と時間を入れてください。';
+ N.textContent='スクショを読み取り中です。10〜60秒ほどかかります。';try{const o=await sample.json('これはランニングアプリの結果画面のスクリーンショットです。走った距離(km。マイルならkmに換算)、運動時間(秒)、日付を読み取ってください。今日は'+ymd()+'です。画面に無い値は null。推測はしない。JSONだけを返す: {"km":3.21,"sec":1530,"date":"2026-01-31"}',{images:[await shrink(f,1600)],cache:false});
+  const km=num(o?.km),sec=num(o?.sec),d=/^\d{4}-\d\d-\d\d$/.test(o?.date)&&o.date<=ymd()?o.date:ymd();if(!km&&!sec)throw{code:'none'};clearJ();fill({km,sec,date:d});delete $('jDate').dataset.a;src='shot';N.textContent='読み取りました。下の数字を確認して保存してください。';$('jfT').scrollIntoView()}
+ catch(x){N.textContent=x.code==='not_granted'?'読み取りが許可されませんでした。下の欄に手で入れてください。':x.code==='rate_limited'?'いま混み合っています。少し待つか、下の欄に手で入れてください。':'数字を読み取れませんでした。距離と時間が写った画面で試すか、下の欄に手で入れてください。'}};
+const hav=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const readGpx=t=>{const P=[...new DOMParser().parseFromString(t,'text/xml').getElementsByTagNameNS('*','trkpt')].map(p=>[+p.getAttribute('lat'),+p.getAttribute('lon'),Date.parse(p.getElementsByTagNameNS('*','time')[0]?.textContent)]).filter(p=>isFinite(p[0])&&isFinite(p[1]));if(P.length<2)return null;
+ let km=0;const laps=[],t0=P[0][2];for(let i=1;i<P.length;i++){km+=hav(P[i-1],P[i]);while(km>=laps.length+1&&isFinite(P[i][2]))laps.push(Math.round((P[i][2]-t0)/1000))}
+ const k=Math.cos(P[0][0]*Math.PI/180),X=P.map(p=>p[1]*k),Y=P.map(p=>-p[0]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0,h=Math.max(...Y)-y0,z=100/(Math.max(w,h)||1),st=Math.max(1,Math.ceil(P.length/300));
+ return{km,sec:(P.at(-1)[2]-t0)/1000,date:isFinite(t0)?ymd(new Date(t0)):ymd(),laps,path:P.map((_,i)=>i%st&&i<P.length-1?'':r1((X[i]-x0)*z)+','+r1((Y[i]-y0)*z)).filter(Boolean).join(' '),pw:r1(w*z),ph:r1(h*z)}};
+$('gpx').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const g=readGpx(await f.text()),N=$('impNote');if(!g)return N.textContent='コースの記録が見つかりません。GPX形式のファイルを選んでください。';clearJ();fill({km:Math.round(g.km*100)/100,sec:g.sec||0,date:g.date});delete $('jDate').dataset.a;route={path:g.path,pw:g.pw,ph:g.ph,...(g.laps.length?{laps:g.laps}:{})};src='gpx';N.textContent='コースを読み込みました。下の数字を確認して保存してください。';$('jfT').scrollIntoView()};
+
+/* ---- GPSジョグ ---- J.pts=[緯度,経度,経過秒] / [0]は区切り */
+let wid=null,wl=null,map=null,lineL=null,dot=null,acc=null,gErr='',lastP=null,fol=true;
+const say1=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';speechSynthesis.speak(u)}catch(e){}};
+const cur30=()=>{const P=J?.pts||[];if(!J?.on||!P.length)return 0;const z=P.at(-1),now=el();if(!z||z.length<3||now-z[2]>20)return 0;let d=0,i=P.length-1;while(i>0&&P[i-1].length>2&&z[2]-P[i-1][2]<=30){d+=hav(P[i-1],P[i])*1000;i--}const t=z[2]-P[i][2];return t>=8&&d>15?t/(d/1000):0};
+const segs=()=>{const o=[[]];for(const p of J?.pts||[])p.length<3?o.push([]):o.at(-1).push([p[0],p[1]]);return o.filter(x=>x.length)};
+const tiles=m=>L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,minZoom:5,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'}).addTo(m);
+const mapOn=()=>{$('gmap').hidden=false;if(map){lineL.setLatLngs(segs());return map.invalidateSize()}map=L.map('gmap',{zoomControl:false,attributionControl:true}).setView([35.681,139.767],16);map.attributionControl.setPrefix('');tiles(map);lineL=L.polyline(segs(),{color:'#b2371f',weight:6}).addTo(map);dot=L.circleMarker([35.681,139.767],{radius:9,color:'#fff',weight:3,fillColor:'#b2371f',fillOpacity:1});map.on('dragstart',()=>{fol=false;$('center').hidden=false})};
+$('center').onclick=()=>{fol=true;$('center').hidden=true;if(lastP)map.setView(lastP,16)};
+const fix=g=>{const{latitude:a,longitude:b,accuracy:c}=g.coords;acc=c;gErr='';if(c>60)return tick();lastP=[a,b];if(map){dot.setLatLng(lastP).addTo(map);if(fol)map.setView(lastP,Math.max(15,map.getZoom()),{animate:false})}
+ if(!J?.on||c>35)return tick();const t=r1(el()),P=J.pts,z=P.at(-1),p=[+a.toFixed(6),+b.toFixed(6),t];
+ if(!z||z.length<3)P.push(p);else{const d=hav(z,p)*1000,s=t-z[2];if(d<Math.max(5,Math.min(12,c*.4)))return tick();if(s<=0||d/s>7.5){if(s>20)P.push([0],p);return tick()}
+  const k0=J.km;J.km+=d/1000;P.push(p);if(s>25)J.gap=(J.gap||0)+1;while(J.km>=J.laps.length+1){const n=J.laps.length+1;J.laps.push(r1(z[2]+s*(n-k0)/(J.km-k0)));const q=Math.round(J.laps.at(-1)-(J.laps.at(-2)||0));say1(n+'キロ。この1キロ、'+Math.floor(q/60)+'分'+q%60+'秒。')}}
+ if(P.length%5===0)keepJ();lineL?.setLatLngs(segs());tick()};
+const gpsOn=()=>{if(wid!==null||!navigator.geolocation)return;gErr='GPSを探しています';wid=navigator.geolocation.watchPosition(fix,e=>{gErr=e.code===1?'位置情報が許可されていません':'GPSの電波が弱い状態です';if(e.code===1)gpsOff();tick()},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})};
+const gpsOff=()=>{if(wid!==null)navigator.geolocation.clearWatch(wid);wid=null};
+const awake=async()=>{if(!J?.on||document.hidden||wl)return;try{wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}catch(e){wl=null}},sleepy=()=>{wl?.release().catch(()=>{});wl=null};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)keepJ();else if(J?.on){gpsOff();gpsOn();awake()}});
+tick=()=>{const s=el(),km=J?.km||0,L1=J?.laps||[],now=cur30(),lp=L1.length?L1.at(-1)-(L1.at(-2)||0):0,ck=hms(Math.floor(s));$('clock').textContent=ck;
+ $('jStat').innerHTML=[['距離km',km.toFixed(2)],['今のペース/km',pace(now)],['今の時速km',now?r1(3600/now).toFixed(1):'--'],['平均ペース/km',km>.05?pace(s/km):'--'],['直近の1km',pace(lp)],['GPS誤差',acc?'±'+Math.round(acc)+'m':'--']].map(([x,y])=>`<div><b>${y}</b>${x}</div>`).join('');
+ $('jStart').textContent=!J?'スタート':J.on?'一時停止':'再開';$('jLock').hidden=!J?.on;$('jStart').style.gridColumn=J?.on?'':'1/-1';$('inst').hidden=karada.standalone||!!J;if(!J){$('gmap').hidden=$('center').hidden=true}$('jEnd').hidden=!J;$('gpsN').textContent=gErr==='位置情報が許可されていません'?gErr+'。iPhoneの「設定」→「プライバシーとセキュリティ」→「位置情報サービス」→「Safariのサイト」を「使用中のみ許可」にして、アプリを開き直してください。':gErr||(J?'走っている間は画面をつけたままにします。画面が消えている間は距離を測れません。':'押すと位置情報の許可を聞かれます。「許可」を選ぶと計測が始まります。');
+ if(!$('lock').hidden){$('lkC').textContent=ck;$('lkD').textContent=km.toFixed(2)+'km';$('lkP').textContent=pace(now)+'/km'}};
+const go0=$('jStart').onclick;$('jStart').onclick=()=>{const nw=!J;go0();if(nw){Object.assign(J,{km:0,pts:[]});say1('スタート');fol=true}if(J.on){gpsOn();awake();mapOn()}else{J.pts.push([0]);gpsOff();sleepy()}keepJ();tick()};
+const toShape=P=>{const k=Math.cos(P[0][0]*Math.PI/180),X=P.map(p=>p[1]*k),Y=P.map(p=>-p[0]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0,h=Math.max(...Y)-y0,z=100/(Math.max(w,h)||1),n=Math.max(1,Math.ceil(P.length/300)),keep=(_,i)=>!(i%n)||i===P.length-1;return{path:P.map((_,i)=>r1((X[i]-x0)*z)+','+r1((Y[i]-y0)*z)).filter(keep).join(' '),pw:r1(w*z),ph:r1(h*z),geo:P.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).filter(keep).join(' ')}};
+const en0=$('jEnd').onclick;$('jEnd').onclick=()=>{if(J.on)J.pts.push([0]);const km=J.km,P=J.pts.filter(p=>p.length>2),lp=J.laps.map(Math.round),gp=J.gap;gpsOff();sleepy();en0();if(km>.01)$('jKm').value=km.toFixed(2);route=P.length>1?{...toShape(P),...(lp.length?{laps:lp}:{})}:null;calc();$('impNote').textContent=gp?'途中で'+gp+'回、GPSが途切れました。その間は直線で計算しています。':''};
+let hold=0;$('jLock').onclick=()=>{$('lock').hidden=false;tick()};const L0=$('lock'),up=()=>{clearTimeout(hold);L0.classList.remove('h')};L0.onpointerdown=e=>{e.preventDefault();L0.classList.add('h');hold=setTimeout(()=>{up();L0.hidden=true},1200)};L0.onpointerup=L0.onpointercancel=L0.onpointerleave=up;L0.oncontextmenu=e=>e.preventDefault();L0.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+let hm=null;$('runs').addEventListener('click',e=>{const i=e.target.closest('button')?.dataset.m;if(!i)return;const r=D.runs[i],G=String(r.geo).split(' ').map(x=>x.split(',').map(Number));$('mapT').textContent=mdw(r.date)+' '+r.km+'km '+pace(r.sec/r.km)+'/km';$('mapD').showModal();hm?.remove();hm=L.map('hmap',{zoomControl:false});hm.attributionControl.setPrefix('');tiles(hm);const l=L.polyline(G,{color:'#b2371f',weight:5}).addTo(hm);L.circleMarker(G[0],{radius:7,color:'#fff',weight:2,fillColor:'#1c1412',fillOpacity:1}).addTo(hm);hm.fitBounds(l.getBounds(),{padding:[24,24]})});$('mapX').onclick=()=>$('mapD').close();
+/* ---- バックアップ ---- */
+const bk=()=>{let t=0;try{t=+localStorage.getItem('karada-bk')||0}catch(e){}return t};
+const bkN=()=>{const t=bk(),n=Math.floor((Date.now()-t)/864e5);$('bkN').textContent=t?'最後のバックアップ: '+(n?n+'日前':'今日'):'まだバックアップしていません。'};
+$('bkS').onclick=async()=>{$('bkN').textContent='まとめています。';try{const d=await karada.backup();await karada.save({filename:'karada-backup-'+ymd()+'.json',data:d,type:'application/json'});localStorage.setItem('karada-bk',Date.now());bkN();toast('バックアップを書き出しました')}catch(e){bkN();toast('バックアップは完了していません')}};
+$('bkR').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=await karada.restore(await f.text());toast(n+'件を復元しました');setTimeout(()=>location.reload(),1200)}catch(x){toast('このファイルは読み込めませんでした')}};
+$('gear').addEventListener('click',bkN);karada.persist();
+if(!karada.standalone)$('inst').hidden=false;
+setTimeout(()=>{const n=Object.keys(D.train).length+Object.keys(D.runs).length,o=bk();if(mode==='db'&&n>=10&&Date.now()-o>30*864e5)say((o?'30日以上':'まだ')+'バックアップしていません。右上の設定から保存できます。')},2500);
+
+/* ---- 筋トレ ---- */
+const line=(a,c,w)=>`<polyline points="${a.map(r1).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const pose=(f,c,dc)=>f.l.map((a,i)=>line(a,c,i===f.l.length-1||f.l.length>5&&i>3?7:9)).join('')+`<circle cx="${f.h[0]}" cy="${f.h[1]}" r="9.5" fill="${c}"/>`+(f.r?`<circle cx="${f.r[0]}" cy="${f.r[1]}" r="9" fill="${dc}"/><circle cx="${f.r[0]}" cy="${f.r[1]}" r="3" fill="var(--soft)"/>`:'')+(f.d||[]).map(([x,y])=>`<g fill="${dc}"><rect x="${r1(x-11)}" y="${r1(y-2)}" width="22" height="4"/><rect x="${r1(x-13)}" y="${r1(y-6)}" width="7" height="12" rx="2"/><rect x="${r1(x+6)}" y="${r1(y-6)}" width="7" height="12" rx="2"/></g>`).join('');
+const base=x=>`<path d="M14 125H186" stroke="var(--line)" stroke-width="3"/>`+(x.chair?`<path d="M${x.chair[0]} ${x.chair[1]+4}h30M${x.chair[0]+3} 124v-24M${x.chair[0]+27} 124v-24" stroke="var(--sub)" stroke-width="5"/>`:'');
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),lerp=([a,b],t)=>({h:mix(a.h,b.h,t),l:a.l.map((l,i)=>mix(l,b.l[i],t)),d:a.d?.map((l,i)=>mix(l,b.d[i],t)),r:a.r&&mix(a.r,b.r,t)});
+const VB='viewBox="8 0 184 130"',thumb=x=>`<svg class="fig" ${VB} aria-hidden="true">${base(x)}${pose(x.f[0],'var(--line)','var(--line)')}${pose(x.f[1],'var(--ink)','var(--red)')}</svg>`;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+let gm=null,gd=null;const openX=new Set,reps={};const gDate=()=>gd||ymd(),gMode=()=>gm||(planOf(gDate())==='A'||planOf(gDate())==='B'?planOf(gDate()):nextM());
+const nextM=()=>{for(let i=1;i<8;i++){const p=planOf(add(gDate(),i));if(p==='A'||p==='B')return p}return'A'};
+const list=()=>{const m=MENU[gMode()],h=new Set(m.map(x=>x[0])),t=tr(gDate());return[...m,...[...new Set([...(t.extra||[]),...Object.keys(t.sets||{})])].filter(e=>EX[e]&&!h.has(e)).map(e=>[e,2])]};
+const lvl=e=>Math.min(S().lv[e]??EX[e].st,EX[e].lv.length-1);
+const want=e=>{const x=EX[e],k=(tr(gDate()).sets?.[e]||[]).length,l=exDays(e,gDate())[0],p=l&&tr(l).sets[e];return reps[e]??(p?(p[k]??p.at(-1)):x.lo)};
+const ripe=e=>{const x=EX[e],n=MENU.A.concat(MENU.B).filter(m=>m[0]===e).reduce((a,m)=>Math.min(a,m[1]),9),q=n===9?2:n,d=exDays(e).slice(0,2);return lvl(e)<x.lv.length-1&&d.length===2&&d.every(k=>{const s=tr(k).sets[e];return s.length>=q&&s.every(v=>v>=x.hi)})};
+const card=([e,n])=>{const x=EX[e],u=x.u||'回',s=tr(gDate()).sets?.[e]||[],l=exDays(e,gDate())[0];return `<article class="ex" id="x-${e}"><div class="h">${thumb(x)}<div><h3>${x.n}${x.must?'<span class="must">マスト</span>':''}</h3><div class="s">${x.lv[lvl(e)]}${x.w?'、'+x.w:''}</div><div><b class="n" style="font-size:21px">${n}</b>セット × <b class="n" style="font-size:21px">${x.lo}〜${x.hi}</b>${u}${x.side?'(左右各)':''}</div></div></div>
+<div class="sets">${s.map((v,i)=>`<button data-a="rm" data-i="${i}" aria-label="${i+1}セット目 ${v}${u}を取り消す">${+v}</button>`).join('')}${Array.from({length:Math.max(0,n-s.length)},(_,i)=>`<span>${s.length+i+1}</span>`).join('')}</div>
+<div class="ctl"><button data-a="-" aria-label="減らす">−</button><output>${want(e)}<small>${u}</small></output><button data-a="+" aria-label="増やす">＋</button><button class="p" data-a="ok">${s.length>=n?'もう1セット':'セット完了'}</button></div>
+${l?`<p class="s" style="margin-top:8px">前回 ${mdw(l)}: ${tr(l).sets[e].map(Number).join('・')}${u}</p>`:''}${ripe(e)?`<div class="up"><b>2回続けて上限を達成!</b> 次は「${x.lv[lvl(e)+1]}」に進みましょう。<br><button data-a="up">次の段階へ</button></div>`:''}
+<details${openX.has(e)?' open':''}><summary>やり方を見る</summary><svg class="fig" data-f="${e}" ${VB} role="img" aria-label="${x.n}の動き">${base(x)}${pose(x.f[0],'var(--line)','var(--line)')}${pose(x.f[1],'var(--ink)','var(--red)')}</svg><ol>${x.c.map(c=>`<li>${c}</li>`).join('')}</ol><p class="s" style="margin-top:8px">段階: ${x.lv.map((v,i)=>i===lvl(e)?'<b>'+v+'(今ここ)</b>':v).join(' → ')}</p>${lvl(e)>0?'<button class="q" data-a="down">1つ前の段階に戻す</button>':''}</details></article>`};
+const head=()=>{const[a,b]=menuDone(gDate(),gMode());$('gMode').innerHTML=['A','B'].map(m=>`<button data-m="${m}" aria-pressed="${m===gMode()}">${m==='A'?'A 胸・肩・腹':'B 背中・脚・腹'}</button>`).join('');$('gBar').style.width=a/b*100+'%';$('gCount').textContent=a>=b?'全'+b+'セット完了!':'残り '+(b-a)+'セット';$('gDate').value=gDate();$('gDate').max=ymd()};
+const gym=()=>{head();$('cards').innerHTML=list().map(card).join('');const h=new Set(list().map(x=>x[0]));$('addEx').innerHTML='<option value="">選ぶとメニューの最後に入ります</option>'+Object.entries(EX).filter(([e])=>!h.has(e)).map(([e,x])=>`<option value="${e}">${x.n}(${x.m.join('・')})</option>`).join('')};
+const one=e=>{$('x-'+e).outerHTML=card(list().find(x=>x[0]===e));head()};
+const saveSets=(e,s)=>{const d=gDate(),t={...tr(d),date:d,sets:{...tr(d).sets,[e]:s}};if(!s.length)delete t.sets[e];if(s.length&&!t.extra?.includes(e)&&!MENU[gMode()].some(m=>m[0]===e))t.extra=[...(t.extra||[]),e];return put('train',d,t)};
+$('cards').onclick=ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const e=b.closest('article').id.slice(2),a=b.dataset.a,x=EX[e],s=[...(tr(gDate()).sets?.[e]||[])],st=x.u?5:1;
+ if(a==='+'||a==='-'){reps[e]=Math.max(1,want(e)+(a==='+'?st:-st));b.parentNode.querySelector('output').firstChild.data=reps[e]}
+ else if(a==='ok'){const b4=menuDone(gDate(),gMode());s.push(want(e));if(!saveSets(e,s))return;delete reps[e];one(e);const c=menuDone(gDate(),gMode());if(c[0]===c[1]&&b4[0]<b4[1]){stopRest();toast('メニュー完了! 継続'+streak()+'日です')}else if(gDate()===ymd())startRest();today()}
+ else if(a==='rm'){const o=[...s];s.splice(+b.dataset.i,1);if(!saveSets(e,s))return;one(e);today();toast('1セット取り消しました',()=>{saveSets(e,o);gym();today()})}
+ else if(a==='up'||a==='down'){const c=S(),n=lvl(e)+(a==='up'?1:-1);if(put('settings','main',{...c,lv:{...c.lv,[e]:n},lvAt:{...c.lvAt,[e]:add(ymd(),tr(ymd()).sets?.[e]?1:0)}})){one(e);toast(x.lv[n]+' に切り替えました')}}};
+$('cards').addEventListener('toggle',e=>{const i=e.target.closest('article').id.slice(2);e.target.open?openX.add(i):openX.delete(i);anim()},true);
+$('gMode').onclick=e=>{if(e.target.dataset.m){gm=e.target.dataset.m;gym()}};
+$('gDate').onchange=e=>{const v=e.target.value;gd=v&&v<ymd()?v:null;gm=null;gym()};
+$('addEx').onchange=e=>{const v=e.target.value,d=gDate();if(v&&put('train',d,{...tr(d),date:d,extra:[...(tr(d).extra||[]),v]})){gym();$('x-'+v).scrollIntoView()}};
+let af=0;const anim=()=>{cancelAnimationFrame(af);if(still.matches||$('v-gym').hidden||!openX.size)return;const go=t=>{const k=t/1300%2,v=k<1?k:2-k,q=v*v*(3-2*v);for(const g of document.querySelectorAll('#cards details[open] svg[data-f]')){const x=EX[g.dataset.f];g.innerHTML=base(x)+pose(lerp(x.f,q),'var(--ink)','var(--red)')}af=requestAnimationFrame(go)};af=requestAnimationFrame(go)};
+let rEnd=0,ac=null;const startRest=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}rEnd=Date.now()+(S().rest||60)*1000;rest()},stopRest=()=>{rEnd=0;$('rest').hidden=true};
+const rest=()=>{if(!rEnd)return;const s=Math.ceil((rEnd-Date.now())/1000);$('rest').hidden=false;$('restN').textContent=hms(s);if(s<=0){stopRest();toast('休憩終了。次のセットへ!');try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.35)}catch(e){}}};
+setInterval(rest,250);$('restX').onclick=stopRest;$('restAdd').onclick=()=>{rEnd+=30000;rest()};
+
+/* ---- 推移 ---- */
+let sp=12;const nx=(v,a)=>a.find(x=>x>v)||a.at(-1);
+const bars=(id,v,unit,goal)=>{const e=$(id);if(!v.some(x=>x.v))return e.innerHTML='<p class="empty">記録がたまると、ここに推移が出ます。</p>';e.innerHTML=(goal?`<p class="s">点線は目標の${goal}${unit}</p>`:'')+'<svg class="ch"></svg>';const g=e.lastChild,W=g.clientWidth||320,H=180,mx=Math.max(goal||0,...v.map(x=>x.v))*1.18,bw=W/v.length,y=q=>H-24-(H-30)*q/mx,ev=Math.ceil(v.length/6),top=v.reduce((m,x)=>Math.max(m,x.v),0);
+ g.innerHTML=(goal?`<path d="M0 ${y(goal)}H${W}" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="4 4"/>`:'')+v.map((x,i)=>`<rect x="${r1(i*bw+bw*.14)}" y="${r1(y(x.v))}" width="${r1(bw*.72)}" height="${r1(H-24-y(x.v))}" rx="2" fill="${i===v.length-1?'var(--red)':'var(--track)'}" opacity="${i===v.length-1?1:.62}"/>`+(x.v&&(i===v.length-1||x.v===top)?`<text class="v" x="${r1(Math.min(W-14,Math.max(14,i*bw+bw/2)))}" y="${r1(y(x.v)-5)}" text-anchor="middle">${r1(x.v)}</text>`:'')+((v.length-1-i)%ev?'':`<text x="${r1(Math.min(W-20,Math.max(20,i*bw+bw/2)))}" y="${H-6}" text-anchor="middle">${x.l}</text>`)).join('');g.setAttribute('role','img');g.setAttribute('aria-label',v.map(x=>x.l+' '+r1(x.v)+unit).join('、'))};
+const lines=(id,v,f,inv,goal)=>{const e=$(id);if(v.length<2)return e.innerHTML=`<p class="empty">${v.length?'いま '+f(v[0].v)+'。あと1回の記録で線になります。':'2回記録すると、推移の線が出ます。'}</p>`;e.innerHTML=`<p class="s">${f(v[0].v)} → ${f(v.at(-1).v)}${goal?'、点線は目標の'+f(goal):''}</p><svg class="ch"></svg>`;const g=e.lastChild,W=g.clientWidth||320,H=180,a=v.map(x=>x.v).concat(goal||[]);let lo=Math.min(...a),hi=Math.max(...a);const pd=(hi-lo||hi*.04)*.2;lo-=pd;hi+=pd;const t0=+dt(v[0].d),t1=+dt(v.at(-1).d)||1,X=(d,i)=>14+(W-88)*(t1>t0?(dt(d)-t0)/(t1-t0):i/(v.length-1)),Y=q=>{const k=(q-lo)/(hi-lo);return 14+(H-46)*(inv?k:1-k)},P=v.map((x,i)=>[r1(X(x.d,i)),r1(Y(x.v))]),z=P.at(-1);
+ g.innerHTML=(goal?`<path d="M0 ${r1(Y(goal))}H${W}" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="4 4"/>`:'')+`<polyline points="${P.join(' ')}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/>`+P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${P.length>30?2:4}" fill="var(--red)"/>`).join('')+`<text class="v" x="${z[0]+9}" y="${z[1]+5}">${f(v.at(-1).v)}</text><text x="8" y="${H-6}">${md(v[0].d)}</text><text x="${z[0]}" y="${H-6}" text-anchor="middle">${md(v.at(-1).d)}</text>`;g.setAttribute('role','img');g.setAttribute('aria-label',v.map(x=>md(x.d)+' '+f(x.v)).join('、'))};
+const prog=()=>{const R=runs(),km=R.reduce((a,r)=>a+r.km,0),pu=Object.values(D.train).flatMap(t=>[...(t.sets?.push||[]),...(t.sets?.narrow||[])]),pt=pu.reduce((a,b)=>a+b,0),ad=new Set([...Object.keys(D.train).filter(active),...R.map(r=>r.date)]).size,bp=R.filter(r=>r.km>=1).map(r=>r.sec/r.km);
+ $('pbs').innerHTML=[[R.length?Math.max(...R.map(r=>r.km))+'km':'--','最長ジョグ'],[bp.length?pace(Math.min(...bp)):'--','最速ペース/km'],[pu.length?Math.max(...pu)+'回':'--','腕立て1セット最多'],[ad+'日','記録した日']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+ $('miles').innerHTML=[['日数',ad,[7,14,30,50,100,200,365,500,1000],'日'],['ジョグ',km,[10,30,50,100,200,300,500,1000],'km'],['腕立て',pt,[100,300,1000,3000,5000,10000,30000],'回']].map(([l,v,a,u])=>{const n=nx(v,a);return `<div>${l}<u><i style="width:${Math.min(100,v/n*100)}%"></i></u><b>あと${Math.max(0,Math.ceil(n-v)).toLocaleString()}${u}</b></div>`}).join('');
+ const s0=add(mon(ymd()),-77);$('heat').innerHTML=Array.from({length:84},(_,i)=>{const d=add(s0,i);return `<i class="${d>ymd()?'x':active(d)?full(d)?'a2':'a1':''}" title="${md(d)}"></i>`}).join('');
+ const M={胸:0,背中:0,肩:0,腕:0,脚:0,腹:0};for(const d of weekD())for(const[e,s]of Object.entries(tr(d).sets||{}))if(EX[e]){for(const m of EX[e].m)M[m]+=s.length;for(const m of EX[e].s)M[m]+=s.length/2}
+ $('mus').innerHTML=Object.entries(M).map(([m,v])=>`<div>${m}<u><i style="width:${Math.min(100,v*10)}%"></i></u><b>${v}/10</b></div>`).join('');
+ $('span').innerHTML=[[4,'4週'],[12,'12週'],[26,'半年'],[52,'1年']].map(([n,l])=>`<button data-n="${n}" aria-pressed="${n===sp}">${l}</button>`).join('');
+ const wk=Array.from({length:sp},(_,i)=>add(mon(ymd()),-7*(sp-1-i))),from=wk[0];
+ bars('c1',wk.map(w=>({l:md(w),v:weekKm(w)})),'km',S().km);lines('c2',R.filter(r=>r.date>=from).reverse().map(r=>({d:r.date,v:r.sec/r.km})),pace,true);lines('c3',weights().filter(x=>x.d>=from),v=>r1(v)+'kg',false,S().goalW);
+ bars('c4',wk.map(w=>({l:md(w),v:weekD(w).reduce((a,d)=>a+[...(tr(d).sets?.push||[]),...(tr(d).sets?.narrow||[])].reduce((x,y)=>x+y,0),0)})),'回')};
+$('span').onclick=e=>{if(e.target.dataset.n){sp=+e.target.dataset.n;prog()}};let rw=0;addEventListener('resize',()=>{if(innerWidth!==rw&&!$('v-prog').hidden){rw=innerWidth;prog()}});
+
+/* ---- 写真 ---- */
+const PO=['正面','横','背面','食事'];let po='正面',cur=null;const url=p=>karada.url(p.asset);
+const photo=()=>{if($('pDate').dataset.a!=='0')$('pDate').value=ymd();$('pDate').max=ymd();$('pose').innerHTML=PO.map(p=>`<button aria-pressed="${p===po}">${p}</button>`).join('');
+ const P=Object.entries(D.photos).map(([id,p])=>({id,...p})).filter(p=>p.pose===po).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at),wa=d=>{const w=weights().filter(x=>x.d<=d).at(-1);return w?w.v+'kg':''};
+ const sil='<svg viewBox="0 0 60 100" fill="none" stroke="#fff" stroke-width="3"><circle cx="30" cy="14" r="9"/><path d="M14 32Q30 24 46 32L42 60 38 96H22L18 60Z"/></svg>',slot=(p,t)=>`<figure><div class="im">${p?`<img src="${url(p)}" alt="${t}の写真">`:sil}</div><figcaption><b>${p?md(p.date):'--'}</b>${t}${p?' '+wa(p.date):''}</figcaption></figure>`;
+ $('cmp').hidden=po==='食事';$('poseTip').hidden=po==='食事';$('cmp').innerHTML=slot(P[0],'最初')+slot(P.length>1?P.at(-1):null,'最新');
+ $('pics').innerHTML=P.length?P.slice().reverse().map(p=>`<button data-p="${esc(p.id)}"><img src="${url(p)}" alt="${po}" loading="lazy">${mdw(p.date)}</button>`).join(''):`<p class="empty" style="grid-column:1/-1;margin:0">${po}の写真はまだありません。最初の1枚が、後で一番の励みになります。</p>`};
+$('pose').onclick=e=>{if(e.target.tagName==='BUTTON'){po=e.target.textContent;photo()}};$('pDate').onchange=()=>$('pDate').dataset.a='0';
+$('pFile').onchange=async e=>{const f=e.target.files[0],N=$('pNote'),pp=po,d=$('pDate').value||ymd();e.target.value='';if(!f||!ready())return;if(!assets)return N.textContent='写真を保存できません。アプリを開き直してください。';N.textContent='写真を保存中です。';
+ try{const a=await assets.upload(await shrink(f,1400));put('photos','p'+Date.now().toString(36),{date:d,pose:pp,asset:a.id,at:Date.now()});N.textContent='';photo();toast('写真を保存しました!')}catch(x){N.textContent=x.code==='quota_or_state'?'写真の保存上限です。古い写真を削除してください。':x.code?'写真を保存できませんでした。少し待ってもう一度選んでください。':'この写真は開けませんでした。JPEGかPNGで試してください。'}};
+$('pics').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.p;const p=D.photos[cur];$('picI').src=url(p);$('picT').textContent=mdw(p.date)+' '+p.pose;$('picDel').textContent='この写真を削除';$('picDel').dataset.s='';$('pic').showModal()};
+$('picX').onclick=()=>$('pic').close();$('picDel').onclick=async()=>{const b=$('picDel');if(!b.dataset.s){b.dataset.s=1;b.textContent='元に戻せません。削除する';return}const p=D.photos[cur];if(put('photos',cur,null)){$('pic').close();photo();toast('写真を削除しました');try{await assets?.delete(p.asset)}catch(e){}}};
+
+/* ---- 設定 ---- */
+$('gear').onclick=()=>{const s=S();$('sWhen').value=s.when||'';$('sKm').value=s.km;$('sW').value=s.goalW||'';$('sRest').value=s.rest;$('sDays').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label>${WD[i]}<select id="sd${i}">${Object.entries(PL).map(([k,l])=>`<option value="${k}"${s.plan[i]===k?' selected':''}>${l}</option>`).join('')}</select></label>`).join('');$('set').showModal()};
+$('sX').onclick=()=>$('set').close();
+$('sForm').onsubmit=e=>{e.preventDefault();const o={...S(),when:$('sWhen').value.trim(),km:Math.max(0,num($('sKm').value)??6),goalW:num($('sW').value)||0,rest:Math.min(600,Math.max(10,num($('sRest').value)??60)),plan:[0,1,2,3,4,5,6].map(i=>$('sd'+i).value)};if(put('settings','main',o)){$('set').close();gm=null;all();toast('設定を保存しました')}};
+$('csv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"',L=[['日付','種類','項目','値','メモ']];for(const[d,t]of Object.entries(D.train)){for(const[e,s]of Object.entries(t.sets||{}))L.push([d,'筋トレ',EX[e]?.n||e,s.join('/'),'']);if(t.stretch)L.push([d,'ストレッチ','','1',''])}for(const r of runs())L.push([r.date,'ジョグ',r.km+'km',hms(r.sec),r.memo]);for(const[d,b]of Object.entries(D.body)){if(b.weight)L.push([d,'体重','kg',b.weight,'']);if(b.waist)L.push([d,'腹囲','cm',b.waist,''])}
+ const h=L.shift();L.sort((a,b)=>a[0].localeCompare(b[0]));try{await dl.save({filename:'karada-log-'+ymd()+'.csv',data:'\ufeff'+[h,...L].map(r=>r.map(q).join(',')).join('\r\n')})}catch(e){toast('書き出しは完了していません')}};
+
+/* ---- 画面切替 ---- */
+const TB=[['today','今日','M4 12 12 5l8 7M6.5 10.5V19h11v-8.5'],['jog','ジョグ','M14 5.2a1 1 0 1 0 .1 0M6 11l4-3 4 2 1 3 4 1M13 10l-3 5 4 2v5M9.5 15.5 8 18H4'],['gym','筋トレ','M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11'],['prog','推移','M4 19h16M6 15l4-5 3.500 3L19 6'],['photo','写真','M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 16.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6']],V={today,jog,gym,prog,photo};let tab='today';
+$('nav').innerHTML=TB.map(([k,l,d])=>`<button data-t="${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${l}</button>`).join('');
+const show=(t,keep)=>{tab=V[t]?t:'today';for(const k in V){$('v-'+k).hidden=k!==tab}for(const b of $('nav').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');V[tab]();anim();if(tab==='jog'&&map)setTimeout(()=>{map.invalidateSize();if(lastP)map.setView(lastP,16)},50);if(!keep)scrollTo(0,0)};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
+let day=ymd();const all=()=>{V[tab]()};
+const wake=()=>{if(document.hidden)return;if(day!==ymd()){day=ymd();all()}else if(tab==='today')today();tick();rest()};document.addEventListener('visibilitychange',wake);setInterval(wake,30000);
+addEventListener('claude:export',e=>{try{e.detail.setRows('#runs',runs().map(r=>({日付:r.date,距離km:r.km,時間:hms(r.sec),ペース:pace(r.sec/r.km),きつさ:r.feel||'',メモ:r.memo||''})))}catch(x){}});
+const FI=['jDate','jKm','jTime','jMemo','wKg','wWaist'],hot=window.claude?.hot;
+hot?.snapshot?.(()=>({tab,f:FI.map(i=>$(i).value),e:FI.map(i=>$(i).dataset.e||''),a:$('jDate').dataset.a||'',feel,editId,route,src,gm,gd,open:[...openX],rEnd}));
+const start=s=>{clearJ();$('csv').hidden=true;if(s?.f){FI.forEach((i,n)=>{$(i).value=s.f[n];if(s.e[n])$(i).dataset.e=1});if(!s.a)delete $('jDate').dataset.a;({feel,editId,route,src,gm,gd,rEnd}=s);for(const o of s.open||[])openX.add(o);feels();calc()}show(s?.tab||(J?'jog':'today'));boot();if(J){if(!J.pts){J.pts=[];J.km=0}mapOn();if(J.on){J.pts.push([0]);gpsOn();awake()}}};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
