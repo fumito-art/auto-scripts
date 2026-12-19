@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="からだ作戦室">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script><script>window.KMEDIA={"t":["f1","f2","f3","m1","m2","m3"],"x":{"narrow":2,"press":1,"push":2},"v":["m1"],"xv":[]}</script><script src="store.js"></script><script src="fig3d.js"></script>
+<link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script><script>window.KMEDIA={"t":["m1","m2"],"x":{"narrow":2,"press":1,"push":1},"v":["m1","m2"],"xv":["push"]}</script><script src="store.js"></script><script src="fig3d.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17100e);--ink:light-dark(#1c1412,#f7efec);--sub:light-dark(#6a5853,#bda9a2);--soft:light-dark(#f6efec,#261a17);--line:light-dark(#e2d5d0,#43302a);--track:light-dark(#b2371f,#9a2f1a);--deep:light-dark(#932a15,#7a2413);--red:light-dark(#b2371f,#ff8468);--tape:#ffd02e;--num:'Barlow Condensed','Zen Kaku Gothic New','Hiragino Sans',sans-serif}
@@ -393,14 +393,14 @@ const jogPlan=()=>{const n=runs().length;return n<4?['20分','3分走る+2分歩
 
 /* ---- コーチ ---- 声はiPhoneの読み上げ機能。最初の1回は画面に触れたときに有効になる */
 const CO={
- m1:{n:'リョウ',g:'m',t:'熱血タイプ',d:'元気に背中を押す',pr:['ナイス!','いいぞ!','その調子!','力強い!'],fin:['最高です!','やり切りましたね!','いい仕事でした!'],hi:'リョウです! 一緒に熱く、体を変えていきましょう!',v:/Otoya/i,p:.92,r:1.04},
- m2:{n:'ケンジ',g:'m',t:'冷静な理論派',d:'落ち着いて理由を添える',pr:['良いフォームです。','安定しています。','狙った筋肉に効いています。'],fin:['計画どおりです。','この積み重ねが結果になります。','確実に前進しています。'],hi:'ケンジです。無理なく、確実に結果を出しましょう。理由も一緒に説明します。',v:/Hattori|Otoya/i,p:.76,r:.94},
- m3:{n:'ソウタ',g:'m',t:'フレンドリー',d:'友達のように気楽に',pr:['いいね!','ナイスです!','いい感じ!','その調子!'],fin:['おつかれさま! 今日も勝ちです!','やったね!','いいね、完ぺき!'],hi:'ソウタです! 気楽にいきましょう。毎日ちょっとずつで勝ちです!',v:/Otoya|Hattori/i,p:1.03,r:1.1},
- f1:{n:'ミサキ',g:'f',t:'明るく元気',d:'笑顔で盛り上げる',pr:['ナイス!','いいですね!','その調子!','いいフォーム!'],fin:['しっかり効いています!','お見事です!','いい流れです!'],hi:'ミサキです。これから毎日、一緒に体をつくっていきましょう!',v:/Kyoko/i,p:1.08,r:1.04},
- f2:{n:'アヤ',g:'f',t:'クールでストイック',d:'数字で淡々と詰める',pr:['いいです。','合格。','その強度をキープ。','悪くない。'],fin:['よくやりました。','今日のノルマ達成です。','この調子で続けます。'],hi:'アヤです。言い訳なし、数字で積み上げましょう。',v:/O-?ren|Kyoko/i,p:.94,r:.98},
- f3:{n:'ユイ',g:'f',t:'やさしく褒め上手',d:'小さな成長も見逃さない',pr:['すごいです!','とても上手です!','がんばっていますね!'],fin:['本当によくがんばりました!','えらいです!','昨日より前に進みました!'],hi:'ユイです。できたことを、たくさん見つけて伝えます。一緒に続けましょう!',v:/Kyoko|O-?ren/i,p:1.2,r:.98}};
+ m1:{n:'リョウ',g:'m',t:'鬼教官タイプ',d:'軍人のように厳しく言い切る',pr:['よし。','いいぞ。その強度だ。','手を抜くな。次だ。','フォームは合格だ。'],fin:['任務完了。よくやった。','予定どおりだ。今日は休んでよし。','やり切ったな。明日も続けるぞ。'],hi:'リョウだ。今日から鍛え直す。言い訳は聞かない。行くぞ。',v:/Otoya/i,p:.82,r:1},
+ m2:{n:'ケンジ',g:'m',t:'冷徹な参謀タイプ',d:'数字と理由で詰める',pr:['予定どおりだ。','数字は出ている。続けろ。','狙った筋肉に入っている。'],fin:['計画どおり完了だ。','この積み重ねが結果になる。','今日の任務は達成だ。'],hi:'ケンジだ。感情ではなく、数字で体を変える。指示に従え。',v:/Hattori|Otoya/i,p:.72,r:.94},
+ m3:{n:'ソウタ',g:'m',t:'体育会系の隊長タイプ',d:'声を張って引っぱる',pr:['よし、次!','いいぞ、もう一本!','声出していけ!'],fin:['全員完了!よくやった!','いい汗だ。明日も集合だ。','今日も勝ちだ!'],hi:'ソウタだ!ついてこい、毎日一歩ずつ前進だ!',v:/Otoya|Hattori/i,p:.9,r:1.06},
+ f1:{n:'ミサキ',g:'f',t:'凛とした長官タイプ',d:'品よく、しかし妥協しない',pr:['よろしい。','その調子です。続けて。','姿勢が整っています。'],fin:['本日の目標、達成です。','よくやり遂げました。','この継続が成果になります。'],hi:'ミサキです。本日より担当します。妥協は認めません。始めましょう。',v:/Kyoko/i,p:.98,r:1},
+ f2:{n:'アヤ',g:'f',t:'冷静な司令官タイプ',d:'淡々と数字で指示する',pr:['合格。','その強度を維持。','問題ありません。次へ。'],fin:['任務完了です。','ノルマ達成を確認しました。','計画どおりです。'],hi:'アヤです。言い訳は不要。数字で積み上げてください。',v:/O-?ren|Kyoko/i,p:.92,r:.98},
+ f3:{n:'ユイ',g:'f',t:'厳格な監督官タイプ',d:'規律を守らせる',pr:['規定どおりです。','よくできています。続けなさい。','集中を切らさないで。'],fin:['本日の規定を満たしました。','よく守れました。','明日も同じ時間に。'],hi:'ユイです。決めたことは、決めた時間にやる。それだけです。',v:/Kyoko|O-?ren/i,p:1.02,r:.98}};
 /* 写真(Geminiで生成) */
-const KM=window.KMEDIA||{t:[],x:{},v:[],xv:[]},tVid=id=>(KM.v||[]).includes(id)?'media/v-'+id+'.mp4':'',xVid=e=>(KM.xv||[]).includes(e)?'media/xv-'+e+'.mp4':'',tImg=id=>KM.t.includes(id)?'media/t-'+id+'.jpg':'',xImg=(e,i)=>KM.x[e]>i?'media/x-'+e+'-'+i+'.jpg':'';
+const KM=window.KMEDIA||{t:[],x:{},v:[],xv:[]},tVid=id=>(KM.v||[]).includes(id)?'media/v-'+id+'.mp4':'',xVid=e=>(KM.xv||[]).includes(e)?'media/xv-'+e+'.mp4':'',tImg=id=>KM.t.includes(id)?'media/t-'+id+'.jpg':'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#d8cdc2"/><circle cx="50" cy="38" r="17" fill="#b8aa9c"/><path d="M14 100c4-24 18-34 36-34s32 10 36 34z" fill="#b8aa9c"/><text x="50" y="93" font-size="11" text-anchor="middle" fill="#6b5d50" font-family="sans-serif">制作中</text></svg>'),xImg=(e,i)=>KM.x[e]>i?'media/x-'+e+'-'+i+'.jpg':'';
 const cid=()=>{const c=S().coach;return c==='m'?'m1':c==='f'?'f1':CO[c]?c:'m1'},csex=cid,coachOff=()=>S().coach==='off',CC=()=>CO[cid()],F3=()=>!!window.Fig3D?.ok?.();
 const pick=a=>a[Math.floor(Math.random()*a.length)],yb=()=>S().call?S().call+'、':'';
 let jaV=[];const loadV=()=>{try{jaV=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang))}catch(e){}};try{loadV();speechSynthesis.addEventListener('voiceschanged',loadV)}catch(e){}
@@ -422,7 +422,7 @@ const coachView=(c,o)=>{if(!F3())return null;const v=Fig3D.view(c,{coach:1,sex:c
 const wAvg=(f,t)=>{const v=weights().filter(x=>x.d>=f&&x.d<=t).map(x=>x.v);return v.length?v.reduce((a,b)=>a+b)/v.length:null};
 const wTrend=()=>{const t=ymd(),a=wAvg(add(t,-6),t),b=wAvg(add(t,-13),add(t,-7));return a&&b?r1(a-b):null};
 const lineToday=()=>{const t=ymd(),p=planOf(t),c=streak(),h=new Date().getHours(),g=h<10?'おはようございます':h<17?'こんにちは':'お疲れさまです',w=wTrend(),me=yb();
- if(S().coach===undefined)return'はじめまして! 下から担当トレーナーを選んでください。男女3人ずつ、性格がちがいます。設定からいつでも変えられます。';
+ if(S().coach===undefined)return'担当トレーナーを選べ。男女3人ずつ、全員厳しい。設定からいつでも変えられる。';
  const wl=w===null?'':w<=-.2?` 体重は1週間平均で${-w}kg減。いい流れです!`:w>=.3?` 体重が1週間平均で${w}kg増えています。まずは夕食後の間食をやめるところからいきましょう。`:'';
  if(ratio(t)>=1)return`${me}今日のメニュー完了です! 継続${c}日。${pick(CC().fin)}${wl}`;
  if(!active(t)&&!active(add(t,-1))&&c>0)return`${me}昨日は空白でした。今日動けば、継続${c}日はつながります。最低ラインだけでもやりましょう!`;
