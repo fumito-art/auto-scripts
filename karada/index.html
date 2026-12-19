@@ -95,7 +95,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .ml{display:grid;gap:8px;margin-top:10px}.ml div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:var(--soft);border-radius:8px;padding:10px 12px}
 .ml b{font-size:16px}.ml span{font-size:14px;color:var(--sub);grid-column:1}.ml em{font:700 18px/1 var(--num);font-style:normal;grid-row:1/3;grid-column:2}.ml .ok em{color:var(--red)}
 .wsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center}.wsum div{background:var(--soft);border-radius:8px;padding:8px 2px;font-size:12px;line-height:1.3}.wsum b{display:block;font:700 20px/1.15 var(--num)}
-.wg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}.wg button{grid-column:1/-1}
+.wg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}.wg .f,.wg button{grid-column:1/-1}
 
 </style>
 <div class="hero"><div class="w">
@@ -110,11 +110,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <div class="w blk" id="stre" hidden><h2>今日のストレッチ(各30秒を2回)</h2><ol><li><b>股関節</b>: 足を大きく開いて腰を落とし、両手で膝を外へ押す</li><li><b>もも裏</b>: 床に座って片脚を伸ばし、背中を丸めずに前へ倒れる</li><li><b>胸と肩</b>: 壁に手のひらをつけ、体を反対側へひねる</li></ol></div>
 <div class="w blk"><h2>今週の作戦</h2><div class="week" id="week"></div><p class="s" id="weekNote" style="margin-top:8px"></p></div>
 <div class="w blk"><h2>食事と睡眠</h2><p class="s">体をしぼる土台。できたものだけ押します。</p><div class="chk" id="checks"></div></div>
-<div class="w blk"><h2>体重</h2><p class="s">毎朝、起きてトイレの後に測ると、日々のブレが小さくなります。</p>
- <form id="wForm" class="wg" style="margin-top:8px"><label>日付<input type="date" id="wDate"></label><label>体重(kg)<input id="wKg" inputmode="decimal" autocomplete="off"></label><label>腹囲(cm)<input id="wWaist" inputmode="decimal" autocomplete="off" placeholder="任意"></label><button class="p">記録</button></form>
- <div class="wsum" id="wSum"></div>
- <div class="seg" id="wSpan" style="margin-top:12px"></div><div id="wChart"></div>
- <p class="s" id="wNote" style="margin-top:8px"></p></div>
+<div class="w blk"><h2>からだの数字</h2><div class="wsum" id="tBody" role="button" tabindex="0" style="cursor:pointer"></div><button class="line" id="tBodyGo" style="width:100%;margin-top:10px">体重・ウエストを記録する</button></div>
 </section>
 
 <!-- ジョグ -->
@@ -243,6 +239,14 @@ ol,ul{margin:8px 0 0;padding-left:1.3em}li{margin:4px 0}
 
 <!-- 写真 -->
 <section id="v-photo" hidden>
+<div class="w blk"><h2>体重・ウエストを記録</h2><p class="s">毎朝、起きてトイレの後に測ります。ウエストは、おへその高さで息を吐いたときに測ります。</p>
+ <form id="wForm" class="wg" style="margin-top:8px"><label class="f">日付<input type="date" id="wDate"></label><label>体重(kg)<input id="wKg" inputmode="decimal" autocomplete="off"></label><label>ウエスト(cm)<input id="wWaist" inputmode="decimal" autocomplete="off" placeholder="週1回でOK"></label><label>体脂肪率(%)<input id="wFat" inputmode="decimal" autocomplete="off" placeholder="任意"></label><button class="p">記録</button></form></div>
+<div class="w blk"><h2>体重</h2>
+ <div class="wsum" id="wSum"></div>
+ <div class="seg" id="wSpan" style="margin-top:12px"></div><div id="wChart"></div>
+ <p class="s" id="wNote" style="margin-top:8px"></p></div>
+<div class="w blk"><h2>ウエスト</h2><div class="wsum" id="waSum"></div><div id="waChart"></div><p class="s" id="waNote" style="margin-top:8px"></p></div>
+<div class="w blk"><h2>体脂肪率</h2><div id="fChart"></div></div>
 <style>
 .cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--track)}.cmp figure{margin:0;color:#fff}.cmp .im{aspect-ratio:3/4;background:var(--deep);display:grid;place-items:center;overflow:hidden}.cmp img{width:100%;height:100%;object-fit:cover}.cmp figcaption{padding:8px 10px;font-size:14px;line-height:1.35}.cmp b{font:700 22px/1.1 var(--num);display:block}
 .cmp svg{width:46%;opacity:.5}
@@ -274,7 +278,7 @@ dialog .grid{margin-top:14px}dialog img{width:100%;border-radius:8px;display:blo
 
 <dialog id="set"><h2>設定</h2><form id="sForm" class="grid">
  <label class="f">いつやるか(先に決めると続きます)<input id="sWhen" autocomplete="off" placeholder="例: 帰宅して着替えたらすぐ"></label>
- <label>週のジョグ目標(km)<input id="sKm" inputmode="decimal"></label><label>目標体重(kg)<input id="sW" inputmode="decimal"></label>
+ <label>週のジョグ目標(km)<input id="sKm" inputmode="decimal"></label><label>目標体重(kg)<input id="sW" inputmode="decimal"></label><label>目標ウエスト(cm)<input id="sWa" inputmode="decimal"></label>
  <label class="f">セット間の休憩(秒)<input id="sRest" inputmode="numeric"></label>
  <div class="f"><h3 style="margin-bottom:8px">トレーナー(男女3人ずつ)</h3><p class="s" style="margin-bottom:8px">押すと自己紹介が流れます。</p><div class="cph" id="sPrev" hidden style="width:100%;aspect-ratio:1;margin-bottom:8px"><img alt=""></div><div class="trs" id="sCoach"></div>
   <div class="grid" style="margin-top:4px"><label>呼び名(任意)<input id="sCall" autocomplete="off" placeholder="例: たろう"></label><label>話す速さ<select id="sRate"><option value="0.9">ゆっくり</option><option value="1">ふつう</option><option value="1.12">はやめ</option></select></label>
@@ -349,10 +353,11 @@ climb:{n:'マウンテンクライマー',m:['腹'],s:['脚'],lo:20,hi:40,u:'秒
  c:['腕立ての姿勢をとる','片膝ずつ胸へ引きつける','お尻が上がりすぎないように続ける'],
  f:[{h:[139,74],l:[[124,83,88,92,64,104,40,116],[88,92,108,106,86,116],[124,83,125,101,124,119]]},{h:[139,74],l:[[124,83,88,92,108,106,86,116],[88,92,64,104,40,116],[124,83,125,101,124,119]]}]}
 };
-const MENU={A:[['push',4],['roller',3],['press',3],['narrow',2],['crunch',2]],B:[['push',2],['legr',3],['squat',3],['row',4],['rdl',2],['plank',1]]};
-const PL={A:'筋トレA',B:'筋トレB',jog:'ジョグ',bike:'スピンバイク',rest:'整える日'},PS={A:'胸・肩・腹を約25分',B:'背中・脚・腹を約25分',rest:'ストレッチ3つを約5分',bike:'脂肪燃焼30分 か インターバル24分'};
-const DEF={plan:['B','A','jog','B','rest','A','jog'],km:6,rest:60,lv:{},lvAt:{},rate:1,wSpan:30};
-const CK=[['p','毎食、手のひら1枚分のたんぱく質'],['s','夕食後の間食をしない'],['z','7時間眠った']];
+const MENU={A:[['squat',3],['push',4],['row',3],['roller',3],['legr',3],['plank',1]],B:[['bulg',3],['press',3],['rdl',3],['narrow',3],['crunch',3],['climb',3]]};
+const PLAN2=['rest','A','bike','B','jog','A','bike'];
+const PL={A:'筋トレA',B:'筋トレB',jog:'ジョグ',bike:'スピンバイク',rest:'整える日'},PS={A:'全身+腹筋を約30分',B:'全身+腹筋を約30分',rest:'ストレッチ3つを約5分',bike:'脂肪燃焼30分 か インターバル24分'};
+const DEF={plan:PLAN2,planV:2,km:6,rest:60,lv:{},lvAt:{},rate:1,wSpan:30,goalWa:85};
+const CK=[['p','毎食、手のひら1枚分のたんぱく質'],['s','夕食後の間食をしない'],['d','甘い飲み物・お酒なし'],['k','8,000歩以上歩いた'],['z','7時間眠った']];
 
 /* ---- 保存 ---- */
 const D={train:{},runs:{},body:{},photos:{},settings:{}},pend={},loaded={};let db=null,assets=null,sample=null,dl=null,mode='wait';
@@ -427,7 +432,7 @@ const lineToday=()=>{const t=ymd(),p=planOf(t),c=streak(),h=new Date().getHours(
  const wl=w===null?'':w<=-.2?` 体重は1週間平均で${-w}kg減。いい流れです!`:w>=.3?` 体重が1週間平均で${w}kg増えています。まずは夕食後の間食をやめるところからいきましょう。`:'';
  if(ratio(t)>=1)return`${me}今日のメニュー完了です! 継続${c}日。${pick(CC().fin)}${wl}`;
  if(!active(t)&&!active(add(t,-1))&&c>0)return`${me}昨日は空白でした。今日動けば、継続${c}日はつながります。最低ラインだけでもやりましょう!`;
- const pl=p==='A'?'今日は筋トレA。胸・肩・腹を約25分。腕立て伏せから始めましょう!':p==='B'?'今日は筋トレB。背中・脚・腹を約25分。脚は大きい筋肉なので、脂肪燃焼に効きます!':p==='jog'?`今日はジョグ${jogPlan()[0]}。会話できるペースで十分です。雨ならバイクに切り替えましょう!`:p==='bike'?'今日はスピンバイク。脂肪燃焼30分か、インターバル24分を選びましょう!':'今日は整える日。ストレッチ5分で体をほぐしましょう。';
+ const pl=p==='A'?'今日は筋トレA。全身と腹筋を約30分。スクワットから行く!':p==='B'?'今日は筋トレB。全身と腹筋を約30分。脚から行く。大きい筋肉ほど脂肪が燃える!':p==='jog'?`今日はジョグ${jogPlan()[0]}。会話できるペースで十分です。雨ならバイクに切り替えましょう!`:p==='bike'?'今日はスピンバイク。脂肪燃焼30分か、インターバル24分を選びましょう!':'今日は整える日。ストレッチ5分で体をほぐしましょう。';
  const ms=[3,7,14,21,30,50,100].includes(c)?` 継続${c}日、節目です!`:c>1?` 継続${c}日目。`:'';
  return`${g}! ${me}${pl}${ms}${wl}`};
 const lineSet=(e,s,n,best)=>{const x=EX[e],left=n-s.length,u=x.u||'回';
@@ -438,7 +443,7 @@ const lineSet=(e,s,n,best)=>{const x=EX[e],left=n-s.length,u=x.u||'回';
 /* ---- 今日 ---- */
 const LN=[[16,0],[34,18],[52,36]];
 const lane=(o)=>{const x1=96,x2=264,yb=184-o,yt=12+o,r=(yb-yt)/2;return `M${x2} ${yb}A${r} ${r} 0 0 0 ${x2} ${yt}H${x1}A${r} ${r} 0 0 0 ${x1} ${yb}H${x2}`};
-const today=()=>{const t=ymd(),p=planOf(t),s=S(),now=new Date(),left=Math.ceil((dt(add(t,1))-now)/60000),c=streak(),wk=weekD(),ad=wk.filter(active).length,km=r1(weekKm()),jp=jogPlan();
+const today=()=>{if(D.settings.main&&D.settings.main.planV!==2){if(put('settings','main',{...D.settings.main,plan:PLAN2,planV:2,goalWa:D.settings.main.goalWa||85}))setTimeout(()=>toast('お腹しぼりの緊急プランに切り替えました'),400)}const t=ymd(),p=planOf(t),s=S(),now=new Date(),left=Math.ceil((dt(add(t,1))-now)/60000),c=streak(),wk=weekD(),ad=wk.filter(active).length,km=r1(weekKm()),jp=jogPlan();
  $('hDate').textContent=(now.getMonth()+1)+'月'+now.getDate()+'日('+WD[now.getDay()]+')';$('hLeft').textContent='今日の残り '+Math.floor(left/60)+'時間'+left%60+'分';
  $('hPlan').textContent=PL[p]+(p==='jog'?' '+jp[0]:'');$('hSub').textContent=p==='jog'?jp[1]:PS[p];
  const R=[ratio(t),ad/7,s.km?km/s.km:0].map(v=>Math.min(1,v)),W=17;
@@ -455,27 +460,35 @@ const today=()=>{const t=ymd(),p=planOf(t),s=S(),now=new Date(),left=Math.ceil((
  wUI();coachCard();menuList()};
 const sg=n=>(n>0?'+':n<0?'−':'±')+Math.abs(r1(n));
 const wDay=()=>$('wDate').dataset.e&&$('wDate').value&&$('wDate').value<=ymd()?$('wDate').value:ymd();
-const wUI=()=>{const s=S(),d=wDay(),b=D.body[d]||{},ws=weights(),l=ws.at(-1);if(!$('wDate').dataset.e)$('wDate').value=d;$('wDate').max=ymd();
- if(document.activeElement!==$('wKg')&&!$('wKg').dataset.e){$('wKg').value=b.weight||'';$('wKg').placeholder=l?l.v:'例 70.0'}if(document.activeElement!==$('wWaist')&&!$('wWaist').dataset.e)$('wWaist').value=b.waist||'';
- const t=ymd(),a7=wAvg(add(t,-6),t),tr7=wTrend();
- $('wSum').innerHTML=[[l?l.v:'--',l?(l.d===t?'今日':mdw(l.d)):'最新'],[a7?r1(a7):'--','7日平均'],[tr7===null?'--':sg(tr7),'先週比'],[s.goalW&&l?r1(Math.abs(l.v-s.goalW)):'--','目標まで']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('');
+const ser=k=>Object.entries(D.body).filter(([,b])=>b[k]).map(([d,b])=>({d,v:b[k]})).sort((a,b)=>a.d.localeCompare(b.d));
+const sAvg=(k,f,t)=>{const v=ser(k).filter(x=>x.d>=f&&x.d<=t).map(x=>x.v);return v.length?v.reduce((a,b)=>a+b)/v.length:null};
+const sTr=k=>{const t=ymd(),a=sAvg(k,add(t,-6),t),b=sAvg(k,add(t,-13),add(t,-7));return a&&b?r1(a-b):null};
+const box=a=>a.map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('');
+const wUI=()=>{const s=S(),d=wDay(),b=D.body[d]||{},ws=weights(),l=ws.at(-1),wa=ser('waist'),la=wa.at(-1),fa=ser('fat'),lf=fa.at(-1),t=ymd();if(!$('wDate').dataset.e)$('wDate').value=d;$('wDate').max=ymd();
+ for(const[i,k,ph]of[['wKg','weight',l?l.v:'例 70.0'],['wWaist','waist',la?la.v:'週1回でOK'],['wFat','fat',lf?lf.v:'任意']])if(document.activeElement!==$(i)&&!$(i).dataset.e){$(i).value=b[k]||'';$(i).placeholder=ph}
+ const a7=wAvg(add(t,-6),t),tr7=wTrend(),gw=s.goalWa||85;
+ $('wSum').innerHTML=box([[l?l.v:'--',l?(l.d===t?'今日':mdw(l.d)):'最新'],[a7?r1(a7):'--','7日平均'],[tr7===null?'--':sg(tr7),'先週比'],[s.goalW&&l?r1(Math.abs(l.v-s.goalW)):'--','目標まで']]);
  $('wSpan').innerHTML=[[30,'30日'],[90,'90日'],[365,'1年'],[0,'全部']].map(([n,k])=>`<button type="button" data-n="${n}" aria-pressed="${n===(s.wSpan??30)}">${k}</button>`).join('');
- wchart('wChart',s.wSpan??30);
- $('wNote').textContent=!l?'1日1回、同じ条件で記録。7日平均の線で、日々のブレではなく流れを見ます。':ws.length>1?'最初の記録('+md(ws[0].d)+')から '+sg(l.v-ws[0].v)+'kg'+(s.goalW?'。目標は '+s.goalW+'kg':'。設定で目標体重を入れると、点線で表示します'):'あと1日記録すると、線のグラフになります。'};
-const wchart=(id,days)=>{const e=$(id),from=days?add(ymd(),-days+1):'0',v=weights().filter(x=>x.d>=from);
- if(v.length<2)return e.innerHTML=`<p class="empty">${v.length?'いま '+v[0].v+'kg。あと1日記録すると線になります。':'毎日記録すると、ここにグラフが出ます。'}</p>`;
- e.innerHTML='<svg class="ch" style="height:200px"></svg>';const g=e.lastChild,W=g.clientWidth||320,H=200,goal=S().goalW||0,last=v.at(-1);
- const ma=v.map(x=>({d:x.d,v:wAvg(add(x.d,-6),x.d)})),vs=v.map(x=>x.v);if(goal&&Math.abs(goal-last.v)<10)vs.push(goal);let lo=Math.min(...vs),hi=Math.max(...vs);const pd=Math.max(.3,(hi-lo)*.12);lo-=pd;hi+=pd;
- const t0=+dt(v[0].d),t1=+dt(last.d),X=d=>36+(W-86)*((dt(d)-t0)/((t1-t0)||1)),Y=q=>8+(H-36)*(1-(q-lo)/(hi-lo)),st=hi-lo>6?2:hi-lo>2.5?1:.5;
+ wchart('wChart',s.wSpan??30);wchart('waChart',s.wSpan??30,'waist',gw,'cm');wchart('fChart',s.wSpan??30,'fat',0,'%');
+ $('wNote').textContent=!l?'1日1回、同じ条件で記録。7日平均の線で、日々のブレではなく流れを見ます。':ws.length>1?'最初の記録('+md(ws[0].d)+')から '+sg(l.v-ws[0].v)+'kg'+(s.goalW?'。目標は '+s.goalW+'kg':'。設定で目標体重を入れると、点線で表示します'):'あと1日記録すると、線のグラフになります。';
+ $('waSum').innerHTML=box([[la?la.v:'--',la?(la.d===t?'今日':mdw(la.d)):'最新'],[wa.length>1?sg(la.v-wa[0].v):'--','最初から'],[la?Math.max(0,r1(la.v-gw)):'--',gw+'cmまで'],[lf?lf.v+'%':'--','体脂肪率']]);
+ $('waNote').textContent='第1目標は'+gw+'cm未満(男性のメタボ判定の基準線)。腹筋の線が見えてくるのは、さらにその先です。ウエストは週1回、同じ曜日に測れば十分です。';
+ $('tBody').innerHTML=box([[l?l.v:'--','体重kg'],[tr7===null?'--':sg(tr7),'先週比'],[la?la.v:'--','ウエストcm'],[la?Math.max(0,r1(la.v-gw)):'--',gw+'cmまで']])};
+const wchart=(id,days,key='weight',goal=S().goalW||0,u='kg')=>{const e=$(id),from=days?add(ymd(),-days+1):'0',v=ser(key).filter(x=>x.d>=from),nm={weight:'体重',waist:'ウエスト',fat:'体脂肪率'}[key];
+ if(v.length<2)return e.innerHTML=`<p class="empty">${v.length?'いま '+v[0].v+u+'。あと1回記録すると線になります。':'記録すると、ここにグラフが出ます。'}</p>`;
+ e.innerHTML='<svg class="ch" style="height:200px"></svg>';const g=e.lastChild,W=g.clientWidth||320,H=200,last=v.at(-1);
+ const ma=v.map(x=>({d:x.d,v:sAvg(key,add(x.d,-6),x.d)})),vs=v.map(x=>x.v);if(goal&&Math.abs(goal-last.v)<15)vs.push(goal);let lo=Math.min(...vs),hi=Math.max(...vs);const pd=Math.max(.3,(hi-lo)*.12);lo-=pd;hi+=pd;
+ const t0=+dt(v[0].d),t1=+dt(last.d),X=d=>36+(W-86)*((dt(d)-t0)/((t1-t0)||1)),Y=q=>8+(H-36)*(1-(q-lo)/(hi-lo)),st=hi-lo>12?5:hi-lo>6?2:hi-lo>2.5?1:.5;
  let gl='';for(let k=Math.ceil(lo/st)*st;k<hi;k+=st)gl+=`<path d="M32 ${r1(Y(k))}H${W}" stroke="var(--line)" stroke-width="1"/><text x="0" y="${r1(Y(k)+5)}" style="font-size:12px">${r1(k)}</text>`;
- const P=v.map(x=>[r1(X(x.d)),r1(Y(x.v))]),M=ma.map(x=>[r1(X(x.d)),r1(Y(x.v))]),z=M.at(-1);
+ const P=v.map(x=>[r1(X(x.d)),r1(Y(x.v))]),M=ma.map(x=>[r1(X(x.d)),r1(Y(x.v))]);
  g.innerHTML=gl+(goal&&goal>lo&&goal<hi?`<path d="M32 ${r1(Y(goal))}H${W-50}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-48}" y="${r1(Y(goal)+5)}" style="font-size:12px">目標</text>`:'')+
   `<polyline points="${P.join(' ')}" fill="none" stroke="var(--track)" stroke-width="1.5" opacity=".45"/>`+P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${P.length>60?1.6:3}" fill="var(--track)" opacity=".6"/>`).join('')+
   `<polyline points="${M.join(' ')}" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${P.at(-1)[0]}" cy="${P.at(-1)[1]}" r="5" fill="var(--red)"/><text class="v" x="${P.at(-1)[0]+8}" y="${P.at(-1)[1]+5}">${last.v}</text>`+
   `<text x="36" y="${H-4}">${md(v[0].d)}</text><text x="${W-50}" y="${H-4}" text-anchor="end">${md(last.d)}</text>`;
- g.setAttribute('role','img');g.setAttribute('aria-label','体重 '+v.map(x=>md(x.d)+' '+x.v+'kg').join('、'))};
+ g.setAttribute('role','img');g.setAttribute('aria-label',nm+' '+v.map(x=>md(x.d)+' '+x.v+u).join('、'))};
+$('tBodyGo').onclick=$('tBody').onclick=()=>{show('photo');setTimeout(()=>$('wKg').focus(),80)};
 $('wSpan').onclick=e=>{const n=e.target.dataset?.n;if(n===undefined)return;const c=S();if(put('settings','main',{...c,wSpan:+n}))wUI()};
-$('wDate').onchange=()=>{$('wDate').dataset.e=1;delete $('wKg').dataset.e;delete $('wWaist').dataset.e;wUI()};
+$('wDate').onchange=()=>{$('wDate').dataset.e=1;for(const i of['wKg','wWaist','wFat'])delete $(i).dataset.e;wUI()};
 let cvv=null,cKey='';
 const trBtns=(sel,off)=>Object.entries(CO).map(([k,c])=>`<button type="button" data-c="${k}" aria-pressed="${k===sel}">${tImg(k)?`<img src="${tImg(k)}" alt="" loading="lazy">`:F3()?`<img src="${Fig3D.thumb('coach',k,180,180)}" alt="">`:''}<b>${c.n}</b><small>${c.g==='m'?'男性':'女性'}・${c.t}</small></button>`).join('')+(off?`<button type="button" class="off" data-c="off" aria-pressed="${sel==='off'}">トレーナーなし</button>`:'');
 const coachCard=()=>{const s=S(),c=$('coach'),first=s.coach===undefined;c.hidden=s.coach==='off';if(c.hidden)return;
@@ -494,10 +507,10 @@ $('mList').onclick=e=>{const r=e.target.closest('[data-go]');if(!r||!r.dataset.g
 $('go').onclick=()=>{const p=planOf(ymd());if(p==='rest'){const t=ymd();if(put('train',t,{...tr(t),date:t,stretch:true})){all();toast('記録しました。整える日も継続です!')}}else show(p==='jog'?'jog':'gym')};
 $('mini').onclick=()=>{const t=ymd(),o=D.train[t];if(put('train',t,{...tr(t),date:t,mini:true,sets:{...tr(t).sets,push:[10],crunch:[15]}})){all();toast('最低ラインを記録しました!',()=>{put('train',t,o||null);all()})}};
 $('checks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=ymd(),o=D.body[t]||{date:t},k=b.dataset.c;if(put('body',t,{...o,ck:{...o.ck,[k]:!o.ck?.[k]}}))today()};
-for(const i of['wKg','wWaist'])$(i).oninput=()=>$(i).dataset.e=1;
+for(const i of['wKg','wWaist','wFat'])$(i).oninput=()=>$(i).dataset.e=1;
 $('mList').onkeydown=e=>{if(e.key==='Enter')e.target.click()};
-$('wForm').onsubmit=e=>{e.preventDefault();const v=num($('wKg').value),w=num($('wWaist').value),t=wDay();if(!v||v<25||v>250)return toast('体重を数字で入れてください');const pv=weights().filter(x=>x.d<t).at(-1);
- if(put('body',t,{...(D.body[t]||{}),date:t,weight:r1(v),...(w?{waist:r1(w)}:{})})){delete $('wKg').dataset.e;delete $('wWaist').dataset.e;delete $('wDate').dataset.e;document.activeElement.blur();all();toast(t===ymd()?'体重を記録しました':mdw(t)+'の体重を記録しました');
+$('wForm').onsubmit=e=>{e.preventDefault();const v=num($('wKg').value),w=num($('wWaist').value),f=num($('wFat').value),t=wDay();if(v&&(v<25||v>250))return toast('体重を数字で入れてください');if(w&&(w<40||w>200))return toast('ウエストをcmで入れてください');if(f&&(f<3||f>70))return toast('体脂肪率を%で入れてください');if(!v&&!w&&!f)return toast('体重かウエストを入れてください');const pv=weights().filter(x=>x.d<t).at(-1),pw=ser('waist').filter(x=>x.d<t).at(-1);
+ if(put('body',t,{...(D.body[t]||{}),date:t,...(v?{weight:r1(v)}:{}),...(w?{waist:r1(w)}:{}),...(f?{fat:r1(f)}:{})})){for(const i of['wKg','wWaist','wFat','wDate'])delete $(i).dataset.e;document.activeElement.blur();all();toast(t===ymd()?'記録しました':mdw(t)+'の分を記録しました');if(!v){if(w)talk(pw?`ウエスト${r1(w)}センチ。前回より${sg(r1(w-pw.v))}センチ。`:`ウエスト${r1(w)}センチ。ここが出発点だ。`,'nod');return}
   const tr7=wTrend(),df=pv?r1(v-pv.v):null;talk(`記録しました。${df===null?'ここから流れを見ていきましょう。':df<0?'前回より'+(-df)+'kg減。':df>0?'前回より'+df+'kg増えています。1日の増減は水分なので気にしすぎずに。':'前回と同じです。'}${tr7!==null&&tr7<0?' 1週間平均でも'+(-tr7)+'kg減っています!':''}`,df!==null&&df<=0?'clap':'nod')}};
 
 /* ---- ジョグ ---- */
@@ -644,7 +657,7 @@ const card=([e,n])=>{const x=EX[e],u=x.u||'回',s=tr(gDate()).sets?.[e]||[],l=ex
 <div class="ctl"><button data-a="-" aria-label="減らす">−</button><output>${w}<small>${u}</small></output><button data-a="+" aria-label="増やす">＋</button><button class="p" data-a="ok">${k>=n?'もう1セット':(k+1)+'セット目 完了'}</button></div>
 ${l?`<p class="s" style="margin-top:8px">前回 ${mdw(l)}: ${tr(l).sets[e].map(Number).join('・')}${u}</p>`:''}${ripe(e)?`<div class="up"><b>2回続けて上限を達成!</b> 次は「${x.lv[lvl(e)+1]}」に進みましょう。<br><button data-a="up">次の段階へ</button></div>`:''}
 <details${openX.has(e)?' open':''}><summary>${xImg(e,0)||xVid(e)?'動きのお手本を見る':'フォームのポイント'}</summary>${xImg(e,0)||xVid(e)?player(e,x):false?`<canvas class="fig3" data-f="${e}" role="img" aria-label="${x.n}の動き"></canvas><div class="seg" style="margin-top:6px"><button type="button" data-a="spd" data-v="1">ふつう</button><button type="button" data-a="spd" data-v="2">ゆっくり</button><button type="button" data-a="voice">声で説明</button></div>`:''}<ol>${x.c.map(c=>`<li>${c}</li>`).join('')}</ol><p class="s" style="margin-top:8px">段階: ${x.lv.map((v,i)=>i===lvl(e)?'<b>'+v+'(今ここ)</b>':v).join(' → ')}</p>${lvl(e)>0?'<button class="q" data-a="down">1つ前の段階に戻す</button>':''}</details></article>`};
-const head=()=>{const[a,b]=menuDone(gDate(),gMode());$('gMode').innerHTML=['A','B'].map(m=>`<button data-m="${m}" aria-pressed="${m===gMode()}">${m==='A'?'A 胸・肩・腹':'B 背中・脚・腹'}</button>`).join('');$('gBar').style.width=a/b*100+'%';$('gCount').textContent=a>=b?'全'+b+'セット完了!':'残り '+(b-a)+'セット';$('gDate').value=gDate();$('gDate').max=ymd()};
+const head=()=>{const[a,b]=menuDone(gDate(),gMode());$('gMode').innerHTML=['A','B'].map(m=>`<button data-m="${m}" aria-pressed="${m===gMode()}">${m==='A'?'A 全身+腹筋①':'B 全身+腹筋②'}</button>`).join('');$('gBar').style.width=a/b*100+'%';$('gCount').textContent=a>=b?'全'+b+'セット完了!':'残り '+(b-a)+'セット';$('gDate').value=gDate();$('gDate').max=ymd()};
 const gym=()=>{head();$('cards').innerHTML=list().map(card).join('');const h=new Set(list().map(x=>x[0]));$('addEx').innerHTML='<option value="">選ぶとメニューの最後に入ります</option>'+Object.entries(EX).filter(([e])=>!h.has(e)).map(([e,x])=>`<option value="${e}">${x.n}(${x.m.join('・')})</option>`).join('')};
 const one=e=>{$('x-'+e).outerHTML=card(list().find(x=>x[0]===e));head()};
 const saveSets=(e,s)=>{const d=gDate(),t={...tr(d),date:d,sets:{...tr(d).sets,[e]:s}};if(!s.length)delete t.sets[e];if(s.length&&!t.extra?.includes(e)&&!MENU[gMode()].some(m=>m[0]===e))t.extra=[...(t.extra||[]),e];return put('train',d,t)};
@@ -700,7 +713,7 @@ $('pics').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.data
 $('picX').onclick=()=>$('pic').close();$('picDel').onclick=async()=>{const b=$('picDel');if(!b.dataset.s){b.dataset.s=1;b.textContent='元に戻せません。削除する';return}const p=D.photos[cur];if(put('photos',cur,null)){$('pic').close();photo();toast('写真を削除しました');try{await assets?.delete(p.asset)}catch(e){}}};
 
 /* ---- 設定 ---- */
-$('gear').onclick=()=>{const s=S();$('sWhen').value=s.when||'';$('sKm').value=s.km;$('sW').value=s.goalW||'';$('sRest').value=s.rest;$('sDays').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label>${WD[i]}<select id="sd${i}">${Object.entries(PL).map(([k,l])=>`<option value="${k}"${s.plan[i]===k?' selected':''}>${l}</option>`).join('')}</select></label>`).join('');sco=s.coach===undefined?'m1':s.coach==='off'?'off':cid();sCo();$('sCall').value=s.call||'';$('sRate').value=String(s.rate||1);$('sMute').checked=!!s.mute;loadV();
+$('gear').onclick=()=>{const s=S();$('sWhen').value=s.when||'';$('sKm').value=s.km;$('sW').value=s.goalW||'';$('sWa').value=s.goalWa||85;$('sRest').value=s.rest;$('sDays').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label>${WD[i]}<select id="sd${i}">${Object.entries(PL).map(([k,l])=>`<option value="${k}"${s.plan[i]===k?' selected':''}>${l}</option>`).join('')}</select></label>`).join('');sco=s.coach===undefined?'m1':s.coach==='off'?'off':cid();sCo();$('sCall').value=s.call||'';$('sRate').value=String(s.rate||1);$('sMute').checked=!!s.mute;loadV();
  $('sVoice').innerHTML='<option value="">自動(トレーナーに合わせる)</option>'+jaV.map(v=>`<option${v.name===s.voice?' selected':''}>${esc(v.name)}</option>`).join('');
  $('sVoiceN').textContent=jaV.length?'声の種類を増やすには、iPhoneの「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「日本語」で追加できます。':'この端末では読み上げの声が見つかりません。文字で励まします。';
  $('sPrev').hidden=true;$('sPrev').querySelector('video')?.remove();$('set').showModal()};
@@ -708,13 +721,13 @@ let sco='m1';const sCo=()=>$('sCoach').innerHTML=trBtns(sco,1);
 $('sCoach').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c){if(c!==sco)$('sVoice').value='';sco=c;sCo();const pv=$('sPrev');pv.hidden=!tVid(c);if(tVid(c)){pv.querySelector('img').src=tImg(c);intro(pv,c);pv.scrollIntoView({block:'nearest'})}}};
 $('sTest').onclick=()=>{try{if(sco==='off')return toast('トレーナーなしに設定しています');const u=new SpeechSynthesisUtterance(CO[sco].hi),v=voiceOf(sco,$('sVoice').value);u.lang='ja-JP';if(v)u.voice=v;const o=S().rate;tone(u,sco,v);u.rate=+$('sRate').value*CO[sco].r;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('この端末では声を出せません')}};
 $('sX').onclick=()=>$('set').close();$('set').addEventListener('close',()=>$('sPrev').querySelector('video')?.remove());
-$('sForm').onsubmit=e=>{e.preventDefault();const o={...S(),when:$('sWhen').value.trim(),km:Math.max(0,num($('sKm').value)??6),goalW:num($('sW').value)||0,rest:Math.min(600,Math.max(10,num($('sRest').value)??60)),plan:[0,1,2,3,4,5,6].map(i=>$('sd'+i).value),coach:sco,call:$('sCall').value.trim().slice(0,20),rate:+$('sRate').value||1,voice:$('sVoice').value,mute:$('sMute').checked};if(put('settings','main',o)){$('set').close();gm=null;cKey='';all();toast('設定を保存しました')}};
+$('sForm').onsubmit=e=>{e.preventDefault();const o={...S(),when:$('sWhen').value.trim(),km:Math.max(0,num($('sKm').value)??6),goalW:num($('sW').value)||0,goalWa:num($('sWa').value)||85,rest:Math.min(600,Math.max(10,num($('sRest').value)??60)),plan:[0,1,2,3,4,5,6].map(i=>$('sd'+i).value),coach:sco,call:$('sCall').value.trim().slice(0,20),rate:+$('sRate').value||1,voice:$('sVoice').value,mute:$('sMute').checked};if(put('settings','main',o)){$('set').close();gm=null;cKey='';all();toast('設定を保存しました')}};
 $('csv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"',L=[['日付','種類','項目','値','メモ']];for(const[d,t]of Object.entries(D.train)){for(const[e,s]of Object.entries(t.sets||{}))L.push([d,'筋トレ',EX[e]?.n||e,s.join('/'),'']);if(t.stretch)L.push([d,'ストレッチ','','1',''])
  for(const b of t.bike||[])L.push([d,'バイク',(BP[b.prog]?.n||'')+' '+b.min+'分',[b.km&&b.km+'km',b.kcal&&b.kcal+'kcal',b.rpm&&b.rpm+'rpm'].filter(Boolean).join(' '),b.memo])}for(const r of runs())L.push([r.date,'ジョグ',r.km+'km',hms(r.sec),r.memo]);for(const[d,b]of Object.entries(D.body)){if(b.weight)L.push([d,'体重','kg',b.weight,'']);if(b.waist)L.push([d,'腹囲','cm',b.waist,''])}
  const h=L.shift();L.sort((a,b)=>a[0].localeCompare(b[0]));try{await dl.save({filename:'karada-log-'+ymd()+'.csv',data:'\ufeff'+[h,...L].map(r=>r.map(q).join(',')).join('\r\n')})}catch(e){toast('書き出しは完了していません')}};
 
 /* ---- 画面切替 ---- */
-const TB=[['today','今日','M4 12 12 5l8 7M6.5 10.5V19h11v-8.5'],['jog','ジョグ','M14 5.2a1 1 0 1 0 .1 0M6 11l4-3 4 2 1 3 4 1M13 10l-3 5 4 2v5M9.5 15.5 8 18H4'],['bike','バイク','M6 18.5a3 3 0 1 0 0-.1M18 18.5a3 3 0 1 0 0-.1M6 18.5 10 9h5l3 9.5M10 9 8.5 6H6M15 9l1.5-3H19M12 18.5 10 9'],['gym','筋トレ','M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11'],['prog','推移','M4 19h16M6 15l4-5 3.500 3L19 6'],['photo','写真','M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 16.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6']],V={today,jog,bike,gym,prog,photo};let tab='today';
+const TB=[['today','今日','M4 12 12 5l8 7M6.5 10.5V19h11v-8.5'],['jog','ジョグ','M14 5.2a1 1 0 1 0 .1 0M6 11l4-3 4 2 1 3 4 1M13 10l-3 5 4 2v5M9.5 15.5 8 18H4'],['bike','バイク','M6 18.5a3 3 0 1 0 0-.1M18 18.5a3 3 0 1 0 0-.1M6 18.5 10 9h5l3 9.5M10 9 8.5 6H6M15 9l1.5-3H19M12 18.5 10 9'],['gym','筋トレ','M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11'],['prog','推移','M4 19h16M6 15l4-5 3.500 3L19 6'],['photo','からだ','M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1M8 10a4 4 0 0 1 8 0M12 10l1.5-2']],V={today,jog,bike,gym,prog,photo};let tab='today';
 $('nav').innerHTML=TB.map(([k,l,d])=>`<button data-t="${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${l}</button>`).join('');
 const show=(t,keep)=>{tab=V[t]?t:'today';for(const k in V){$('v-'+k).hidden=k!==tab}for(const b of $('nav').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');V[tab]();anim();if(tab==='jog'&&map)setTimeout(()=>{map.invalidateSize();if(lastP)map.setView(lastP,16)},50);if(!keep)scrollTo(0,0)};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
