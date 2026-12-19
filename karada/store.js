@@ -16,5 +16,7 @@ window.karada={url:id=>urls[id]||'',standalone:navigator.standalone===true||matc
  restore:async txt=>{const o=JSON.parse(txt);if(o?.app!=='karada'||!o.docs)throw Error('format');const ok=k=>/^(train|runs|body|photos|settings)\/[\w-]+$/.test(k),D=Object.entries(o.docs).filter(([k,v])=>ok(k)&&v&&typeof v==='object'),B=Object.entries(o.blobs||{}).filter(([k,b])=>/^[\w-]+$/.test(k)&&/^image\/(jpeg|png|webp)$/.test(b?.t)).map(([k,b])=>[k,{type:b.t,buf:un(b.d)}]);
   await run(['docs','blobs'],'readwrite',t=>{for(const[k,v]of D)t.objectStore('docs').put(v,k);for(const[k,v]of B)t.objectStore('blobs').put(v,k)});return D.length}};
 window.claude={use:async n=>({db,assets,downloads:{save}})[n]||null};
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+ // 新しい版が届いたら、計測中でなければ読み込み直す
+ let re=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||re)return;let busy=false;try{busy=!!(JSON.parse(localStorage.getItem('karada-j')||'null')||JSON.parse(localStorage.getItem('karada-b')||'null'))}catch(e){}if(!busy){re=1;location.reload()}})}
 })();
