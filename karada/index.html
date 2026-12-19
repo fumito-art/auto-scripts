@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="からだ作戦室">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script><script>window.KMEDIA={"t":["m1","m2"],"x":{"narrow":2,"press":1,"push":1},"v":["m1","m2"],"xv":["push"]}</script><script src="store.js"></script><script src="fig3d.js"></script>
+<link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script><script>window.KMEDIA={"t":["f1","f2","f3","m1","m2","m3"],"x":{"narrow":2,"press":1,"push":1},"v":["f1","f2","f3","m1","m2","m3"],"xv":["push"]}</script><script src="store.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17100e);--ink:light-dark(#1c1412,#f7efec);--sub:light-dark(#6a5853,#bda9a2);--soft:light-dark(#f6efec,#261a17);--line:light-dark(#e2d5d0,#43302a);--track:light-dark(#b2371f,#9a2f1a);--deep:light-dark(#932a15,#7a2413);--red:light-dark(#b2371f,#ff8468);--tape:#ffd02e;--num:'Barlow Condensed','Zen Kaku Gothic New','Hiragino Sans',sans-serif}
@@ -165,7 +165,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </style>
 <div class="bt"><div class="w">
  <div class="seg" id="bProg"></div>
- <canvas id="bCv" aria-hidden="true"></canvas>
+ <canvas id="bCv" aria-hidden="true" hidden></canvas>
  <p id="bPh"></p><div id="bClock" role="timer">0:00</div>
  <div class="bbar" id="bBar"></div><p id="bNext"></p>
  <div class="lanes" id="bStat"></div>
@@ -196,6 +196,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .how{background:var(--soft);border-radius:8px;padding:12px 14px;margin-top:14px;font-size:15px;line-height:1.55}.how b{color:var(--red)}
 .rx{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--track);color:#fff;border-radius:10px;padding:10px 12px;margin-top:12px}
 .rx div{text-align:center;flex:1}.rx small{display:block;font-size:12px;color:#fff;opacity:.9}.rx b{font:700 30px/1.05 var(--num)}.rx b span{font-size:15px;font-family:inherit;margin-left:2px}.rx i{font:700 26px/1 var(--num);font-style:normal;opacity:.8}
+.tile{aspect-ratio:104/74;border-radius:8px;background:var(--track);color:#fff;display:grid;place-content:center;text-align:center;line-height:1.1}.tile b{font-size:30px;font-weight:900}.tile small{font-size:12px;color:#fff;opacity:.9;margin-top:4px}
 .img3{display:block;width:100%;aspect-ratio:104/74;object-fit:cover;border-radius:8px;background:var(--soft)}
 canvas.fig3{display:block;width:100%;aspect-ratio:4/3;border-radius:8px;background:linear-gradient(#f3ece5,#ddd0c3);touch-action:pan-y}
 .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin:12px 0 10px}.sets>*{height:58px;border-radius:8px;display:grid;place-items:center;align-content:center;font:700 22px/1.05 var(--num);padding:0}
@@ -394,11 +395,11 @@ const jogPlan=()=>{const n=runs().length;return n<4?['20分','3分走る+2分歩
 /* ---- コーチ ---- 声はiPhoneの読み上げ機能。最初の1回は画面に触れたときに有効になる */
 const CO={
  m1:{n:'リョウ',g:'m',t:'鬼教官タイプ',d:'軍人のように厳しく言い切る',pr:['よし。','いいぞ。その強度だ。','手を抜くな。次だ。','フォームは合格だ。'],fin:['任務完了。よくやった。','予定どおりだ。今日は休んでよし。','やり切ったな。明日も続けるぞ。'],hi:'リョウだ。今日から鍛え直す。言い訳は聞かない。行くぞ。',v:/Otoya/i,p:.82,r:1},
- m2:{n:'ケンジ',g:'m',t:'冷徹な参謀タイプ',d:'数字と理由で詰める',pr:['予定どおりだ。','数字は出ている。続けろ。','狙った筋肉に入っている。'],fin:['計画どおり完了だ。','この積み重ねが結果になる。','今日の任務は達成だ。'],hi:'ケンジだ。感情ではなく、数字で体を変える。指示に従え。',v:/Hattori|Otoya/i,p:.72,r:.94},
- m3:{n:'ソウタ',g:'m',t:'体育会系の隊長タイプ',d:'声を張って引っぱる',pr:['よし、次!','いいぞ、もう一本!','声出していけ!'],fin:['全員完了!よくやった!','いい汗だ。明日も集合だ。','今日も勝ちだ!'],hi:'ソウタだ!ついてこい、毎日一歩ずつ前進だ!',v:/Otoya|Hattori/i,p:.9,r:1.06},
- f1:{n:'ミサキ',g:'f',t:'凛とした長官タイプ',d:'品よく、しかし妥協しない',pr:['よろしい。','その調子です。続けて。','姿勢が整っています。'],fin:['本日の目標、達成です。','よくやり遂げました。','この継続が成果になります。'],hi:'ミサキです。本日より担当します。妥協は認めません。始めましょう。',v:/Kyoko/i,p:.98,r:1},
- f2:{n:'アヤ',g:'f',t:'冷静な司令官タイプ',d:'淡々と数字で指示する',pr:['合格。','その強度を維持。','問題ありません。次へ。'],fin:['任務完了です。','ノルマ達成を確認しました。','計画どおりです。'],hi:'アヤです。言い訳は不要。数字で積み上げてください。',v:/O-?ren|Kyoko/i,p:.92,r:.98},
- f3:{n:'ユイ',g:'f',t:'厳格な監督官タイプ',d:'規律を守らせる',pr:['規定どおりです。','よくできています。続けなさい。','集中を切らさないで。'],fin:['本日の規定を満たしました。','よく守れました。','明日も同じ時間に。'],hi:'ユイです。決めたことは、決めた時間にやる。それだけです。',v:/Kyoko|O-?ren/i,p:1.02,r:.98}};
+ m2:{n:'ケンジ',g:'m',t:'冷徹な参謀タイプ',d:'数字と理由で詰める',pr:['予定どおりだ。','数字は出ている。続けろ。','狙った筋肉に入っている。'],fin:['計画どおり完了だ。','この積み重ねが結果になる。','今日の任務は達成だ。'],hi:'ケンジだ。無理はさせない。だが、逃げるな。確実に結果を出す。',v:/Hattori|Otoya/i,p:.72,r:.94},
+ m3:{n:'ソウタ',g:'m',t:'体育会系の隊長タイプ',d:'声を張って引っぱる',pr:['よし、次!','いいぞ、もう一本!','声出していけ!'],fin:['全員完了!よくやった!','いい汗だ。明日も集合だ。','今日も勝ちだ!'],hi:'ソウタだ。甘えは捨てろ。毎日、少しずつ積み上げろ。',v:/Otoya|Hattori/i,p:.9,r:1.06},
+ f1:{n:'ミサキ',g:'f',t:'凛とした長官タイプ',d:'品よく、しかし妥協しない',pr:['よろしい。','その調子です。続けて。','姿勢が整っています。'],fin:['本日の目標、達成です。','よくやり遂げました。','この継続が成果になります。'],hi:'ミサキです。毎日やる。それが命令です。体は、裏切りません。',v:/Kyoko/i,p:.98,r:1},
+ f2:{n:'アヤ',g:'f',t:'冷静な司令官タイプ',d:'淡々と数字で指示する',pr:['合格。','その強度を維持。','問題ありません。次へ。'],fin:['任務完了です。','ノルマ達成を確認しました。','計画どおりです。'],hi:'アヤです。言い訳は認めません。数字で積み上げてください。',v:/O-?ren|Kyoko/i,p:.92,r:.98},
+ f3:{n:'ユイ',g:'f',t:'厳格な監督官タイプ',d:'規律を守らせる',pr:['規定どおりです。','よくできています。続けなさい。','集中を切らさないで。'],fin:['本日の規定を満たしました。','よく守れました。','明日も同じ時間に。'],hi:'ユイです。妥協は認めません。決めたことは、最後までやり切ってください。',v:/Kyoko|O-?ren/i,p:1.02,r:.98}};
 /* 写真(Geminiで生成) */
 const KM=window.KMEDIA||{t:[],x:{},v:[],xv:[]},tVid=id=>(KM.v||[]).includes(id)?'media/v-'+id+'.mp4':'',xVid=e=>(KM.xv||[]).includes(e)?'media/xv-'+e+'.mp4':'',tImg=id=>KM.t.includes(id)?'media/t-'+id+'.jpg':'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#d8cdc2"/><circle cx="50" cy="38" r="17" fill="#b8aa9c"/><path d="M14 100c4-24 18-34 36-34s32 10 36 34z" fill="#b8aa9c"/><text x="50" y="93" font-size="11" text-anchor="middle" fill="#6b5d50" font-family="sans-serif">制作中</text></svg>'),xImg=(e,i)=>KM.x[e]>i?'media/x-'+e+'-'+i+'.jpg':'';
 const cid=()=>{const c=S().coach;return c==='m'?'m1':c==='f'?'f1':CO[c]?c:'m1'},csex=cid,coachOff=()=>S().coach==='off',CC=()=>CO[cid()],F3=()=>!!window.Fig3D?.ok?.();
@@ -631,7 +632,7 @@ const list=()=>{const m=MENU[gMode()],h=new Set(m.map(x=>x[0])),t=tr(gDate());re
 const lvl=e=>Math.min(S().lv[e]??EX[e].st,EX[e].lv.length-1);
 const want=e=>{const x=EX[e],k=(tr(gDate()).sets?.[e]||[]).length,l=exDays(e,gDate())[0],p=l&&tr(l).sets[e];return reps[e]??(p?(p[k]??p.at(-1)):x.lo)};
 const ripe=e=>{const x=EX[e],n=MENU.A.concat(MENU.B).filter(m=>m[0]===e).reduce((a,m)=>Math.min(a,m[1]),9),q=n===9?2:n,d=exDays(e).slice(0,2);return lvl(e)<x.lv.length-1&&d.length===2&&d.every(k=>{const s=tr(k).sets[e];return s.length>=q&&s.every(v=>v>=x.hi)})};
-const pic=(e,x)=>xImg(e,0)?`<img class="img3" src="${xImg(e,0)}" alt="" loading="lazy">`:F3()?`<img class="img3" src="${Fig3D.thumb(e,csex())}" alt="">`:thumb(x);
+const pic=(e,x)=>xImg(e,0)?`<img class="img3" src="${xImg(e,0)}" alt="" loading="lazy">`:`<div class="tile" aria-hidden="true"><b>${x.m[0]}</b><small>${x.w||'自重'}</small></div>`;const _pic=(e,x)=>F3()?`<img class="img3" src="${Fig3D.thumb(e,csex())}" alt="">`:thumb(x);
 const STEP={push:['腕を伸ばす','胸を床すれすれまで'],narrow:['脇を締めて構える','肘を真後ろへ曲げる'],press:['耳の横に構える','真上へ押し上げる'],roller:['ローラーを肩の下に','背中を丸めたまま前へ'],crunch:['膝を立てて構える','肩甲骨が浮くまで丸める'],legr:['脚を床すれすれに','真上まで上げる'],plank:['一直線でキープ',''],squat:['胸の前で抱えて立つ','ももが床と平行まで'],bulg:['後ろ足を椅子に','前の膝が90度まで'],rdl:['ももの前で持つ','お尻を引いて倒す'],row:['上体を倒して構える','肘を後ろへ引く'],curl:['腕を伸ばす','肩の前まで上げる'],side:['体の横に構える','肩の高さまで'],floor:['胸の横に構える','天井へ押し上げる'],climb:['右膝を胸へ','左膝を胸へ']};
 const player=(e,x)=>{if(xVid(e))return `<div class="pp"><video src="${xVid(e)}" ${xImg(e,0)?`poster="${xImg(e,0)}"`:''} muted loop autoplay playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video></div><div class="seg" style="margin-top:6px"><button type="button" data-a="vspd" data-v="1">ふつう</button><button type="button" data-a="vspd" data-v=".5">ゆっくり</button><button type="button" data-a="voice">声で説明</button></div><p class="s" style="margin-top:4px">お手本はAI(Muse Video 2)で生成した動画です。</p>`;const a=xImg(e,0),b=xImg(e,1),L=STEP[e]||['始め','終わり'];return `<div class="pp${b?'':' one'}" role="img" aria-label="${x.n}のお手本写真"><img src="${a}" alt="">${b?`<img src="${b}" alt=""><em class="a">① ${L[0]}</em><em class="b">② ${L[1]}</em>`:`<em>${L[0]||x.n}</em>`}</div><div class="seg" style="margin-top:6px">${b?'<button type="button" data-a="spd" data-v="1">ふつう</button><button type="button" data-a="spd" data-v="2">ゆっくり</button>':''}<button type="button" data-a="voice">声で説明</button></div><p class="s" style="margin-top:4px">写真はGeminiで生成したお手本です。</p>`};
 const card=([e,n])=>{const x=EX[e],u=x.u||'回',s=tr(gDate()).sets?.[e]||[],l=exDays(e,gDate())[0],k=s.length,w=want(e),lr=x.side?'(左右それぞれ)':'';
@@ -642,7 +643,7 @@ const card=([e,n])=>{const x=EX[e],u=x.u||'回',s=tr(gDate()).sets?.[e]||[],l=ex
 <p class="goal">${k<n?`今やるのは <b>${k+1}</b>セット目(全${n}セット) — 目標 <b>${w}</b>${u}`:`全${n}セット完了! 余力があればもう1セット。`}</p>
 <div class="ctl"><button data-a="-" aria-label="減らす">−</button><output>${w}<small>${u}</small></output><button data-a="+" aria-label="増やす">＋</button><button class="p" data-a="ok">${k>=n?'もう1セット':(k+1)+'セット目 完了'}</button></div>
 ${l?`<p class="s" style="margin-top:8px">前回 ${mdw(l)}: ${tr(l).sets[e].map(Number).join('・')}${u}</p>`:''}${ripe(e)?`<div class="up"><b>2回続けて上限を達成!</b> 次は「${x.lv[lvl(e)+1]}」に進みましょう。<br><button data-a="up">次の段階へ</button></div>`:''}
-<details${openX.has(e)?' open':''}><summary>動きのお手本を見る</summary>${xImg(e,0)||xVid(e)?player(e,x):F3()?`<canvas class="fig3" data-f="${e}" role="img" aria-label="${x.n}の動き"></canvas><div class="seg" style="margin-top:6px"><button type="button" data-a="spd" data-v="1">ふつう</button><button type="button" data-a="spd" data-v="2">ゆっくり</button><button type="button" data-a="voice">声で説明</button></div>`:`<svg class="fig" data-f="${e}" ${VB} role="img" aria-label="${x.n}の動き">${base(x)}${pose(x.f[0],'var(--line)','var(--line)')}${pose(x.f[1],'var(--ink)','var(--red)')}</svg>`}<ol>${x.c.map(c=>`<li>${c}</li>`).join('')}</ol><p class="s" style="margin-top:8px">段階: ${x.lv.map((v,i)=>i===lvl(e)?'<b>'+v+'(今ここ)</b>':v).join(' → ')}</p>${lvl(e)>0?'<button class="q" data-a="down">1つ前の段階に戻す</button>':''}</details></article>`};
+<details${openX.has(e)?' open':''}><summary>${xImg(e,0)||xVid(e)?'動きのお手本を見る':'フォームのポイント'}</summary>${xImg(e,0)||xVid(e)?player(e,x):false?`<canvas class="fig3" data-f="${e}" role="img" aria-label="${x.n}の動き"></canvas><div class="seg" style="margin-top:6px"><button type="button" data-a="spd" data-v="1">ふつう</button><button type="button" data-a="spd" data-v="2">ゆっくり</button><button type="button" data-a="voice">声で説明</button></div>`:''}<ol>${x.c.map(c=>`<li>${c}</li>`).join('')}</ol><p class="s" style="margin-top:8px">段階: ${x.lv.map((v,i)=>i===lvl(e)?'<b>'+v+'(今ここ)</b>':v).join(' → ')}</p>${lvl(e)>0?'<button class="q" data-a="down">1つ前の段階に戻す</button>':''}</details></article>`};
 const head=()=>{const[a,b]=menuDone(gDate(),gMode());$('gMode').innerHTML=['A','B'].map(m=>`<button data-m="${m}" aria-pressed="${m===gMode()}">${m==='A'?'A 胸・肩・腹':'B 背中・脚・腹'}</button>`).join('');$('gBar').style.width=a/b*100+'%';$('gCount').textContent=a>=b?'全'+b+'セット完了!':'残り '+(b-a)+'セット';$('gDate').value=gDate();$('gDate').max=ymd()};
 const gym=()=>{head();$('cards').innerHTML=list().map(card).join('');const h=new Set(list().map(x=>x[0]));$('addEx').innerHTML='<option value="">選ぶとメニューの最後に入ります</option>'+Object.entries(EX).filter(([e])=>!h.has(e)).map(([e,x])=>`<option value="${e}">${x.n}(${x.m.join('・')})</option>`).join('')};
 const one=e=>{$('x-'+e).outerHTML=card(list().find(x=>x[0]===e));head()};
