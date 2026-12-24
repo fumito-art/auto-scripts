@@ -15,7 +15,7 @@ const lvDots = n => `<span class="lv" aria-label="強さ${n}">${[1, 2, 3].map(i 
 
 /* ---------- 保存: 端末の控え + アカウントの記録 ---------- */
 const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem('sashi-' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('sashi-' + k, JSON.stringify(v)) } catch { } } };
-let docs = ls.get('docs', []), prefs = ls.get('prefs', { voice: false, coach: true }), draft = ls.get('draft', {}), G = ls.get('game', null), col = null;
+let docs = ls.get('docs', []), prefs = ls.get('prefs', { voice: !!window.PWA, coach: true }), draft = ls.get('draft', {}), G = ls.get('game', null), col = null;
 const keep = () => ls.set('docs', docs.slice(-150));
 const logs = () => docs.filter(d => d.t === 'm' || d.t === 'l').sort((a, b) => a.at - b.at);
 const customs = () => docs.filter(d => d.t === 'c').sort((a, b) => b.at - a.at);
@@ -82,7 +82,7 @@ V.home = () => {
     <p class="goal"><b>目標</b>${esc(m.goal)}</p>
     <div class="row"><button class="go" data-start="${m.id}">席につく</button><button class="sub" data-next>別の相手</button></div></div></div>
   <div class="quota"><button class="${les ? '' : 'off'}" data-lesson-next><b>${les ? '済' : '未'}</b>今日のレッスン</button><button class="${bat ? '' : 'off'}" data-start="${m.id}"><b>${bat ? '済' : '未'}</b>今日の対戦</button><div class="${streak() ? '' : 'off'}"><b>${streak()}日</b>連続</div></div>
-  <section><div class="wrap"><h2>相手を選ぶ</h2></div><div class="scroll cast">${PEOPLE.map(id => [id, CAST[id]]).map(([id, p]) => `<button data-cast="${id}"><img src="${pic(id)}" alt="" loading="lazy" width="148" height="196"><em>${p.k}</em><span>${p.n}<small>${p.r}</small></span></button>`).join('')}</div></section>
+  <section><div class="wrap"><h2>相手を選ぶ</h2><p class="small">仕事の会話を練習する、架空の相手</p></div><div class="scroll cast">${PEOPLE.map(id => [id, CAST[id]]).map(([id, p]) => `<button data-cast="${id}"><img src="${pic(id)}" alt="" loading="lazy" width="148" height="196"><em>${p.k}</em><span>${p.n}<small>${p.r}</small></span></button>`).join('')}</div></section>
   <section id="bySkill"><div class="wrap"><h2>力で選ぶ</h2></div><div class="scroll chips">${SKILLS.map(s => `<button data-skill="${s.id}" aria-pressed="${s.id === sk}">${s.n}</button>`).join('')}</div>
    <div class="wrap list" id="mlist">${MISSIONS.filter(x => x.s === sk).map(mRow).join('')}</div></section>`;
 };
@@ -134,7 +134,7 @@ function brief(m) {
 }
 function castSheet(id) {
   const c = CAST[id];
-  open(`<img src="${pic(id, 1)}" alt="${esc(c.n)}の写真"><div class="in"><h2>${c.n}</h2><p class="small">${c.r}</p><p style="margin-top:10px"><em class="kind">${c.k}</em></p><p style="margin-top:10px">${c.p}</p><div class="list">${MISSIONS.filter(m => m.c === id).map(mRow).join('')}</div><p style="margin-top:16px"><button class="sub" data-x>閉じる</button></p></div>`);
+  open(`<img src="${pic(id, CAST[id].face ?? 1)}" alt="${esc(c.n)}の写真"><div class="in"><h2>${c.n}</h2><p class="small">${c.r}</p><p style="margin-top:10px"><em class="kind">${c.k}</em></p><p style="margin-top:10px">${c.p}</p><div class="list">${MISSIONS.filter(m => m.c === id).map(mRow).join('')}</div><p style="margin-top:16px"><button class="sub" data-x>閉じる</button></p></div>`);
 }
 const voicePrompt = m => `これから声で会話の練習をします。あなたは次の人物を演じる相手役です。解説や助言はせず、最後まで役のまま、話し言葉で短く(1〜3文)返してください。
 
@@ -209,7 +209,7 @@ function playView() {
   const m = G.m, name = m.who || CAST[m.c].n;
   $('#over').innerHTML = `<div class="play"><div class="stage">${[0, 1, 2, 3].map(i => `<img src="${pic(m.c, i)}" alt="${i ? '' : esc(name)}" class="${i === G.mood ? 'on' : ''}">`).join('')}
    <div class="hud"><button data-leave>退席</button><button data-info>目標</button><button data-speak aria-pressed="${!!prefs.voice}">相手の声 ${prefs.voice ? '入' : '切'}</button><span class="left" id="left"></span></div>
-   <div class="foot"><div><div class="nm">${esc(name)}${kind(m) ? ` <em class="kind">${esc(kind(m))}</em>` : ''}</div><div class="act" id="act"></div></div><div class="tr" id="tr"><span>信頼</span><b id="tv"></b></div><div class="bar"><i id="tb"></i></div><ul class="secrets" id="sec"></ul></div></div>
+   <div class="foot"><div><p class="pr">${esc(skill(m.s)?.n || '会話')}の練習 / 相手は架空の人物</p><div class="nm">${esc(name)}${kind(m) ? ` <em class="kind">${esc(kind(m))}</em>` : ''}</div><div class="act" id="act"></div></div><div class="tr" id="tr"><span>信頼</span><b id="tv"></b></div><div class="bar"><i id="tb"></i></div><ul class="secrets" id="sec"></ul></div></div>
    <div class="log" id="log" role="log" aria-live="polite"></div><div class="say" id="say"></div></div>`;
   const log = $('#log'); log.innerHTML = `<p class="sys">${esc(m.scene)}<br>目標: ${esc(m.goal)}</p>`;
   G.msgs.forEach(bubble); hud(); composer(); vh();
@@ -266,7 +266,7 @@ function micTap() {
   Ear.start(); micUI();
 }
 const voiceBtn = () => { const b = $('[data-speak]'); if (b) { b.textContent = '相手の声 ' + (prefs.voice ? '入' : '切'); b.setAttribute('aria-pressed', !!prefs.voice) } };
-async function speak(t, c) { if (!prefs.voice) return Ear.hold?.(false); const p = Vox.speak(t, CAST[c]?.g === 'm', CAST[c]?.v); micUI(); await p; if (!Vox.talking && !busy) Ear.hold?.(false); micUI() }
+async function speak(t, c) { if (!prefs.voice) return Ear.hold?.(false); const p = Vox.speak(t, CAST[c]?.g === 'm', CAST[c]?.v, c, G?.mood || 0); micUI(); await p; if (!Vox.talking && !busy) Ear.hold?.(false); micUI() }
 const FILL = /(えーっ?と|えっと|えー|あのー|あの、|そのー|まあ、|なんか、)/g;
 const talkOf = g => { const x = g.msgs.filter(m => m.v && m.v.n >= 10 && m.v.ms > 1500); if (!x.length) return null; const n = x.reduce((a, m) => a + m.v.n, 0), ms = x.reduce((a, m) => a + m.v.ms, 0), f = {}; for (const m of g.msgs) if (m.v) for (const w of m.t.match(FILL) || []) { const k = w.replace('、', ''); f[k] = (f[k] || 0) + 1 } return { cpm: Math.round(n / ms * 60000 / 10) * 10, f } };
 const talkText = t => `1分あたり約${t.cpm}字。${t.cpm > 400 ? '速い。間を足す' : t.cpm < 200 ? 'ゆっくりめ。言い切りで締める' : '聞き取りやすい速さ'}。${Object.keys(t.f || {}).length ? '口ぐせ: ' + Object.entries(t.f).map(([k, n]) => `${k} ${n}回`).join('、') : '口ぐせは出ていない'}`;

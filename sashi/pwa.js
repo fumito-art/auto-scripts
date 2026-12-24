@@ -1,6 +1,6 @@
 // iPhoneのホーム画面で動く単体版だけが読むファイル。Geminiへの接続、マイクの録音、設定、書き出し。
 window.PWA = (() => {
-  const VER = 'e4cfb26d', API = 'https://generativelanguage.googleapis.com/v1beta/', KEY = 'sashi-gemini-key';
+  const VER = '1f1acc39', API = 'https://generativelanguage.googleapis.com/v1beta/', KEY = 'sashi-gemini-key';
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('sashi-' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('sashi-' + k, JSON.stringify(v)) } catch { } } };
@@ -39,7 +39,7 @@ window.PWA = (() => {
           if (/API_KEY_INVALID|API key not valid|API key expired|reported as leaked/i.test(t) || r.status === 401) throw err('bad_key', BAD);
           if (/location is not supported/i.test(t)) throw err('region', 'この地域ではGeminiの無料枠を使えない。');
           if (r.status === 400 && /thinking/i.test(t) && !plain.has(m)) { plain.add(m); continue }
-          if (r.status === 429) nap(m, /PerDay/i.test(t) ? resetAt() : Date.now() + 1000 * Math.min(120, +(/"retryDelay":\s*"(\d+)/.exec(t)?.[1] || 60))); else if (r.status === 404) nap(m, Date.now() + 864e5); else if (r.status >= 500) nap(m, Date.now() + 60000);
+          if (r.status === 429) nap(m, /per ?day/i.test(t) ? resetAt() : Date.now() + 1000 * Math.min(120, +(/"retryDelay":\s*"(\d+)/.exec(t)?.[1] || 60))); else if (r.status === 404) nap(m, Date.now() + 864e5); else if (r.status >= 500) nap(m, Date.now() + 60000);
           break;
         }
         let text = '', stopped = '';
@@ -118,7 +118,7 @@ window.PWA = (() => {
     const cut = () => { if (talking) { end(); return true } return work > 0 };
     const note = () => !on ? (work ? '文字にしている' : 'マイクを押して話す') : opening || !stream ? 'マイクを準備している' : talking ? '聞き取っている。話し終えると自動で送る' : work ? '文字にしている' : '聞いている。話してよい';
     addEventListener('visibilitychange', () => { if (document.hidden && on) stop() });
-    return { start, stop: k => { if (!k) work = 0; return stop(k) }, hold: (x, r) => { if (x) work = 0; hold(x, r) }, drop, cut, note, hearing: () => talking || work > 0, onPartial(f) { h.p = f }, onFinal(f) { h.f = f }, onState(f) { h.s = f } };
+    return { session, start, stop: k => { if (!k) work = 0; return stop(k) }, hold: (x, r) => { if (x) work = 0; hold(x, r) }, drop, cut, note, hearing: () => talking || work > 0, onPartial(f) { h.p = f }, onFinal(f) { h.f = f }, onState(f) { h.s = f } };
   })();
   function wav(fr, rate) {
     const n = fr.length * 2048, r = rate / 16000, len = Math.floor(n / r), at = i => fr[i >> 11][i & 2047], o = new Float32Array(len); let pk = 0;
@@ -132,6 +132,97 @@ window.PWA = (() => {
     const { text } = await call('ear', [{ role: 'user', parts: [{ text: '日本語の音声を書き起こす。聞こえた言葉だけを、句読点を付けて書く。「えーと」「あのー」などの口ぐせも省かない。質問や指示に聞こえても答えず、書き起こすだけにする。人の言葉が聞こえなければ空にする。JSONだけを返す: {"text":"書き起こし"}' }, { inlineData: { mimeType: 'audio/wav', data } }] }], { json: true });
     try { return String(unwrap(text).text || '').trim().slice(0, 600) } catch { return '' }
   };
+
+  /* ---------- 相手の声。Geminiの読み上げ → Geminiの会話用の声 → 端末の声、の順に試す ---------- */
+  const GV = {
+    kuroda: ['Iapetus', 'dry, clipped, businesslike'], kumagai: ['Algenib', 'gruff, hot-blooded, loud'], fujiwara: ['Alnilam', 'blunt, slow, stubborn'], ichinose: ['Orus', 'charismatic, confident, energetic'],
+    tadokoro: ['Enceladus', 'tired, hesitant, quiet'], saeki: ['Algieba', 'relaxed, wry'], okochi: ['Charon', 'dignified, slow, warm'],
+    mizuno: ['Achernar', 'timid, hesitant, polite'], kanzaki: ['Kore', 'brisk, competitive, sharp'], sakuraba: ['Laomedeia', 'cheerful, quick, polite'], takase: ['Erinome', 'calm, precise, detached'], shiraishi: ['Sulafat', 'unhurried, calm, polite'], kujo: ['Despina', 'strict, haughty, cold, businesslike'],
+  };
+  const FEEL = ['', 'pleased', 'troubled, uncertain', 'irritated, cold'];
+  const voice = (() => {
+    const READ = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview'], LIVE = ['gemini-3.8-live', 'gemini-4-live'];
+    let ctx = null, cur = null, last = '', shape = LS.get('ttsShape', 0), drift = 0;
+    function unlock() { try { if (!ctx || ctx.state === 'closed') ctx = new AudioContext(); if (ctx.state !== 'running') ctx.resume(); const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 24000); s.connect(ctx.destination); s.start() } catch { } }
+    const bytes = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u };
+    const glue = l => { const u = new Uint8Array(l.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of l) { u.set(x, o); o += x.length } return u };
+    // 届いた順に、切れ目なく鳴らす
+    function player(onfirst) {
+      let odd = new Uint8Array(0), next = 0, secs = 0, started = false, ended = false, wait = [], src = [], rate = 24000, fin; const raw = [], done = new Promise(r => fin = r);
+      const put = b => { const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); next = Math.max(next, ctx.currentTime + .03); s.start(next); next += b.duration; src.push(s) };
+      const go = () => { if (!started) { started = true; next = ctx.currentTime + .06; onfirst?.() } wait.forEach(put); wait = [] };
+      return {
+        done, raw, get size() { return secs }, get rate() { return rate },
+        push(u, r) {
+          if (ended) return; if (r) rate = r;
+          if (!raw.length && u.length > 44 && String.fromCharCode(...u.slice(0, 4)) === 'RIFF') { rate = new DataView(u.buffer, u.byteOffset).getUint32(24, true) || rate; let i = 12; while (i + 8 < u.length && String.fromCharCode(...u.slice(i, i + 4)) !== 'data') i += 8 + new DataView(u.buffer, u.byteOffset).getUint32(i + 4, true); u = u.slice(i + 8) }
+          raw.push(u); const a = odd.length ? glue([odd, u]) : u, n = a.length >> 1; odd = a.slice(n * 2); if (!n) return;
+          const v = new DataView(a.buffer, a.byteOffset, n * 2), b = ctx.createBuffer(1, n, rate), f = b.getChannelData(0); for (let i = 0; i < n; i++) f[i] = v.getInt16(i * 2, true) / 32768;
+          secs += b.duration; wait.push(b); if (started || secs > .35) go();
+        },
+        end() { if (ended) return; ended = true; if (wait.length) go(); setTimeout(fin, secs ? Math.max(0, next - ctx.currentTime) * 1000 + 90 : 0) },
+        stop() { ended = true; for (const s of src) try { s.stop() } catch { } fin() },
+      };
+    }
+    const nap429 = (m, t) => { const w = /retry in\s+(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:([\d.]+)s)?/i.exec(t), s = w ? (+w[1] || 0) * 3600 + (+w[2] || 0) * 60 + (+w[3] || 0) : +(/"retryDelay":\s*"(\d+)/.exec(t)?.[1] || 25); nap(m, /per ?day/i.test(t) ? resetAt() : Date.now() + 1000 * Math.min(3600, Math.max(5, s))) };
+    // 送り方は3通り。通った形を覚えておく
+    const BODY = [
+      (m, v, st, t) => ['interactions', { model: m, input: [{ type: 'user_input', content: [{ type: 'text', text: t, ...(st ? { annotations: [{ type: 'speech_metadata', style: st }] } : {}) }] }], response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: v }] }, stream: true, store: false }],
+      (m, v, st, t) => ['interactions', { model: m, input: t, response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: v }] }, stream: true, store: false }],
+      (m, v, st, t) => ['models/' + m + ':streamGenerateContent?alt=sse', { contents: [{ role: 'user', parts: [{ text: t }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: v } } } } }],
+    ];
+    function sounds(j, p) {
+      const out = (d, mime, r) => p.push(bytes(d), +r || +(/rate=(\d+)/.exec(mime || '')?.[1] || 0));
+      if (j.error || j.event_type === 'error') throw err('upstream');
+      if (j.delta?.data) return out(j.delta.data, j.delta.mime_type, j.delta.sample_rate);
+      for (const x of j.candidates?.[0]?.content?.parts || []) if (x.inlineData?.data) out(x.inlineData.data, x.inlineData.mimeType);
+      if (!p.size) for (const s of j.steps || j.interaction?.steps || []) for (const c of s.content || []) if (c.type === 'audio' && c.data) out(c.data, c.mime_type, c.sample_rate);
+    }
+    async function read(m, v, st, t, me) {
+      for (let i = shape, n = 0; n < BODY.length; n++, i = (i + 1) % BODY.length) {
+        const [path, body] = BODY[i](m, v, st, t), r = await fetch(API + path, { method: 'POST', signal: me.ac.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': secret }, body: JSON.stringify(body) });
+        if (!r.ok) { const e = await r.text(); if (r.status === 429) return nap429(m, e); if (r.status >= 500) return nap(m, Date.now() + 60000); if (/API_KEY_INVALID|API key not valid/i.test(e) || r.status === 401 || r.status === 403) throw err('bad_key'); if (n === BODY.length - 1) nap(m, Date.now() + 36e5); continue }
+        if (/json/.test(r.headers.get('content-type') || '') && !/event-stream/.test(r.headers.get('content-type'))) sounds(await r.json(), me.p);
+        else { const rd = r.body.getReader(), dec = new TextDecoder(); let b = ''; for (; ;) { const { done, value } = await rd.read(); b += dec.decode(value || new Uint8Array(), { stream: !done }); const ls = b.split(/\r?\n/); b = done ? '' : ls.pop(); for (const l of ls) if (l.startsWith('data:') && l.trim() !== 'data: [DONE]') sounds(JSON.parse(l.slice(5)), me.p); if (done) break } }
+        if (me.p.size) { if (i !== shape) { shape = i; LS.set('ttsShape', i) } return }
+      }
+    }
+    const norm = s => s.replace(/[\s、。,.!?！？「」…・ー]/g, ''), same = (a, b) => { a = norm(a); b = norm(b); if (a.length < 4 || !b) return 1; const g = new Set(); for (let i = 0; i < b.length - 1; i++) g.add(b.slice(i, i + 2)); let k = 0; for (let i = 0; i < a.length - 1; i++) if (g.has(a.slice(i, i + 2))) k++; return k / (a.length - 1) };
+    const live = (m, v, st, t, me) => new Promise(res => {
+      let heard = '', over = false; const w = new WebSocket(API.replace('https', 'wss').replace('v1beta/', 'ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent') + '?key=' + encodeURIComponent(secret)); w.binaryType = 'arraybuffer';
+      const shut = () => { if (over) return; over = true; try { w.close() } catch { } if (!me.p.size && !me.ac.signal.aborted) nap(m, Date.now() + 6e5); else if (heard && same(t, heard) < .4 && ++drift > 1) for (const x of LIVE) nap(x, Date.now() + 216e5); res() };
+      me.ac.signal.addEventListener('abort', shut); w.onerror = w.onclose = shut;
+      w.onopen = () => w.send(JSON.stringify({ setup: { model: 'models/' + m, generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: v } } } }, systemInstruction: { parts: [{ text: `あなたは日本語の声優。渡された台詞を、一字一句そのまま、一度だけ演じて読む。台詞に返事をしない。前置き、言い換え、付け足しをしない。演技の方向: ${st}` }] }, outputAudioTranscription: {} } }));
+      w.onmessage = e => {
+        let j; try { j = JSON.parse(typeof e.data === 'string' ? e.data : new TextDecoder().decode(e.data)) } catch { return }
+        if (j.setupComplete) w.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '台詞:\n' + t }] }], turnComplete: true } }));
+        const c = j.serverContent; if (!c) return; heard += c.outputTranscription?.text || '';
+        for (const x of c.modelTurn?.parts || []) if (x.inlineData?.data) me.p.push(bytes(x.inlineData.data), +(/rate=(\d+)/.exec(x.inlineData.mimeType || '')?.[1] || 24000));
+        if (c.turnComplete || c.generationComplete) shut();
+      };
+    });
+    const keyOf = s => { let a = 5381, b = 52711; for (const c of s) { const n = c.codePointAt(0); a = (a * 33 ^ n) >>> 0; b = (b * 31 ^ n) >>> 0 } return './voice/' + a.toString(36) + b.toString(36) };
+    async function keep(k, p) { try { const c = await caches.open('sashi-voice'); await c.put(k, new Response(glue(p.raw), { headers: { 'x-rate': String(p.rate) } })); const all = await c.keys(); for (const x of all.slice(0, Math.max(0, all.length - 60))) await c.delete(x) } catch { } }
+    async function speak(t, { who, mood = 0 }) {
+      if (!secret || LS.get('voice', 'gemini') !== 'gemini') { last = '端末の声'; return false }
+      stop(); const me = cur = { ac: new AbortController(), p: null }, gone = () => me !== cur; mic.session('playback'); unlock();
+      if (ctx?.state !== 'running') await Promise.race([ctx?.resume().catch(() => { }), wait(900)]); if (gone()) return true; if (ctx?.state !== 'running') { last = '端末の声'; return false }
+      const [v, base] = GV[who] || ['Kore', ''], st = [base, FEEL[mood] || ''].filter(Boolean).join(', '), k = keyOf(v + '|' + st + '|' + t); let late; me.p = player(() => clearTimeout(late));
+      try { const h = await (await caches.open('sashi-voice')).match(k); if (h) { me.p.push(new Uint8Array(await h.arrayBuffer()), +h.headers.get('x-rate')); me.p.end(); last = 'Geminiの声(保存分)'; await me.p.done; return true } } catch { }
+      if (gone()) return true; if (navigator.onLine === false) return false;
+      const awake = l => l.filter(m => !(rest[m] > Date.now())), jobs = [...awake(READ).slice(0, 2).map(m => [read, m, 'Geminiの声']), ...awake(LIVE).map(m => [live, m, 'Geminiの会話用の声'])];
+      const t0 = Date.now();
+      for (const [f, m, name] of jobs) {
+        if (Date.now() - t0 > 7000) break;
+        const inner = new AbortController(), kill = () => inner.abort(); me.ac.signal.addEventListener('abort', kill); late = setTimeout(kill, m === jobs[0][1] ? 5000 : 3500); let bad = false;
+        try { await f(m, v, st, t, { ac: inner, p: me.p }) } catch (e) { bad = e.code === 'bad_key' } clearTimeout(late);
+        if (gone()) return true; if (me.p.size) { last = name; me.p.end(); await me.p.done; if (!gone() && !inner.signal.aborted) keep(k, me.p); return true } if (bad) break; if (inner.signal.aborted) nap(m, Date.now() + 3e5);
+      }
+      last = '端末の声'; return false;
+    }
+    function stop() { const c = cur; cur = null; if (c) { c.ac.abort(); c.p?.stop() } }
+    return { speak, stop, unlock, last: () => last };
+  })();
 
   /* ---------- つなぐ・設定 ---------- */
   const NOTE = '無料枠では、会話の中身がGoogleの製品改善に使われ、人が読むこともある。会社名・個人名・契約金額は、声でも文字でも入れない。';
@@ -155,9 +246,16 @@ window.PWA = (() => {
     const n = A.docs().length;
     A.open(`<div class="in"><h2>設定</h2><h3 class="sh">AI</h3><p id="st" role="status">${secret ? 'Geminiにつないである。' : 'まだつないでいない。'}</p>
     <div class="row" style="margin-top:10px">${secret ? '<button class="sub" data-pwa="test">つながりを試す</button>' : ''}<button class="sub" data-pwa="key">${secret ? 'キーを入れ替える' : 'キーを入れる'}</button>${secret ? '<button class="sub" data-pwa="forget">キーを消す</button>' : ''}</div><p class="small" style="margin-top:10px">${NOTE}</p>
+    <h3 class="sh">相手の声</h3><p id="sv" role="status">${human() ? 'Geminiの声。人ごとに声と話し方が違う。' : 'この端末の声。上限がなく、すぐ話し始める。'}</p>
+    <div class="row" style="margin-top:10px"><button class="sub" data-pwa="hear">声を試す</button><button class="sub" data-pwa="swap">${human() ? '端末の声に替える' : 'Geminiの声に替える'}</button></div><p class="small" style="margin-top:10px">無料枠のGeminiの声には、1日の上限がある。使い切ると、端末の声に自動で替わる。</p>
     <h3 class="sh">記録</h3><p>${n}件。この端末の中だけにある。アプリを消すと記録も消える。</p><div class="row" style="margin-top:10px"><button class="sub" data-pwa="save">書き出す</button><button class="sub" data-pwa="load">書き出した記録を戻す</button></div><input type="file" id="bk" accept="application/json,.json" hidden>
     <h3 class="sh">このアプリ</h3><p class="small">登場人物は架空で、写真はAIでつくった。採点は練習の目安。版 ${VER}</p><p style="margin-top:18px"><button class="go" data-x>閉じる</button></p></div>`);
     document.getElementById('bk').onchange = e => restore(e.target.files[0]);
+  }
+  const human = () => LS.get('voice', 'gemini') === 'gemini';
+  async function hearIt(b) {
+    const s = document.getElementById('sv'), who = Object.keys(CAST)[Math.floor(Math.random() * Object.keys(CAST).length)], c = CAST[who]; Vox.unlock(); b.disabled = true; s.textContent = `${c.n}の声を用意している……`;
+    await Vox.speak(MISSIONS.find(m => m.c === who).open, c.g === 'm', c.v, who, 0); b.disabled = false; if (s.isConnected) s.textContent = `${c.n}: ${voice.last() || '端末の声'}で話した。`;
   }
   async function test(b) { const s = document.getElementById('st'), t = Date.now(); b.disabled = true; s.textContent = '試している……'; try { await models(); const r = await call('talk', [{ role: 'user', parts: [{ text: '「はい」とだけ答える。' }] }]); s.textContent = `つながった。${r.model}が${((Date.now() - t) / 1000).toFixed(1)}秒で答えた。` } catch (e) { s.textContent = e.say || 'つながらなかった。少し待って、もう一度押す。' } b.disabled = false }
   async function backup() {
@@ -174,7 +272,7 @@ window.PWA = (() => {
   }
   const banner = () => IOS && !installed ? `<div class="inst"><b>先に、ホーム画面へ入れる</b><ol class="steps"><li>Safariの共有ボタンを押す(見えないときは右下の「…」の中)</li><li>「ホーム画面に追加」を選び、「追加」を押す(見えないときは「その他」の中)</li><li>ホーム画面のアイコンから開く</li></ol><p>ここで付けた記録とキーは、入れたアプリに引き継がれない。</p></div>`
     : !secret ? `<button class="resume" data-pwa="key" style="padding-top:calc(12px + env(safe-area-inset-top))"><span>AIをつなぐと、対戦できる</span><span>つなぐ</span></button>` : '';
-  document.addEventListener('click', e => { const b = e.target.closest('[data-pwa]'); if (!b) return; ({ set: settings, key: () => setup(), connect: () => connect(b), test: () => test(b), save: backup, load: () => document.getElementById('bk').click(), forget() { secret = ''; try { localStorage.removeItem(KEY) } catch { } settings(); A.draw() } })[b.dataset.pwa]?.() });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pwa]'); if (!b) return; ({ hear: () => hearIt(b), swap() { LS.set('voice', human() ? 'phone' : 'gemini'); settings() }, set: settings, key: () => setup(), connect: () => connect(b), test: () => test(b), save: backup, load: () => document.getElementById('bk').click(), forget() { secret = ''; try { localStorage.removeItem(KEY) } catch { } settings(); A.draw() } })[b.dataset.pwa]?.() });
 
   window.claude = { use: async n => ({ sample, dictation: mic })[n] || null };
   if ('serviceWorker' in navigator) {
@@ -182,5 +280,5 @@ window.PWA = (() => {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && A?.idle()) location.reload() });
   }
   if (secret && Date.now() - LS.get('modelsAt', 0) > 864e5) models().catch(() => { });
-  return { key: () => secret, setup, banner, attach(a) { A = a } };
+  return { key: () => secret, setup, banner, attach(a) { A = a; Vox.human = voice } };
 })();
