@@ -1,0 +1,7 @@
+@font-face{font-family:'Dela Gothic One';src:url(dela-ja.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Dela Gothic One';src:url(dela-en.woff2) format('woff2');font-display:swap;unicode-range:U+0-FF}
+.inst{background:var(--ink);color:var(--on);padding:calc(16px + env(safe-area-inset-top)) 18px 16px}.inst b{font-size:18px}.inst p{font-size:14px;margin-top:6px}
+.steps{list-style:none;counter-reset:s;margin:12px 0 16px;display:grid;gap:10px}.steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;line-height:1.5;font-weight:700}.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--hit);color:#2b0614;font-weight:900;font-size:15px;display:grid;place-items:center}
+.out{display:inline-block;color:inherit;text-decoration:none}.hide{-webkit-text-security:disc}.sh{font-size:16px;font-weight:900;color:var(--soft);margin:24px 0 6px}
+.mic .dot{box-shadow:0 0 0 calc(var(--lv,0)*22px) #f6e3523d;transition:box-shadow .08s linear}
+html,body{overscroll-behavior-y:none}button,.go,.sub,nav,.hud,.stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
