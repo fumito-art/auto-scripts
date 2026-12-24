@@ -439,7 +439,7 @@ ruby { ruby-position: over; } rt { font: 600 .5em/1.2 var(--py); }
 /* 話す */
 .t-hero { position: relative; height: clamp(320px, 92vw, 440px); margin: -16px calc(50% - 50vw) 0; overflow: hidden; background: #C9D3DC; } .t-pp { position: absolute; inset: 0; overflow: hidden; } .t-hero::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(8,16,38,.82)); pointer-events: none; }
 .t-info { position: absolute; z-index: 1; left: max(16px, calc(50% - 344px)); right: max(16px, calc(50% - 344px)); bottom: 16px; color: #fff; line-height: 1.4; display: grid; grid-template-columns: minmax(0, 1fr) 132px; column-gap: 16px; align-items: end; } .t-info h1 { font: 700 34px/1.2 var(--hz); } .t-info p { grid-column: 1; font-size: 15px; font-weight: 700; } .t-info p br { display: none; } .t-fr { grid-column: 2; grid-row: 1 / 3; font-size: 14px; font-weight: 700; } .t-fr .bar { height: 12px; margin-top: 4px; background: rgba(255,255,255,.32); } .t-fr .bar i { background: var(--sun); }
-.t-cast { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; margin-top: -8px; align-items: start; } .t-cast button { border: 0; background: none; padding: 0; font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--muted); } .t-cast .fc { margin: 0 auto 6px; width: min(100%, 72px); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px transparent; } .t-cast .on { color: var(--ink); } .t-cast .on .fc { box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px var(--red); }
+.t-cast { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 6px; margin-top: -8px; align-items: start; } .t-cast button { border: 0; background: none; padding: 0; font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--muted); } .t-cast .fc { margin: 0 auto 6px; width: min(100%, 72px); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px transparent; } .t-cast .on { color: var(--ink); } .t-cast .on .fc { box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px var(--red); }
 .t-list { display: grid; gap: 10px; } .t-it { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 16px; border-radius: 20px; background: var(--surface); color: inherit; text-decoration: none; box-shadow: 0 4px 0 var(--edge); } .t-it > span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.4; } .t-it b { font: 700 19px/1.3 var(--hz); flex: 0 0 5.2em; color: var(--accent); } .t-it strong { display: block; font-size: 16px; } .t-it small { font-size: 13px; color: var(--muted); display: block; } .t-it.lock { opacity: .62; box-shadow: none; } .lk svg { width: 22px; } .t-it .stars svg { width: 20px; height: 20px; }
 @media (max-width: 480px) { .t-it { flex-wrap: wrap; gap: 0 12px; } .t-it b { flex: 1 1 60%; } .t-it > span:nth-child(2) { order: 3; flex: 1 1 100%; } }
 .b-top { display: flex; gap: 16px; align-items: center; } .b-f { width: 116px; flex: none; } .b-top h1 { font: 700 32px/1.2 var(--hz); } .b-top p { font-size: 15px; color: var(--muted); margin-top: 4px; }
@@ -483,6 +483,15 @@ ruby { ruby-position: over; } rt { font: 600 .5em/1.2 var(--py); }
 .gov.sky .g-menu .rt1 { color: inherit; }
 .set-l b { flex: none; white-space: nowrap; }
 @media (min-width: 760px) { .h-gm { gap: 16px; } }
+
+.pdf { background: #BFE9E0; } .pdf .panda { width: 100%; height: 100%; } .room { inset: 0; width: 100%; height: 100%; }
+.pd-a { position: absolute; left: 50%; bottom: 13%; height: 78%; aspect-ratio: 220 / 230; transform: translateX(-46%); } .pd-a .panda { height: 100%; } .t-pp .pd-a { bottom: 20%; height: 74%; }
+.pd-head { transform-box: view-box; transform-origin: 100px 140px; animation: pdt 5s ease-in-out infinite; } @keyframes pdt { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(2deg); } } .talk .pd-head { animation: pdn 1.1s ease-in-out infinite; } @keyframes pdn { 0%, 100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(2deg) translateY(3px); } }
+.real { background: var(--sun); color: #3A2600; box-shadow: 0 4px 0 #D99A12; display: grid; gap: 6px; } .real .muted { color: #6A4A08; } .real h3 { font-size: 19px; } .r-t { font-size: 14px; font-weight: 700; } .real .b-z { font-size: 30px; } .real .rt1 rt { color: #B3260F; } .real .rt2 rt { color: #0A5F39; } .real .rt3 rt { color: #075468; } .real .rt4 rt { color: #5B2BB8; } .real .rt0 rt { color: #5A4A2A; } .real .btn { color: #14254A; background: #fff; box-shadow: 0 4px 0 #D99A12; } .real .btn.pri { background: #14254A !important; color: #fff; box-shadow: 0 4px 0 #050F26; }
+
+.wpf { background-repeat: no-repeat; } .wpc { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: center; } .wpc .row { margin-top: 10px; } .wpc label.btn { cursor: pointer; }
+.pd-s { position: absolute; z-index: 1; right: 12px; bottom: 34px; width: 92px; height: 92px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #fff; } .pd-c { position: absolute; inset: 0; } .pd-s .pd-a { bottom: -14%; height: 104%; transform: translateX(-46%); } .t-pp .pd-s { bottom: auto; top: 12px; width: 76px; height: 76px; }
+.c-stage:has(.pd-s) .c-goals { right: 116px; }
 
 </style>
 </head>
@@ -1214,8 +1223,8 @@ const IC = {
 /* ================= 状態 ================= */
 const DEF = () => ({
   v: 1, rev: 0, xp: 0, streak: { last: '', n: 0, best: 0 }, days: {}, sc: {}, srs: {}, pr: {}, hist: [], lab: {}, badges: {}, range: null,
-  coin: 0, kites: ['yanzi'], kite: 'yanzi', game: {}, tone: {}, tk: {}, fr: {}, mine: {}, quest: null, talkN: 0, talkSec: 0,
-  set: { gender: 'f', engine: 'auto', vF: '', vM: '', cvF: 'airy', cvM: 'buttery', rate: 0.9, duo: true, sr: location.protocol !== 'file:', unlock: false, goal: 50, py: true, ja: true, tl: 1, tr: true, ptt: false, barge: false, nick: '', cast: 'ayi', cv: 1, sfx: true, noInst: false }
+  coin: 0, kites: ['yanzi'], kite: 'yanzi', game: {}, tone: {}, tk: {}, fr: {}, mine: {}, quest: null, talkN: 0, talkSec: 0, real: null, realN: 0,
+  set: { gender: 'f', engine: 'auto', vF: '', vM: '', cvF: 'airy', cvM: 'buttery', rate: 0.9, duo: true, sr: location.protocol !== 'file:', unlock: false, goal: 50, py: true, ja: true, tl: 1, tr: true, ptt: false, barge: false, nick: '', cast: 'home', cv: 2, sfx: true, noInst: false }
 });
 const LSKEY = 'shuoshuo-v1';
 let S = DEF();
@@ -1224,7 +1233,7 @@ const Store = {
   loadLocal() {
     try { const raw = localStorage.getItem(LSKEY); if (raw) S = this.merge(JSON.parse(raw)); } catch (e) { /* 保存領域が使えない環境 */ }
   },
-  merge(d) { const b = DEF(); const o = Object.assign(b, d); o.set = Object.assign(DEF().set, d.set || {}); o.streak = Object.assign({ last: '', n: 0, best: 0 }, d.streak || {}); if (!Array.isArray(o.kites) || !o.kites.length) o.kites = ['yanzi']; [['yue1', 'ayi4'], ['yue2', 'ayi5'], ['yue3', 'li4']].forEach(m => { if (o.tk[m[0]]) { if (!o.tk[m[1]]) o.tk[m[1]] = o.tk[m[0]]; delete o.tk[m[0]]; } }); delete o.fr.yue; if (!(d.set || {}).cv || o.set.cast === 'yue') o.set.cast = 'ayi'; return o; },
+  merge(d) { const b = DEF(); const o = Object.assign(b, d); o.set = Object.assign(DEF().set, d.set || {}); o.streak = Object.assign({ last: '', n: 0, best: 0 }, d.streak || {}); if (!Array.isArray(o.kites) || !o.kites.length) o.kites = ['yanzi']; [['yue1', 'ayi4'], ['yue2', 'ayi5'], ['yue3', 'li4']].forEach(m => { if (o.tk[m[0]]) { if (!o.tk[m[1]]) o.tk[m[1]] = o.tk[m[0]]; delete o.tk[m[0]]; } }); delete o.fr.yue; if ((d.set || {}).cv !== 2) { o.set.cast = 'home'; o.set.cv = 2; } return o; },
   save() {
     S.rev = Date.now();
     const keys = Object.keys(S.days).sort();
@@ -1276,6 +1285,7 @@ const BADGES = [
   { id: 't1', seal: '话', name: 'はじめての会話', desc: 'AIの相手と1回話す', test: () => S.talkN >= 1 },
   { id: 't10', seal: '聊', name: 'おしゃべり上手', desc: 'AIの相手と10回話す', test: () => S.talkN >= 10 },
   { id: 't60', seal: '久', name: '通算1時間', desc: '会話した時間が合計60分', test: () => S.talkSec >= 3600 },
+  { id: 'real', seal: '真', name: '本番デビュー', desc: '練習した中国語を奥さんに言えた', test: () => S.realN >= 1 },
   { id: 'k80', seal: '风', name: '凧名人', desc: '声で凧あげ80点以上', test: () => gBest('kite') >= 80 },
   { id: 'kall', seal: '筝', name: '凧コレクター', desc: '凧を全種類集める', test: () => S.kites.length >= KITES.length },
   { id: 'c1', seal: '星', name: '初の三つ星', desc: 'シーンを1つ完全制覇', test: () => SCENES.some(s => starsOf(s.id) >= 3) },
@@ -1290,7 +1300,7 @@ function unlocked(sc) { if (S.set.unlock) return true; const list = SCENES.filte
 
 function toast(msg, cls) {
   const t = el('<div class="toast ' + (cls || '') + '">' + (cls === 'cn' ? COIN : '') + esc(msg) + '</div>');
-  $('#toasts').appendChild(t); setTimeout(() => t.remove(), 2300);
+  const tb = $('#toasts'); while (tb.children.length > 1) tb.firstChild.remove(); tb.appendChild(t); setTimeout(() => t.remove(), 2300);
 }
 function addXP(n, why) {
   if (n <= 0) return;
@@ -1863,7 +1873,22 @@ const FACE = {   // 元画像(864x1152)の座標: cx,y1=上唇の下端 w=口の
   li: { cx: 435, y1: 612, w: 65, H: 23, ch: 720, e: [353, 441, 511, 440], hy: 440 }
 };
 const photo = (id, s) => 'p/' + id + (s || '') + '.webp';
-const faceSVG = id => '<span class="fc"><img src="' + photo(id, '-s') + '" alt="" width="132" height="132" loading="lazy" decoding="async"></span>';
+/* 自分で選んだ写真。この端末の中だけに保存し、学習記録・書き出し・クラウド保存・AIへの送信には含めない。
+   実在の人の写真なので、口や表情は動かさず、そのまま表示する */
+const WP = {
+  key: 'shuoshuo-photo', url: '', x: .5, y: .38, r: 1.33,
+  load() { try { const d = JSON.parse(localStorage.getItem(this.key) || 'null'); if (d && d.d) this.use(d); } catch (e) { /* 無視 */ } },
+  use(d) { const b = atob(d.d.split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); if (this.url) URL.revokeObjectURL(this.url); this.url = URL.createObjectURL(new Blob([u], { type: 'image/jpeg' })); this.raw = d; this.x = d.x; this.y = d.y; this.r = d.r; },
+  save() { Object.assign(this.raw, { x: this.x, y: this.y }); localStorage.setItem(this.key, JSON.stringify(this.raw)); },
+  async set(file) {
+    const u = URL.createObjectURL(file), im = new Image(); await new Promise((ok, ng) => { im.onload = ok; im.onerror = ng; im.src = u; });
+    const k = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    this.use({ d: c.toDataURL('image/jpeg', .84), x: .5, y: .38, r: c.height / c.width }); this.save();
+  },
+  clear() { if (this.url) URL.revokeObjectURL(this.url); this.url = ''; this.raw = null; try { localStorage.removeItem(this.key); } catch (e) { /* 無視 */ } },
+  face() { const z = 1.7, zr = z * this.r, f = (v, k) => k > 1 ? clamp((v * k - .5) / (k - 1), 0, 1) * 100 : 50; return '<span class="fc wpf" style="background-image:url(' + this.url + ');background-size:' + z * 100 + '% auto;background-position:' + f(this.x, z).toFixed(1) + '% ' + f(this.y, zr).toFixed(1) + '%"></span>'; }
+};
+const faceSVG = id => id === 'home' && WP.url ? WP.face() : id === 'home' ? '<span class="fc pdf">' + pandaSVG('happy').replace('0 0 220 230', '18 8 164 164') + '</span>' : '<span class="fc"><img src="' + photo(id, '-s') + '" alt="" width="132" height="132" loading="lazy" decoding="async"></span>';
 const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}';
 const FS = 'precision highp float;varying vec2 v;uniform sampler2D B,V;uniform vec4 view,E,sw,hd;uniform vec3 st;uniform float cx,y1,w,H,ch;' +
   'vec3 base(vec2 p){return texture2D(B,p/vec2(864.,1152.)).rgb;}' +
@@ -1921,9 +1946,32 @@ class Portrait {
   destroy() { this.dead = true; cancelAnimationFrame(this.raf); if (this.ro) this.ro.disconnect(); if (this.g) { const x = this.g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } this.g = null; }
 }
 
+/* パンダのコーチ。写真の人物と同じ使い方ができる */
+const ROOM = '<svg class="ph room" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="400" fill="#BFE9E0"/><rect x="232" y="34" width="140" height="150" rx="10" fill="#8FD0EE"/><path d="M232 150C262 124 296 146 320 132C342 120 360 134 372 128V174A10 10 0 0 1 362 184H242A10 10 0 0 1 232 174Z" fill="#6CC39A"/><path d="M302 34V184M232 104H372" stroke="#fff" stroke-width="7"/><rect x="232" y="34" width="140" height="150" rx="10" fill="none" stroke="#fff" stroke-width="10"/><rect x="34" y="58" width="78" height="92" rx="6" fill="#fff"/><path d="M43 67h60v74H43z" fill="#FFC9B8"/><circle cx="64" cy="96" r="11" fill="#F4502F"/><path d="M43 141V122Q68 102 103 128V141Z" fill="#12A594"/><path d="M34 330C14 262 26 226 58 204C68 244 74 288 66 330Z" fill="#2E9E63"/><path d="M58 330C62 256 92 226 118 226C112 266 98 302 78 330Z" fill="#54B97E"/><rect y="316" width="400" height="84" fill="#E8B77C"/><rect y="316" width="400" height="8" fill="#D39C5C"/></svg>';
+class PandaActor {
+  constructor(box) { this.box = box; this.open = 0; this._t = false; box.innerHTML = ROOM + '<div class="pd-a">' + pandaSVG('') + '</div>'; this.m = $('.pd-m', box); this.a = $('.pd-a', box); }
+  get talk() { return this._t; } set talk(v) { if (v !== this._t) { this._t = v; this.a.classList.toggle('talk', v); } }
+  say(level) { const o = level < .04 ? 0 : Math.min(1, .2 + level); this.open += (o - this.open) * (o > this.open ? .5 : .3); if (this.open < .02) this.open = 0; const k = this.open; this.m.setAttribute('d', k ? 'M' + (90 - 2 * k) + ' 121Q100 ' + (125 - k) + ' ' + (110 + 2 * k) + ' 121Q' + (108 + k) + ' ' + (126 + 14 * k) + ' 100 ' + (127 + 15 * k) + 'Q' + (92 - k) + ' ' + (126 + 14 * k) + ' ' + (90 - 2 * k) + ' 121Z' : 'M90 122Q100 129 110 122'); this.m.setAttribute('fill', k ? '#B8323A' : 'none'); }
+  destroy() { /* 後片づけは不要 */ }
+}
+/* 写真は動かさず、横で团团が話す */
+class PhotoStill {
+  constructor(box, o = {}) {
+    this.box = box; this.o = Object.assign({ fx: .5, fy: .46 }, o); this.open = 0; box.innerHTML = '<img class="ph" src="' + WP.url + '" alt=""><div class="pd-s"><div class="pd-c"></div></div>'; this.img = box.firstChild; this.p = new PandaActor($('.pd-c', box)); this.fit(); this.ro = window.ResizeObserver ? new ResizeObserver(() => this.fit()) : null; if (this.ro) this.ro.observe(box);
+  }
+  fit() { const W = this.box.clientWidth, H = this.box.clientHeight; if (!W) return; const w = Math.max(W, H / WP.r), h = w * WP.r, x = clamp(WP.x * w - W * this.o.fx, 0, w - W), y = clamp(WP.y * h - H * this.o.fy, 0, h - H); this.m = [w, h, x, y]; Object.assign(this.img.style, { width: w + 'px', height: h + 'px', left: -x + 'px', top: -y + 'px' }); }
+  at(e) { const r = this.box.getBoundingClientRect(), m = this.m; WP.x = clamp((e.clientX - r.left + m[2]) / m[0], 0, 1); WP.y = clamp((e.clientY - r.top + m[3]) / m[1], 0, 1); WP.save(); }
+  get talk() { return this.p.talk; } set talk(v) { this.p.talk = v; }
+  say(l) { this.p.say(l); this.open = this.p.open; }
+  destroy() { if (this.ro) this.ro.disconnect(); }
+}
+const makePerson = (box, id, o) => id === 'home' ? (WP.url ? new PhotoStill(box, o) : new PandaActor(box)) : new Portrait(box, id, o);
+
 
 /* ================= AI会話：相手とシナリオ ================= */
 const CAST = [
+  { id: 'home', zh: '家常对话', py: 'jiā cháng duì huà', ja: '家の会話', role: '妻との会話', long: 'コーチの团团が、奥さん役のセリフを話します', g: 'f', voice: 'Zephyr', col: '#C2502A',
+    who: 'You are 团团 (Tuántuan), a cheerful red panda who is the coach in a language app. The learner has a Chinese-speaking wife and wants to talk with her better. You act out the wife\'s part in ordinary home scenes so that he can rehearse and then say the lines to his real wife. Speak the lines naturally and at a normal family tone: meals, chores, work schedules, health, shopping, the weekend. Never use pet names, never flirt, never be romantic. If asked who you are, say you are 团团 the coach.' },
   { id: 'ayi', zh: '王阿姨', py: 'wáng ā yí', ja: 'ワンおばさん', role: '義母の役', g: 'f', voice: 'Gacrux', col: '#B3386B',
     who: 'You play 王阿姨 (Wáng āyí), the learner\'s mother-in-law. You are caring and chatty, always worried that people have not eaten enough. The learner should address you politely with 您 and may call you 妈妈 or 阿姨.' },
   { id: 'chen', zh: '陈师傅', py: 'chén shī fu', ja: 'チェン師傅', role: '食堂の店主', g: 'm', voice: 'Orus', col: '#F4502F',
@@ -1936,6 +1984,21 @@ const CAST = [
 const castOf = id => CAST.find(c => c.id === id);
 /* goals: [日本語の目標, 例文, ピンイン] */
 const TALKS = [
+  { id: 'home1', c: 'home', lv: 1, t: '朝ごはんの会話', zt: '早上好', d: '出勤前の朝。食べたい物を聞いて、帰る時間を伝えます。',
+    set: 'It is a weekday morning at home before work. Greet each other, talk about breakfast, and ask what time he will be home.',
+    goals: [['おはようと言う', '早上好！', 'zǎo shang hǎo'], ['何を食べたいか聞く', '你想吃什么？', 'nǐ xiǎng chī shén me'], ['帰る時間を伝える', '我七点回家。', 'wǒ qī diǎn huí jiā']] },
+  { id: 'home2', c: 'home', lv: 1, t: '家事を引き受ける', zt: '我来洗碗', d: '夕食のあと。洗い物とゴミ出しを引き受けます。',
+    set: 'Dinner is over. There are dishes to wash and rubbish to take out, and you are tired from the day. Mention the chores and react when he offers to help.',
+    goals: [['洗い物を引き受ける', '我来洗碗。', 'wǒ lái xǐ wǎn'], ['休んでと言う', '你休息一下吧。', 'nǐ xiū xi yí xià ba'], ['ゴミを捨てに行くと言う', '我去扔垃圾。', 'wǒ qù rēng lā jī']] },
+  { id: 'home3', c: 'home', lv: 2, t: '帰りが遅くなる電話', zt: '今天要加班', d: '残業の連絡。着く時間と、先に食べてほしいことを伝えます。',
+    set: 'He calls you from work in the evening. You have started cooking. Ask when he will be home and whether you should wait to eat.',
+    goals: [['残業だと伝える', '我今天要加班。', 'wǒ jīn tiān yào jiā bān'], ['着く時間を言う', '八点左右到家。', 'bā diǎn zuǒ yòu dào jiā'], ['先に食べてと言う', '你先吃吧。', 'nǐ xiān chī ba']] },
+  { id: 'home4', c: 'home', lv: 2, t: '体調を気づかう', zt: '你怎么了', d: '具合が悪そうなとき。様子を聞いて、手助けします。',
+    set: 'You have a headache and feel a little feverish at home. Describe how you feel in simple words and answer his questions.',
+    goals: [['どうしたのか聞く', '你怎么了？', 'nǐ zěn me le'], ['病院に行くか聞く', '要不要去医院？', 'yào bu yào qù yī yuàn'], ['水を持ってくる', '我给你倒杯水。', 'wǒ gěi nǐ dào bēi shuǐ']] },
+  { id: 'home5', c: 'home', lv: 2, t: '週末の予定を決める', zt: '周末做什么', d: '休みの日の相談。やりたいことを聞いて、出発時間を決めます。',
+    set: 'You are planning the weekend together at home. Give your ideas, react to his, and settle on a plan and a departure time.',
+    goals: [['何をしたいか聞く', '这个周末你想做什么？', 'zhè ge zhōu mò nǐ xiǎng zuò shén me'], ['買い物に誘う', '我们一起去买东西吧。', 'wǒ men yì qǐ qù mǎi dōng xi ba'], ['出発時間を聞く', '我们几点出发？', 'wǒ men jǐ diǎn chū fā']] },
   { id: 'yu1', c: 'yu', lv: 1, t: 'ひさしぶり！', zt: '好久不见', d: '街で友達にばったり。近況を話して、また会う約束をします。',
     set: 'You run into the learner on the street after a long time. Greet them happily and ask how they have been.',
     goals: [['あいさつを返す', '好久不见！', 'hǎo jiǔ bú jiàn'], ['最近どうか伝える', '我最近很忙。', 'wǒ zuì jìn hěn máng'], ['また会おうと誘う', '我们周末见面吧。', 'wǒ men zhōu mò jiàn miàn ba']] },
@@ -2269,7 +2332,7 @@ function startTalk(tk, mode) {
       : '<form class="c-form" id="c-form"><button type="button" data-c="hint" aria-label="ヒント">' + ICO.hint + '</button><input id="c-in" type="text" autocomplete="off" lang="zh-CN" placeholder="中国語か日本語で入力" aria-label="メッセージ"><button aria-label="送る">' + ICO.send + '</button></form>') + '</div></div>');
   document.body.appendChild(ui); document.documentElement.classList.add('incall');
   const C = Call = { tk, cast, lv, mode, ui, lines: [], goals: tk.goals.map(() => false), t0: 0, me: null, ai: null, over: false, wake: null, raf: 0 };
-  const log = $('#c-log', ui), st = $('#c-st', ui), who = new Portrait($('.c-who', ui), cast.id, { fy: .5 }); C.who = who;
+  const log = $('#c-log', ui), st = $('#c-st', ui), who = makePerson($('.c-who', ui), cast.id, { fy: .5 }); C.who = who;
   const paint = l => {
     if (!l.el) { l.el = el('<div class="cl ' + l.who + '"><p class="cl-zh" lang="zh-CN"></p><p class="cl-ja"></p></div>'); const nx = l.before && l.before.el; nx ? log.insertBefore(l.el, nx) : log.appendChild(l.el); }
     $('.cl-zh', l.el).innerHTML = ruby(l.zh); $('.cl-ja', l.el).textContent = l.ja || ''; log.scrollTop = log.scrollHeight;
@@ -2367,6 +2430,12 @@ function showFail(C, code) {
   C.ui.appendChild(box);
   box.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r, tk = C.tk, m = C.mode; closeCall(); if (r === 'key') location.hash = '#gemini'; else if (r === 'again') startTalk(tk, m); else if (r === 'text') startTalk(tk, 'text'); });
 }
+/* 練習した一言を、実際に家で使うところまでつなげる */
+function realCard() {
+  const q = S.real; if (!q || q.ok) return '';
+  return '<section class="card real"><p class="r-t">本番ミッション</p><h3>奥さんに言ってみましょう</h3><p class="b-z" lang="zh-CN">' + rubyPy(q.zh, q.py) + '</p><p class="small muted">' + esc(q.ja) + '</p><div class="row"><button class="btn" data-real="say">' + IC.play + '聞く</button><button class="btn pri" data-real="ok">言えた！</button></div></section>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-real]'); if (!b || !S.real) return; if (b.dataset.real === 'say') { Voice.speak(S.real.zh, {}); return; } if (S.real.ok) return; S.real.ok = 1; S.realN = (S.realN || 0) + 1; Sfx.win(); confetti(120); addCoin(30); addXP(20, '本番で言えた'); const c = b.closest('.real'); c.innerHTML = '<p class="r-t">本番ミッション</p><h3>達成！　これで通算 ' + S.realN + ' 回です</h3>'; });
 /* ---------- 会話のふりかえり ---------- */
 async function talkResult(C) {
   const mine = C.lines.filter(l => l.who === 'me' && l.zh), n = mine.length, sec = C.t0 ? Math.round((Date.now() - C.t0) / 1000) : 0;
@@ -2379,6 +2448,7 @@ async function talkResult(C) {
     (C.goals.length ? '<ul class="c-gl">' + C.tk.goals.map((g, i) => '<li class="' + (C.goals[i] ? 'ok' : '') + '"><i>' + ICO.check + '</i><div><b>' + esc(g[0]) + '</b><span lang="zh-CN">' + rubyPy(g[1], g[2]) + '</span></div><button class="btn ico sm" data-say="' + esc(g[1]) + '" aria-label="例文を聞く">' + IC.play + '</button></li>').join('') + '</ul>' : '');
   r.innerHTML = head() + '<div class="c-fb"><p class="c-load"><span class="spin"></span>会話をふりかえっています…</p></div>' + (best.length ? '<h3>声調がきれいだったことば</h3><div class="tgbox" id="c-tg"></div>' : '') + '<div class="row c-act"><button class="btn pri" data-r="close">受け取る</button><button class="btn" data-r="again">もう一度</button></div>';
   if (best.length) requestAnimationFrame(() => mountGraph($('#c-tg', r), best[0].items, { size: 'md', py: true, user: best[0].tone.segs }));
+  if (C.cast.id === 'home' && C.tk.goals.length) { const g = C.tk.goals[(S.realN || 0) % C.tk.goals.length]; S.real = { zh: g[1], py: g[2], ja: g[0], ok: 0 }; Store.save(); $('.c-act', r).insertAdjacentHTML('beforebegin', realCard()); }
   let saved = false; const save = () => {
     if (saved) return; saved = true; const s = starN(), g = G(), o = S.tk[C.tk.id] = S.tk[C.tk.id] || { st: 0, n: 0 }; const up = s > o.st; o.st = Math.max(o.st, s); o.n++;
     S.fr[C.cast.id] = frOf(C.cast.id) + 5 + g * 10 + Math.min(15, n); S.talkN = (S.talkN || 0) + 1; S.talkSec = (S.talkSec || 0) + sec;
@@ -2408,13 +2478,18 @@ async function talkResult(C) {
 /* ---------- 話す：相手えらび ---------- */
 function vTalk(v) {
   const sel = castOf(App.ui.cast) || castOf(S.set.cast) || CAST[0], f = frLv(sel.id), md = aiReady();
-  v.innerHTML = '<section class="t-hero" style="--cc:' + sel.col + '"><div class="t-pp"></div><div class="t-info"><h1 lang="zh-CN">' + sel.zh + '</h1><p>' + esc(sel.ja) + '・' + esc(sel.role) + '</p><div class="t-fr"><span>なかよし Lv ' + f.n + '</span><div class="bar"><i style="width:' + (f.need === Infinity ? 100 : Math.round(100 * f.cur / f.need)) + '%"></i></div></div></div></section>' +
+  v.innerHTML = '<section class="t-hero" style="--cc:' + sel.col + '"><div class="t-pp"></div><div class="t-info"><h1 lang="zh-CN">' + sel.zh + '</h1><p>' + (sel.long ? esc(sel.long) : esc(sel.ja) + '・' + esc(sel.role)) + '</p><div class="t-fr"><span>なかよし Lv ' + f.n + '</span><div class="bar"><i style="width:' + (f.need === Infinity ? 100 : Math.round(100 * f.cur / f.need)) + '%"></i></div></div></div></section>' +
     '<div class="t-cast" role="tablist" aria-label="話す相手">' + CAST.map(c => '<button role="tab" aria-selected="' + (c === sel) + '" data-cast="' + c.id + '" class="' + (c === sel ? 'on' : '') + '">' + faceSVG(c.id) + '<span>' + esc(c.role) + '</span></button>').join('') + '</div>' +
+    (sel.id === 'home' ? '<section class="card wpc"><div class="wpc-f">' + faceSVG('home') + '</div><div><h3>' + (WP.url ? '写真を表示しています' : '奥さんの写真を表示できます') + '</h3><p class="small muted">' + (WP.url ? '上の写真で顔の中心をタップすると、位置が合います。' : '写真はこの端末の中だけに保存します。公開ページやGeminiには送りません。') + '</p><div class="row"><label class="btn sm">' + (WP.url ? '写真を替える' : '写真をえらぶ') + '<input type="file" id="wp-in" accept="image/*" hidden></label>' + (WP.url ? '<button class="btn sm" id="wp-x">写真を消す</button>' : '') + '</div></div></section>' : '') +
     (md === 'none' ? gemCard() : '') +
     '<section class="grid"><div class="sec-h"><h2>何を話す？</h2><div class="seg" id="tl">' + TLV.map(l => '<button data-n="' + l.n + '" class="' + (S.set.tl === l.n ? 'on' : '') + '">' + l.ja + '</button>').join('') + '</div></div><p class="small muted" id="tld">' + TLV[S.set.tl - 1].d + '</p><div class="t-list">' +
     TALKS.filter(t => t.c === sel.id).concat([FREE(sel)]).map(t => { const ok = talkOpen(t); return '<a class="t-it' + (ok ? '' : ' lock') + '"' + (ok ? ' href="#t-' + t.id + '"' : ' aria-disabled="true"') + '><b lang="zh-CN">' + t.zt + '</b><span><strong>' + esc(t.t) + '</strong><small>' + (ok ? esc(t.d) : '前のお話で★を1つ取ると開きます') + '</small></span>' + (ok ? (t.lv ? starsHtml(tkStars(t.id)) : IC.next) : '<span class="lk">' + IC.lock + '</span>') + '</a>'; }).join('') + '</div></section>' +
-    (md === 'text' && Gem.has() ? '<p class="note">この画面ではマイクが使えないため、文字での会話になります。</p>' : md === 'text' ? '<p class="note">Claudeの中では、文字での会話が使えます。声で話すには、公開ページ版でGeminiをつないでください。' + PAGE_LINK + '</p>' : '') + '<p class="small muted ctr" style="margin:0">登場人物の写真は、AIで作った架空の人物です。</p>';
-  const pt = new Portrait($('.t-pp', v), sel.id, { fy: .5, zoom: 1.02 }); App.leave = () => pt.destroy();
+    (md === 'text' && Gem.has() ? '<p class="note">この画面ではマイクが使えないため、文字での会話になります。</p>' : md === 'text' ? '<p class="note">Claudeの中では、文字での会話が使えます。声で話すには、公開ページ版でGeminiをつないでください。' + PAGE_LINK + '</p>' : '') + '<p class="small muted ctr" style="margin:0">コーチ以外の人物の写真は、AIで作った架空の人物です。</p>';
+  const pt = makePerson($('.t-pp', v), sel.id, { fy: .5, zoom: 1.02 }); App.leave = () => pt.destroy();
+  if (sel.id === 'home') {
+    $('#wp-in').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { await WP.set(f); toast('写真を入れました'); } catch (x) { WP.clear(); toast('この写真は読み込めませんでした'); } const y = scrollY; App.render(); scrollTo(0, y); });
+    if (WP.url) { $('#wp-x').addEventListener('click', () => { WP.clear(); toast('写真を消しました'); App.render(); }); $('.t-hero', v).addEventListener('click', e => { pt.at(e); const y = scrollY; App.render(); scrollTo(0, y); }); }
+  }
   $('.t-cast', v).addEventListener('click', e => { const b = e.target.closest('[data-cast]'); if (!b) return; App.ui.cast = S.set.cast = b.dataset.cast; Store.save(); const y = scrollY; App.render(); scrollTo(0, y); });
   $('#tl').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; S.set.tl = +b.dataset.n; Store.save(); $$('#tl button').forEach(x => x.classList.toggle('on', x === b)); $('#tld').textContent = TLV[S.set.tl - 1].d; });
 }
@@ -2439,7 +2514,7 @@ function vGemini(v) {
     (on ? '<section class="card grid g-on"><h3>' + ICO.check + 'つながっています</h3><p class="small muted">声の会話：' + esc((Gem.cfg.live || [])[0] || '使えません') + '<br>ふりかえり：' + esc((Gem.cfg.text || [])[0] || '使えません') + '</p><div class="row"><a class="btn pri" href="#talk">話しに行く' + IC.next + '</a><button class="btn" id="g-del">この端末からキーを消す</button></div></section>' :
     '<ol class="g-st"><li><b>Google AI Studioを開く</b><p>Googleアカウントでログインします。カードの登録は不要です。</p><a class="btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studioを開く' + IC.next + '</a></li><li><b>「APIキーを作成」を押してコピー</b><p>英語表示なら「Create API key」です。長い文字列をまるごとコピーします。</p></li><li><b>ここに貼り付ける</b><form id="g-f"><input id="g-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="APIキー" aria-label="APIキー"><button class="btn pri" id="g-go">つなぐ</button></form><p id="g-msg" role="status"></p></li></ol>') +
     '<section class="card grid"><h3>会話の設定</h3><div class="field"><label for="nick">相手に呼ばれる名前(なくても大丈夫です)</label><input id="nick" type="text" maxlength="20" value="' + esc(S.set.nick || '') + '" placeholder="例：小文"></div><label class="sw"><input type="checkbox" id="ptt" ' + (S.set.ptt ? 'checked' : '') + '>ボタンを押している間だけ話す(にぎやかな場所向け)</label><label class="sw"><input type="checkbox" id="barge" ' + (S.set.barge ? 'checked' : '') + '>相手の話の途中で割り込めるようにする(イヤホン推奨)</label></section>' +
-    '<section class="card grid"><h3>知っておいてほしいこと</h3><ul class="g-n"><li>キーはこの端末の中だけに保存します。ほかの人に見せたり、チャットに貼ったりしないでください。</li><li>無料枠で話した内容は、Googleの製品改善に使われます。<b>客先名や社内の情報、個人情報は話さないでください。</b></li><li>無料枠には回数の上限があります。上限に達すると、しばらく会話できなくなります。</li><li>AIの中国語や添削は、まちがうことがあります。</li></ul></section>');
+    '<section class="card grid"><h3>知っておいてほしいこと</h3><ul class="g-n"><li>キーはこの端末の中だけに保存します。ほかの人に見せたり、チャットに貼ったりしないでください。</li><li>無料枠で話した内容は、Googleの製品改善に使われます。<b>客先名や社内の情報、個人情報は話さないでください。</b></li><li>無料で使うには、AI Studioで<b>「お支払い情報」を設定していないプロジェクト</b>のキーを使います。支払いを有効にしたプロジェクトのキーだと、使った分の料金がかかります。</li><li>無料枠には回数の上限があります。上限に達すると、しばらく会話できなくなります。</li><li>AIの中国語や添削は、まちがうことがあります。</li></ul></section>');
   const f = $('#g-f'); if (f) f.addEventListener('submit', async e => {
     e.preventDefault(); const b = $('#g-go'), m = $('#g-msg'); b.disabled = true; m.textContent = '確認しています…'; m.className = '';
     try { await Gem.connect($('#g-key').value); $('#g-key').value = ''; toast('Geminiとつながりました！'); confetti(70); App.refresh(); }
@@ -2760,14 +2835,14 @@ function skyScene(p) {
     '<svg class="sk-s" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M' + 74 + ' ' + y + 'Q46 72 31 76" fill="none" stroke="var(--str)" stroke-width="1.500" vector-effect="non-scaling-stroke"/></svg><div class="sk-k" style="top:' + y + '%">' + kiteSVG(S.kite) + '</div><div class="sk-p">' + pandaSVG(p >= 1 ? 'happy' : '') + '</div>';
 }
 const TIPS = [['加油！', 'jiā yóu', 'がんばって！'], ['慢慢来。', 'màn màn lái', 'ゆっくりいきましょう。'], ['今天也很棒！', 'jīn tiān yě hěn bàng', '今日もすごい！'], ['我们聊聊吧。', 'wǒ men liáo liao ba', 'おしゃべりしましょう。'], ['再来一次！', 'zài lái yí cì', 'もう一回！']];
-function nextTalk() { const l = TALKS.filter(t => talkOpen(t) && tkStars(t.id) < 3).sort((a, b) => a.lv - b.lv || tkStars(a.id) - tkStars(b.id)); return l.length ? l[Math.floor(new Date(today() + 'T12:00:00') / 864e5) % Math.min(5, l.length)] : TALKS[0]; }
+function nextTalk() { const l = TALKS.filter(t => talkOpen(t) && tkStars(t.id) < 3).sort((a, b) => a.lv - b.lv || tkStars(a.id) - tkStars(b.id)), h = l.find(t => t.c === 'home'); if (h) return h; return l.length ? l[Math.floor(new Date(today() + 'T12:00:00') / 864e5) % Math.min(5, l.length)] : TALKS[0]; }
 function vHome(v) {
   const lv = levelOf(S.xp), tx = todayXP(), goal = S.set.goal, p = Math.min(1, tx / goal), d = new Date(), h = d.getHours();
   const pool = []; SCENES.forEach(s => s.L.forEach((l, i) => { if (l[0] === 'm' && Array.from(l[1]).length <= 11) pool.push({ s, i, l }); }));
   const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), pick = pool[doy % pool.length], nx = nextScene(), q = quest(), qn = questDone(), tk = nextTalk(), c = castOf(tk.c);
   const tip = p >= 1 ? ['太棒了！', 'tài bàng le', '今日の目標、達成です！'] : tx === 0 ? (h < 11 ? ['早上好！', 'zǎo shang hǎo', 'おはようございます！'] : h < 18 ? ['你好！', 'nǐ hǎo', 'こんにちは！'] : ['晚上好！', 'wǎn shang hǎo', 'こんばんは！']) : TIPS[(doy + Math.floor(tx / 20)) % TIPS.length];
   v.innerHTML = skyScene(p) + '<button class="sk-say" id="say"><b lang="zh-CN">' + rubyPy(tip[0], tip[1]) + '</b><span>' + tip[2] + '</span></button><div class="sk-g"><span>' + (p >= 1 ? '今日の目標クリア' : '今日の目標まで<b class="num">' + (goal - tx) + '</b>XP') + '</span><div class="bar"><i style="width:' + Math.round(p * 100) + '%"></i></div></div></div>' +
-    '<a class="h-talk" href="#t-' + tk.id + '" style="--cc:' + c.col + '"><div class="ht-a">' + faceSVG(c.id) + '</div><div class="ht-b"><small>会話練習・' + esc(c.role) + '</small><b lang="zh-CN">' + tk.zt + '</b><span>' + esc(tk.t) + '</span></div><span class="ht-c">' + ICO.phone + '</span></a>' + instCard(false) +
+    '<a class="h-talk" href="#t-' + tk.id + '" style="--cc:' + c.col + '"><div class="ht-a">' + faceSVG(c.id) + '</div><div class="ht-b"><small>会話練習・' + esc(c.role) + '</small><b lang="zh-CN">' + tk.zt + '</b><span>' + esc(tk.t) + '</span></div><span class="ht-c">' + ICO.phone + '</span></a>' + realCard() + instCard(false) +
     '<section class="grid"><div class="sec-h"><h2>今日のミッション</h2><span class="small muted num">' + qn + ' / 3</span></div><div class="qs"><ul>' + q.ids.map(i => { const Q = QUESTS[i], n = q.p[i] || 0, ok = n >= Q.n; return '<li class="' + (ok ? 'ok' : '') + '"><a href="' + Q.go + '"><i>' + (ok ? ICO.check : '') + '</i><span>' + Q.t + '</span><b class="num">' + n + '/' + Q.n + '</b></a></li>'; }).join('') + '</ul><button class="q-ch' + (qn >= 3 && !q.got ? ' open' : '') + (q.got ? ' got' : '') + '" id="chest"' + (qn < 3 || q.got ? ' disabled' : '') + '>' + CHEST + '<span>' + (q.got ? '受け取りました' : qn >= 3 ? 'タップして開ける' : '3つで宝箱') + '</span></button></div></section>' +
     '<section class="grid"><h2>つづきから</h2><a class="card h-nx" href="#s-' + nx.id + '"><div><b class="hz" lang="zh-CN">' + esc(nx.zt) + '</b><h3>' + esc(nx.t) + '</h3><p class="small muted">' + esc(COURSES.find(x => x.id === nx.c).name) + 'コース　レベル' + nx.lv + '</p></div>' + starsHtml(starsOf(nx.id)) + '<span class="go">' + IC.next + '</span></a></section>' +
     '<section class="grid"><div class="sec-h"><h2>すぐあそぶ</h2><a class="small" href="#play">すべて見る</a></div><div class="h-gm">' + GAMES.map(g => '<a href="#g-' + g.id + '" style="--gc:' + g.c + '">' + gArt(g.id) + '<b>' + g.t + '</b></a>').join('') + '</div></section>' +
@@ -3161,7 +3236,7 @@ function boot() {
     const nv = document.querySelector('#novoice .novoice-in');
     if (nv) nv.innerHTML = '<b>中国語の音声が見つかりません。</b>iPhoneの「設定 → アクセシビリティ → 読み上げコンテンツ → 声」で中国語(中国本土)の音声を追加して、このページを読み込み直してください。<a href="#voice">音声と設定を見る</a>';
   }
-  Store.loadLocal(); Gem.load(); mineWords();
+  Store.loadLocal(); Gem.load(); WP.load(); mineWords();
   buildPyMap();
   Voice.load();
   if ('speechSynthesis' in window && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { const n = Voice.dev.length; Voice.load(); if (Voice.dev.length !== n) { App.header(); if (App.name() === 'voice') App.render(); } });
