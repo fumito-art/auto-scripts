@@ -449,14 +449,14 @@ ruby { ruby-position: over; } rt { font: 600 .5em/1.2 var(--py); }
 /* 通話 */
 .incall, .ingame { overflow: hidden; } .incall body, .ingame body { overflow: hidden; }
 #call { --line: rgba(127,150,190,.35); position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--surface); max-width: 720px; margin: 0 auto; }
-.c-stage { position: relative; flex: 1 1 54%; min-height: 200px; overflow: hidden; background: #26304A; } .c-who { position: absolute; inset: 0; overflow: hidden; } .c-stage::after { content: ""; position: absolute; inset: 62% 0 0; background: linear-gradient(transparent, rgba(8,16,38,.55)); pointer-events: none; }
+.c-stage { position: relative; flex: 1 1 44%; min-height: 200px; overflow: hidden; background: #26304A; } .c-who { position: absolute; inset: 0; overflow: hidden; } .c-stage::after { content: ""; position: absolute; inset: 62% 0 0; background: linear-gradient(transparent, rgba(8,16,38,.55)); pointer-events: none; }
 .c-top { position: absolute; z-index: 1; left: 0; right: 0; top: 0; padding: calc(12px + env(safe-area-inset-top)) 14px 0; display: flex; justify-content: space-between; align-items: flex-start; } .c-name { background: rgba(10,24,54,.72); color: #fff; border-radius: 18px; padding: 7px 14px; line-height: 1.3; } .c-name b { font: 700 19px/1.2 var(--hz); margin-right: 10px; } .c-name span { font-size: 14px; font-variant-numeric: tabular-nums; }
 .c-x { border: 0; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #D9341B; color: #fff; font-weight: 700; font-size: 15px; } .c-x svg { width: 22px; }
 .c-goals { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 34px; margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; } .c-goals li { display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,.92); color: #14254A; border-radius: 14px; padding: 5px 12px 5px 6px; font-size: 13px; font-weight: 700; line-height: 1.3; } .c-goals i, .c-gl i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px #B9C6D8; display: grid; place-items: center; color: transparent; flex: none; } .c-goals i svg, .c-gl i svg { width: 14px; } .c-goals .ok i, .c-gl .ok i { background: #12A56A; box-shadow: none; color: #fff; } .c-goals .ok { background: #D9F7E8; animation: okp .4s; }
-.c-sheet { position: relative; flex: 0 1 46%; min-height: 0; display: flex; flex-direction: column; background: var(--surface); border-radius: 26px 26px 0 0; margin-top: -24px; padding: 14px 16px calc(12px + env(safe-area-inset-bottom)); gap: 10px; } .c-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; } .c-log::before { content: ""; flex: 1 0 0; }
-.cl { max-width: 88%; padding: 8px 14px 9px; border-radius: 18px; animation: rise .25s both; } .cl.ai { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 5px; } .cl.me { align-self: flex-end; background: var(--accent-soft); border-bottom-right-radius: 5px; } .cl-zh { font: 700 21px/1.85 var(--hz); } .cl-ja { font-size: 14px; color: var(--muted); } .cl-ja:empty, .notr .cl-ja { display: none; } .jaline { font: 500 16px/1.5 var(--ui); }
-.c-wave { width: 100%; height: 46px; flex: none; } .c-ctl { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 10px; } .c-ctl button { border: 0; border-radius: 18px; background: var(--surface-2); color: var(--ink); min-height: 58px; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; } .c-ctl svg { width: 24px; height: 24px; } .c-ctl .on { background: var(--accent); color: var(--accent-ink); } .c-ptt { background: var(--red) !important; color: #fff !important; } .c-ptt.on { box-shadow: 0 0 0 6px color-mix(in srgb, var(--red) 35%, transparent); } .tri { font-size: 19px; line-height: 24px; }
-.c-hint { flex: none; max-height: 46%; overflow-y: auto; background: var(--gold-soft); border-radius: 18px; padding: 12px 14px; animation: rise .2s both; } .h-t { font-weight: 700; font-size: 14px; } .c-hint ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; } .c-hint li p { font: 700 20px/1.8 var(--hz); } .c-hint small { font-size: 14px; color: var(--muted); } .c-hint [data-c] { cursor: pointer; } .h-w { font-size: 14px; color: var(--muted); }
+.c-sheet { position: relative; flex: 0 1 56%; min-height: 0; display: flex; flex-direction: column; background: var(--surface); border-radius: 26px 26px 0 0; margin-top: -24px; padding: 14px 16px calc(12px + env(safe-area-inset-bottom)); gap: 10px; } .c-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; } .c-log::before { content: ""; flex: 1 0 0; }
+.cl { max-width: 88%; padding: 8px 14px 9px; border-radius: 18px; animation: rise .25s both; } .cl.ai { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 5px; } .cl.me { align-self: flex-end; background: var(--accent-soft); border-bottom-right-radius: 5px; } .cl-zh { font: 700 21px/1.85 var(--hz); } .cl-ja, .b-ja { font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--muted); } .notr .cl-ja, .notr .cl-w { display: none; } .jaline { font: 500 16px/1.5 var(--ui); }
+.c-wave { width: 100%; height: 46px; flex: none; } .c-ctl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .c-ctl button { border: 0; border-radius: 18px; background: var(--surface-2); color: var(--ink); min-height: 58px; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; } .c-ctl svg { width: 24px; height: 24px; } .c-ctl .on { background: var(--accent); color: var(--accent-ink); } .c-ptt { background: var(--red) !important; color: #fff !important; } .c-ptt.on { box-shadow: 0 0 0 6px color-mix(in srgb, var(--red) 35%, transparent); } .tri { font-size: 19px; line-height: 24px; }
+.c-hint { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); max-height: min(62vh, 560px); box-shadow: 0 -8px 30px rgba(10,30,60,.28); overflow-y: auto; background: var(--gold-soft); border-radius: 18px; padding: 12px 14px; animation: rise .2s both; } .h-t { font-weight: 700; font-size: 14px; } .c-hint ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; } .c-hint li p { font: 700 20px/1.8 var(--hz); } .c-hint small { font-size: 14px; color: var(--muted); } .c-hint [data-c] { cursor: pointer; } .h-w { font-size: 14px; color: var(--muted); }
 .c-form { display: flex; gap: 8px; flex: none; } .c-form input { flex: 1; } .c-form button { flex: none; width: 50px; height: 50px; border: 0; border-radius: 16px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink); } .c-form button:last-child { background: var(--accent); color: var(--accent-ink); } .c-form svg { width: 24px; }
 .c-end { position: absolute; inset: 0; z-index: 5; overflow-y: auto; background: var(--bg); padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); } .c-res { display: grid; gap: 16px; padding: 20px; } .c-pd { width: 150px; margin: 0 auto; } .c-rh { display: flex; align-items: center; gap: 16px; } .c-fc { width: 92px; flex: none; } .c-rh .stars svg { width: 34px; height: 34px; }
 .c-kp { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; text-align: center; background: var(--surface-2); border-radius: 18px; padding: 10px 6px; } .c-kp b { display: block; font-size: 27px; line-height: 1.25; } .c-kp span { font-size: 13px; color: var(--muted); font-weight: 700; } .c-gl, .c-fx { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .c-gl li { display: flex; align-items: center; gap: 10px; } .c-gl li > div { flex: 1; line-height: 1.35; } .c-gl b { font-size: 14px; display: block; } .c-gl span { font: 700 18px/1.8 var(--hz); }
@@ -494,6 +494,23 @@ ruby { ruby-position: over; } rt { font: 600 .5em/1.2 var(--py); }
 .c-stage:has(.pd-s) .c-goals { right: 116px; }
 
 .cl-zh, .cl-ja, .c-fx p, .c-hint p { overflow-wrap: anywhere; }
+
+/* 1文ごとの訳と、単語・文法 */
+.cl-s + .cl-s { margin-top: 6px; } .cl-w { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1.5px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; line-height: 1.5; } .cl-w b { font: 700 16px/1.5 var(--hz); margin-right: 5px; } .cl-n { margin-top: 6px; font-size: 14px; }
+.cl-x { border: 0; background: none; color: var(--accent); font-weight: 700; font-size: 14px; min-height: 40px; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+.h-r { display: flex; justify-content: space-between; align-items: center; } .h-r button { border: 0; background: none; color: inherit; font-weight: 700; font-size: 14px; min-height: 40px; padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; } .c-hint ul + .h-t { margin-top: 12px; }
+.c-hint .x-w { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 10px 0; } .x-w li { line-height: 1.4; } .x-g { padding: 10px 0 2px; border-top: 1.5px solid rgba(127,120,90,.3); font-size: 15px; } .x-g b { font-size: 16px; }
+.l-h { display: flex; gap: 12px; align-items: center; } .l-h i { flex: none; font-style: normal; width: 36px; height: 36px; border-radius: 50%; background: var(--sun); color: #3A2600; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+.l-w { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 10px; } .l-w button { width: 100%; height: 100%; text-align: left; border: 0; border-radius: 18px; background: var(--surface); color: var(--ink); padding: 8px 14px 10px; box-shadow: 0 4px 0 var(--edge); } .l-w button:active { transform: translateY(3px); } .l-w p { font: 700 24px/1.75 var(--hz); } .l-w small { display: block; font-size: 14px; line-height: 1.4; color: var(--muted); font-weight: 600; } .c-res .l-w button, .c-res .l-g { background: var(--surface-2); }
+.l-g { background: var(--surface); border-radius: 20px; padding: 16px; display: grid; gap: 6px; } .l-g > b { font-size: 20px; } .l-g > p { font-size: 15px; } .l-g button { border: 0; border-radius: 16px; background: var(--gold-soft); color: var(--ink); text-align: left; padding: 6px 14px 10px; } .l-g button > span { display: block; } .l-g .b-z { font-size: 23px; }
+.l-d { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; } .l-d li { border-radius: 22px; padding: 12px 16px 16px; display: grid; gap: 4px; } .l-d .ai { background: var(--surface); margin-right: 22px; border-bottom-left-radius: 6px; } .l-d .me { background: var(--accent-soft); margin-left: 22px; border-bottom-right-radius: 6px; } .l-who { font-size: 13px; font-weight: 700; color: var(--muted); } .l-d .b-z { font-size: 25px; } .l-d .row { margin-top: 6px; }
+.c-gl small { display: block; font-size: 14px; color: var(--muted); } .c-tx summary { font-weight: 700; min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; } .c-tx .cl { margin: 0 0 10px; animation: none; } .c-tx .cl.me { margin-left: auto; width: fit-content; } .real .b-ja { color: #6A4A08; }
+.seg button { white-space: nowrap; }
+.c-res .c-fx .b-ja { font: 600 15px/1.5 var(--ui); } .cl-s .cl-ja, .b-z + .b-ja, .c-fx .b-ja, .c-hint li small, .l-w p + small, .c-gl small { display: block; margin-top: -5px; }
+.notr .cl .cl-ja, .notr .cl .cl-w { display: none; }
+.c-hint[hidden] { display: none; } .h-s { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid rgba(127,120,90,.3); } .l-w.one { grid-template-columns: minmax(0, 1fr); } .deck .b-go { display: none; }
+.flip-in { display: block; }
+.b-go .call { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
 
 </style>
 </head>
@@ -1226,7 +1243,7 @@ const IC = {
 const DEF = () => ({
   v: 1, rev: 0, xp: 0, streak: { last: '', n: 0, best: 0 }, days: {}, sc: {}, srs: {}, pr: {}, hist: [], lab: {}, badges: {}, range: null,
   coin: 0, kites: ['yanzi'], kite: 'yanzi', game: {}, tone: {}, tk: {}, fr: {}, mine: {}, quest: null, talkN: 0, talkSec: 0, real: null, realN: 0,
-  set: { gender: 'f', engine: 'auto', vF: '', vM: '', cvF: 'airy', cvM: 'buttery', rate: 0.9, duo: true, sr: location.protocol !== 'file:', unlock: false, goal: 50, py: true, ja: true, tl: 1, tr: true, ptt: false, barge: false, nick: '', cast: 'home', cv: 2, sfx: true, noInst: false }
+  set: { gender: 'f', engine: 'auto', vF: '', vM: '', cvF: 'airy', cvM: 'buttery', rate: 0.9, duo: true, sr: location.protocol !== 'file:', unlock: false, goal: 50, py: true, ja: true, tl: 1, tr: true, ptt: false, barge: false, nick: '', cast: 'home', cv: 3, sfx: true, noInst: false }
 });
 const LSKEY = 'shuoshuo-v1';
 let S = DEF();
@@ -1235,7 +1252,7 @@ const Store = {
   loadLocal() {
     try { const raw = localStorage.getItem(LSKEY); if (raw) S = this.merge(JSON.parse(raw)); } catch (e) { /* 保存領域が使えない環境 */ }
   },
-  merge(d) { const b = DEF(); const o = Object.assign(b, d); o.set = Object.assign(DEF().set, d.set || {}); o.streak = Object.assign({ last: '', n: 0, best: 0 }, d.streak || {}); if (!Array.isArray(o.kites) || !o.kites.length) o.kites = ['yanzi']; [['yue1', 'ayi4'], ['yue2', 'ayi5'], ['yue3', 'li4']].forEach(m => { if (o.tk[m[0]]) { if (!o.tk[m[1]]) o.tk[m[1]] = o.tk[m[0]]; delete o.tk[m[0]]; } }); delete o.fr.yue; if ((d.set || {}).cv !== 2) { o.set.cast = 'home'; o.set.cv = 2; } return o; },
+  merge(d) { const b = DEF(); const o = Object.assign(b, d); o.set = Object.assign(DEF().set, d.set || {}); o.streak = Object.assign({ last: '', n: 0, best: 0 }, d.streak || {}); if (!Array.isArray(o.kites) || !o.kites.length) o.kites = ['yanzi']; [['yue1', 'ayi4'], ['yue2', 'ayi5'], ['yue3', 'li4']].forEach(m => { if (o.tk[m[0]]) { if (!o.tk[m[1]]) o.tk[m[1]] = o.tk[m[0]]; delete o.tk[m[0]]; } }); delete o.fr.yue; const cv = (d.set || {}).cv || 0; if (cv < 2) o.set.cast = 'home'; if (cv < 3) { o.set.tl = 1; o.set.tr = true; o.set.cv = 3; } return o; },
   save() {
     S.rev = Date.now();
     const keys = Object.keys(S.days).sort();
@@ -2051,11 +2068,78 @@ const talkOf = id => TALKS.find(t => t.id === id);
 const FREE = c => ({ id: c.id + '0', c: c.id, lv: 0, t: '自由に話す', zt: '随便聊聊', d: 'お題なし。話したいことを話します。', set: 'There is no fixed scene. Ask what the learner has been doing today and follow their lead.', goals: [] });
 const talkAny = id => talkOf(id) || (/0$/.test(id) && castOf(id.slice(0, -1)) ? FREE(castOf(id.slice(0, -1))) : null);
 const TLV = [
-  { n: 1, ja: 'やさしい', d: '短い文で、ゆっくり。困ったら日本語で助けます。', p: 'Learner level: beginner (HSK 1-2). Use only very common words. One short sentence of at most 8 characters, then one simple question. Speak slowly and clearly with exact tones and short pauses. If the learner is silent, stuck, or speaks Japanese, give one short hint in Japanese, then say the easy Chinese sentence again so they can repeat it.' },
-  { n: 2, ja: 'ふつう', d: '日常会話の速さより少しゆっくり。', p: 'Learner level: lower intermediate (HSK 3). Use everyday words, one or two short sentences per turn, a little slower than natural speed. Use Japanese only if the learner asks for help.' },
-  { n: 3, ja: 'ネイティブ', d: '本場の速さと言い回し。', p: 'Learner level: advanced practice. Speak at natural speed with everyday native expressions, two or three sentences per turn. Stay in Chinese.' }
+  { n: 1, ja: '入門', d: '相手は決まった短い文だけを、とてもゆっくり話します。', p: 'Learner level: absolute beginner who has forgotten almost everything. Use only HSK 1 words. Say exactly one line per turn, never more than 8 Chinese characters. Speak very slowly, with exact tones and a clear pause between words.' },
+  { n: 2, ja: 'やさしい', d: '短い文でゆっくり。台本なしで話します。', p: 'Learner level: beginner (HSK 1-2). Use only very common words. Say one short sentence of at most 10 characters per turn, usually an easy question. Speak slowly and clearly with exact tones and short pauses.' },
+  { n: 3, ja: 'ふつう', d: '日常会話の速さより少しゆっくり。', p: 'Learner level: lower intermediate (HSK 3). Use everyday words, one or two short sentences per turn, a little slower than natural speed. Use Japanese only if the learner asks for help.' },
+  { n: 4, ja: '本場', d: '本場の速さと言い回し。', p: 'Learner level: advanced practice. Speak at natural speed with everyday native expressions, two or three sentences per turn. Stay in Chinese.' }
 ];
 if (typeof module !== 'undefined') module.exports = { CAST, TALKS, TLV };
+
+
+/* ================= 会話の前に教える内容 =================
+   s: 相手のセリフ(入門の台本) [中国語, ピンイン, 訳]  m: 自分のセリフ(目標の例文)の訳  w: 単語5つ  g: 文法 [形, 説明, 例文, ピンイン, 訳] */
+const LESSON = {
+  home1: { s: [['早上好！', 'zǎo shang hǎo', 'おはよう！'], ['我饿了。', 'wǒ è le', 'おなかがすいた。'], ['你几点回家？', 'nǐ jǐ diǎn huí jiā', '何時に帰る？']], m: ['おはよう！', '何が食べたい？', '7時に帰る。'],
+    w: [['早上', 'zǎo shang', '朝'], ['饿', 'è', 'おなかがすく'], ['吃', 'chī', '食べる'], ['几点', 'jǐ diǎn', '何時'], ['回家', 'huí jiā', '家に帰る']], g: ['想 ＋ 動詞', '「〜したい」。想を動詞の前に置くだけ。', '我想喝水。', 'wǒ xiǎng hē shuǐ', '水が飲みたい。'] },
+  home2: { s: [['碗很多。', 'wǎn hěn duō', '洗い物がたくさんある。'], ['我好累。', 'wǒ hǎo lèi', 'とても疲れた。'], ['垃圾满了。', 'lā jī mǎn le', 'ゴミがいっぱい。']], m: ['私が洗うよ。', 'ちょっと休んで。', 'ゴミを捨ててくる。'],
+    w: [['碗', 'wǎn', 'お茶わん、食器'], ['洗', 'xǐ', '洗う'], ['累', 'lèi', '疲れる'], ['休息', 'xiū xi', '休む'], ['垃圾', 'lā jī', 'ゴミ']], g: ['我来 ＋ 動詞', '「私がやる」と自分から引き受ける言い方。', '我来做饭。', 'wǒ lái zuò fàn', '私がご飯を作る。'] },
+  home3: { s: [['喂？你在哪里？', 'wéi nǐ zài nǎ2 li', 'もしもし？どこにいるの？'], ['你几点到家？', 'nǐ jǐ diǎn dào jiā', '何時に家に着く？'], ['我等你吃饭吗？', 'wǒ děng nǐ chī fàn ma', 'ご飯、待っていようか？']], m: ['今日は残業しないといけない。', '8時ごろ家に着く。', '先に食べて。'],
+    w: [['加班', 'jiā bān', '残業する'], ['今天', 'jīn tiān', '今日'], ['到家', 'dào jiā', '家に着く'], ['左右', 'zuǒ yòu', '〜ごろ、〜くらい'], ['先', 'xiān', '先に']], g: ['時刻 ＋ 左右', '「〜ごろ」。数字や時刻のうしろに付ける。', '六点左右回来。', 'liù diǎn zuǒ yòu huí lái', '6時ごろ戻る。'] },
+  home4: { s: [['我不舒服。', 'wǒ bù shū fu', '具合が悪い。'], ['我头疼。', 'wǒ tóu téng', '頭が痛い。'], ['我口渴。', 'wǒ kǒu kě', 'のどがかわいた。']], m: ['どうしたの？', '病院に行く？', '水をついであげる。'],
+    w: [['不舒服', 'bù shū fu', '具合が悪い'], ['头疼', 'tóu téng', '頭が痛い'], ['医院', 'yī yuàn', '病院'], ['水', 'shuǐ', '水'], ['口渴', 'kǒu kě', 'のどがかわく']], g: ['動詞 ＋ 不 ＋ 同じ動詞', '「〜する？しない？」とたずねる形。', '你去不去？', 'nǐ qù bu qù', '行く？行かない？'] },
+  home5: { s: [['明天周六了！', 'míng tiān zhōu liù le', '明日は土曜日！'], ['我想出去。', 'wǒ xiǎng chū qù', '出かけたい。'], ['好啊，走吧！', 'hǎo a zǒu ba', 'いいね、行こう！']], m: ['今度の週末、何がしたい？', '一緒に買い物に行こう。', '何時に出発する？'],
+    w: [['周末', 'zhōu mò', '週末'], ['一起', 'yì qǐ', '一緒に'], ['买东西', 'mǎi dōng xi', '買い物をする'], ['出去', 'chū qù', '出かける'], ['出发', 'chū fā', '出発する']], g: ['文 ＋ 吧', '「〜しよう」と誘う言い方。文の最後に付ける。', '我们回家吧。', 'wǒ men huí jiā ba', '家に帰ろう。'] },
+  ayi1: { s: [['喂，你好！', 'wéi nǐ hǎo', 'もしもし、こんにちは！'], ['我很想你们。', 'wǒ hěn xiǎng nǐ men', 'みんなに会いたい。'], ['你们好吗？', 'nǐ men hǎo ma', 'みんな元気？']], m: ['お母さん、こんにちは！', 'お体の調子はいかがですか？', '私たちはみんな元気です。'],
+    w: [['您', 'nín', 'あなた(ていねい)'], ['身体', 'shēn tǐ', '体'], ['我们', 'wǒ men', '私たち'], ['都', 'dōu', 'みんな、どちらも'], ['想', 'xiǎng', '会いたいと思う、〜したい']], g: ['文 ＋ 吗？', '文の最後に付けると「〜ですか？」になる。', '你忙吗？', 'nǐ máng ma', '忙しいですか？'] },
+  ayi4: { s: [['早上好！', 'zǎo shang hǎo', 'おはよう！'], ['你想吃什么？', 'nǐ xiǎng chī shén me', '何が食べたい？'], ['你几点出门？', 'nǐ jǐ diǎn chū mén', '何時に出かける？']], m: ['お母さん、おはようございます！', '肉まんが食べたいです。', '9時に出かけます。'],
+    w: [['早餐', 'zǎo cān', '朝ごはん'], ['包子', 'bāo zi', '肉まん'], ['牛奶', 'niú nǎi', '牛乳'], ['点', 'diǎn', '〜時'], ['出门', 'chū mén', '出かける']], g: ['時刻 ＋ 動詞', '時刻は動詞の前に置く。日本語と同じ順番。', '我八点吃饭。', 'wǒ bā diǎn chī fàn', '8時にご飯を食べる。'] },
+  ayi2: { s: [['好吃吗？', 'hǎo chī ma', 'おいしい？'], ['喜欢就好！', 'xǐ huan jiù hǎo', '気に入ってくれてよかった！'], ['再吃一点！', 'zài chī yì diǎn', 'もう少し食べて！']], m: ['この料理、とてもおいしいです！', 'この料理はどうやって作りますか？', 'おなかいっぱいです。ありがとうございます。'],
+    w: [['菜', 'cài', '料理'], ['好吃', 'hǎo chī', 'おいしい'], ['做', 'zuò', '作る、する'], ['饱', 'bǎo', 'おなかいっぱい'], ['一点', 'yì diǎn', '少し']], g: ['太 ＋ 形容詞 ＋ 了', '「とても〜！」と強く言う形。', '太贵了！', 'tài guì le', '高すぎる！'] },
+  ayi5: { s: [['今晚吃什么？', 'jīn wǎn chī shén me', '今晩、何を食べる？'], ['要买什么？', 'yào mǎi shén me', '何を買う？'], ['好重啊！', 'hǎo zhòng a', '重い！']], m: ['今晩は火鍋にしましょう。', '牛肉を買わないと。', '私が持ちます。'],
+    w: [['今晚', 'jīn wǎn', '今晩'], ['火锅', 'huǒ guō', '火鍋'], ['牛肉', 'niú ròu', '牛肉'], ['需要', 'xū yào', '〜する必要がある'], ['拿', 'ná', '持つ、取る']], g: ['需要 ＋ 動詞', '「〜する必要がある」。', '我需要休息。', 'wǒ xū yào xiū xi', '休まないといけない。'] },
+  ayi3: { s: [['我到了！', 'wǒ dào le', '着いた！'], ['日本真漂亮！', 'rì běn zhēn piào liang', '日本は本当にきれい！'], ['我有点累。', 'wǒ yǒu diǎn lèi', '少し疲れた。']], m: ['日本へようこそ！', 'どこへ行きたいですか？', 'ちょっと休みましょう。'],
+    w: [['欢迎', 'huān yíng', 'ようこそ、歓迎する'], ['日本', 'rì běn', '日本'], ['漂亮', 'piào liang', 'きれいだ'], ['有点', 'yǒu diǎn', '少し(よくない感じ)'], ['休息', 'xiū xi', '休む']], g: ['動詞 ＋ 一下', '「ちょっと〜する」。言い方がやわらかくなる。', '请等一下。', 'qǐng děng yí xià', 'ちょっと待ってください。'] },
+  chen1: { s: [['你好，几位？', 'nǐ hǎo jǐ wèi', 'いらっしゃい、何名様？'], ['吃什么？', 'chī shén me', '何にする？'], ['要辣的吗？', 'yào là de ma', '辛いのにする？']], m: ['2人です。', '牛肉麺を1杯ください。', '辛すぎないようにしてください。'],
+    w: [['几位', 'jǐ wèi', '何名様'], ['人', 'rén', '人'], ['碗', 'wǎn', '〜杯(数え方)'], ['面', 'miàn', '麺'], ['辣', 'là', '辛い']], g: ['数 ＋ 数え方 ＋ 物', '物を数えるときは、間に「碗・杯・个」などが入る。', '我要三杯茶。', 'wǒ yào sān bēi chá', 'お茶を3杯ください。'] },
+  chen2: { s: [['水果很甜！', 'shuǐ guǒ hěn tián', '果物、甘いですよ！'], ['一个二十块。', 'yí ge èr shí kuài', '1つ20元。'], ['好吧，十五块！', 'hǎo ba shí wǔ kuài', 'しょうがない、15元！']], m: ['これはいくらですか？', '高すぎます。少し安くしてください。', 'では、2つ買います。'],
+    w: [['多少钱', 'duō shao qián', 'いくら'], ['贵', 'guì', '(値段が)高い'], ['便宜', 'pián yi', '安い'], ['买', 'mǎi', '買う'], ['块', 'kuài', '元(お金の単位)']], g: ['形容詞 ＋ 一点', '「もう少し〜」。お願いするときに便利。', '请慢一点。', 'qǐng màn yì diǎn', 'もう少しゆっくりお願いします。'] },
+  chen3: { s: [['你好，怎么了？', 'nǐ hǎo zěn me le', 'こんにちは、どうしました？'], ['一直走。', 'yì zhí zǒu', 'まっすぐ行って。'], ['不远，五分钟。', 'bù yuǎn wǔ fēn zhōng', '遠くない、5分。']], m: ['すみません、地下鉄の駅はどこですか？', 'ここから遠いですか？', '助けてくれてありがとうございます。'],
+    w: [['请问', 'qǐng wèn', 'おたずねします'], ['地铁站', 'dì tiě zhàn', '地下鉄の駅'], ['在', 'zài', '〜にある、いる'], ['远', 'yuǎn', '遠い'], ['一直', 'yì zhí', 'まっすぐ、ずっと']], g: ['場所 ＋ 在哪里？', '「〜はどこですか？」。場所を前に置く。', '洗手间在哪里？', 'xǐ shǒu jiān zài nǎ2 li', 'お手洗いはどこですか？'] },
+  li1: { s: [['你好，我姓李。', 'nǐ hǎo wǒ xìng lǐ', 'こんにちは、李と申します。'], ['你做什么工作？', 'nǐ zuò shén me gōng zuò', 'お仕事は何ですか？'], ['很高兴认识你。', 'hěn gāo xìng rèn shi nǐ', 'お会いできてうれしいです。']], m: ['はじめまして、よろしくお願いします。', 'システムの運用を担当しています。', 'これは私の名刺です。'],
+    w: [['初次', 'chū cì', 'はじめて'], ['关照', 'guān zhào', '面倒を見る'], ['负责', 'fù zé', '担当する'], ['工作', 'gōng zuò', '仕事'], ['名片', 'míng piàn', '名刺']], g: ['A 是 B', '「AはBです」。是は「です」にあたる。', '我是日本人。', 'wǒ shì rì běn rén', '私は日本人です。'] },
+  li2: { s: [['我们再开会吧。', 'wǒ men zài kāi huì ba', 'また会議をしましょう。'], ['下周可以。', 'xià zhōu kě yǐ', '来週なら大丈夫です。'], ['可以，没问题。', 'kě yǐ méi wèn tí', 'いいですよ、問題ありません。']], m: ['いつがご都合よろしいですか？', '来週水曜の午後はよろしいですか？', 'わかりました。では来週の水曜に。'],
+    w: [['什么时候', 'shén me shí hou', 'いつ'], ['方便', 'fāng biàn', '都合がよい'], ['下周', 'xià zhōu', '来週'], ['开会', 'kāi huì', '会議をする'], ['可以', 'kě yǐ', '〜してよい、できる']], g: ['〜可以吗？', '「〜してもいいですか？」と許可を求める形。', '明天可以吗？', 'míng tiān kě yǐ ma', '明日でもいいですか？'] },
+  li4: { s: [['你迟到了。', 'nǐ chí dào le', '遅刻ですね。'], ['为什么？', 'wèi shén me', 'どうしてですか？'], ['没关系，开始吧。', 'méi guān xi kāi shǐ ba', '大丈夫です、始めましょう。']], m: ['すみません、遅くなりました。', '道が渋滞していたからです。', 'すぐに資料を準備します。'],
+    w: [['迟到', 'chí dào', '遅刻する'], ['晚', 'wǎn', '遅い'], ['因为', 'yīn wèi', 'なぜなら〜だから'], ['堵车', 'dǔ chē', '道が渋滞する'], ['马上', 'mǎ shàng', 'すぐに']], g: ['因为 ＋ 理由', '「〜だから」。理由を言うときの始まり。', '因为下雨了。', 'yīn wèi xià yǔ le', '雨が降ったから。'] },
+  li3: { s: [['有什么好处？', 'yǒu shén me hǎo chu', 'どんな良い点がありますか？'], ['价格有点高。', 'jià gé yǒu diǎn gāo', '価格が少し高いです。'], ['我想一想。', 'wǒ xiǎng yi xiǎng', '考えてみます。']], m: ['この提案なら作業量を減らせます。', '価格にはサービス料が含まれています。', 'ご検討をお願いします。'],
+    w: [['方案', 'fāng àn', 'プラン、提案'], ['减少', 'jiǎn shǎo', '減らす'], ['价格', 'jià gé', '価格'], ['包括', 'bāo kuò', '含む'], ['考虑', 'kǎo lǜ', '検討する、考える']], g: ['可以 ＋ 動詞', '「〜できる」。提案の良い点を言うときに使う。', '我们可以帮您。', 'wǒ men kě yǐ bāng nín', 'お手伝いできます。'] },
+  yu1: { s: [['嗨，好久不见！', 'hāi hǎo jiǔ bú jiàn', 'やあ、久しぶり！'], ['你最近好吗？', 'nǐ zuì jìn hǎo ma', '最近、元気？'], ['我们再聊吧！', 'wǒ men zài liáo ba', 'また話そう！']], m: ['久しぶり！', '最近とても忙しい。', '週末に会おう。'],
+    w: [['好久', 'hǎo jiǔ', '長い間'], ['最近', 'zuì jìn', '最近'], ['忙', 'máng', '忙しい'], ['周末', 'zhōu mò', '週末'], ['见面', 'jiàn miàn', '会う']], g: ['很 ＋ 形容詞', '形容詞の前に很を置く。「です」にあたる是はいらない。', '我很好。', 'wǒ hěn hǎo', '私は元気です。'] },
+  yu2: { s: [['你喝什么？', 'nǐ hē shén me', '何を飲む？'], ['热的还是冰的？', 'rè de hái shi bīng de', 'ホット？それともアイス？'], ['一共五十块。', 'yí gòng wǔ shí kuài', '全部で50元。']], m: ['コーヒーが飲みたい。', '冷たいのにする。', '今日は私がごちそうする。'],
+    w: [['喝', 'hē', '飲む'], ['咖啡', 'kā fēi', 'コーヒー'], ['热的', 'rè de', '温かいもの'], ['冰的', 'bīng de', '冷たいもの'], ['请客', 'qǐng kè', 'ごちそうする']], g: ['A 还是 B？', '「A？それともB？」と選んでもらう形。', '你喝茶还是咖啡？', 'nǐ hē chá hái shi kā fēi', 'お茶？それともコーヒー？'] },
+  yu3: { s: [['周末做什么？', 'zhōu mò zuò shén me', '週末は何をする？'], ['几点去？', 'jǐ diǎn qù', '何時に行く？'], ['好，没问题！', 'hǎo méi wèn tí', 'うん、大丈夫！']], m: ['映画を見に行こう。', '午後3時はどう？', 'どこで会う？'],
+    w: [['电影', 'diàn yǐng', '映画'], ['下午', 'xià wǔ', '午後'], ['怎么样', 'zěn me yàng', 'どう？'], ['哪里', 'nǎ2 li', 'どこ'], ['没问题', 'méi wèn tí', '大丈夫、問題ない']], g: ['〜怎么样？', '「〜はどう？」と相談する形。', '明天怎么样？', 'míng tiān zěn me yàng', '明日はどう？'] }
+};
+const normZh = z => Array.from(z).filter(c => /[\u3400-\u9fff]/.test(c)).join('');
+const HELP = [['请再说一遍。', 'qǐng zài shuō yí biàn', 'もう一度言ってください。'], ['请慢一点。', 'qǐng màn yì diǎn', 'もう少しゆっくりお願いします。'], ['我听不懂。', 'wǒ tīng bu dǒng', '聞いてもわかりません。']];
+const JAMAP = {};   // 台本やコースの文は、通信を待たずに訳を出す
+function buildJaMap() {
+  SCENES.forEach(s => s.L.forEach(l => { JAMAP[normZh(l[1])] = l[3]; }));
+  TALKS.forEach(t => { const L = LESSON[t.id]; if (!L) return; t.goals.forEach((g, i) => { JAMAP[normZh(g[1])] = L.m[i]; }); L.s.forEach(x => { JAMAP[normZh(x[0])] = x[2]; }); JAMAP[normZh(L.g[2])] = L.g[4]; L.w.forEach(w => { if (!WORDS[w[0]]) WORDS[w[0]] = { zh: w[0], py: w[1], ja: w[2], sc: '' }; }); });
+  HELP.forEach(h => { JAMAP[normZh(h[0])] = h[2]; });
+  Object.assign(JAMAP, { 喂: 'もしもし？', 你在哪里: 'どこにいるの？', 嗨: 'やあ！', 好: 'うん。／いいね。', 你好: 'こんにちは。', 谢谢: 'ありがとう。', 再见: 'さようなら。', 真的吗: '本当？', 太好了: 'よかった！', 没关系: '大丈夫。', 不客气: 'どういたしまして。', 真好: 'いいね！', 好的: 'わかった。', 对: 'そう。', 嗯: 'うん。' });
+}
+/* 台本の文に添える単語。同じ字でも文ごとに意味が変わるため、手で決めた訳を優先する */
+const LW = {};
+('明天周六了:明天=明日,周六=土曜日|我想出去:想=〜したい,出去=出かける|好啊走吧:走=行く,吧=〜しよう|嗨好久不见:好久不见=久しぶり|你最近好吗:最近=最近,好=元気だ|我们再聊吧:再=また,聊=おしゃべりする|喂你好:你好=こんにちは|我很想你们:想=会いたいと思う,你们=あなたたち|你们好吗:你们=あなたたち,好=元気だ|你想吃什么:想=〜したい,吃=食べる,什么=何|喜欢就好:喜欢=好き、気に入る|要买什么:要=〜する必要がある,买=買う,什么=何|好重啊:好=とても,重=重い|我到了:到=着く|日本真漂亮:真=本当に,漂亮=きれいだ|吃什么:吃=食べる,什么=何|今晚吃什么:今晚=今晩,吃=食べる,什么=何|水果很甜:水果=果物,甜=甘い|一个二十块:一个=1つ,块=元(お金の単位)|好吧十五块:好吧=しょうがない,块=元(お金の単位)|你好怎么了:怎么了=どうしたの|一直走:一直=まっすぐ,走=行く|不远五分钟:远=遠い,分钟=〜分間|你好我姓李:姓=名字は〜です|很高兴认识你:高兴=うれしい,认识=知り合う|你做什么工作:做=する,什么=何の,工作=仕事|为什么:为什么=なぜ|没关系开始吧:没关系=大丈夫,开始=始める|有什么好处:有=ある,什么=どんな,好处=良い点|价格有点高:价格=価格,有点=少し,高=高い|我想一想:想=考える|碗很多:碗=お茶わん、食器,多=多い|我好累:好=とても,累=疲れている|垃圾满了:垃圾=ゴミ,满=いっぱいになる|喂你在哪里:在=いる,哪里=どこ|我等你吃饭吗:等=待つ,吃饭=ご飯を食べる|一共五十块:一共=全部で,块=元(お金の単位)|你喝什么:喝=飲む,什么=何|周末做什么:周末=週末,做=する|我们再开会吧:再=また,开会=会議をする|再吃一点:再=さらに、もっと,一点=少し|几点去:几点=何時,去=行く|我有点累:有点=少し,累=疲れている|下周可以:下周=来週,可以=大丈夫だ|可以没问题:可以=いいですよ,没问题=問題ない').split('|').forEach(x => { const i = x.indexOf(':'); LW[x.slice(0, i)] = x.slice(i + 1).split(',').map(y => { const j = y.indexOf('='); return { zh: y.slice(0, j), ja: y.slice(j + 1) }; }); });
+/* 文の中の単語を、手持ちの単語帳から拾う */
+function wordsIn(zh, limit) {
+  const t = normZh(zh), hit = []; if (LW[t]) return LW[t]; Object.keys(WORDS).filter(w => w.length > 0 && t.includes(w)).sort((a, b) => b.length - a.length).forEach(w => { if (hit.length < limit && !hit.some(h => h.zh.includes(w))) hit.push({ zh: w, ja: WORDS[w].ja }); }); return hit.sort((a, b) => t.indexOf(a.zh) - t.indexOf(b.zh));
+}
+const jaOf = zh => JAMAP[normZh(zh)] || '';
+/* 1文ずつに分ける。台本どおりの文は、句点をまたいでもひとかたまりで扱う */
+const sents = zh => jaOf(zh) ? [zh] : (String(zh).match(/[^。！？!?；;\n]+[。！？!?；;]*/g) || []).map(x => x.trim()).filter(Boolean);
+if (typeof module !== 'undefined') module.exports = { LESSON };
 
 
 /* ================= Geminiとの接続 =================
@@ -2154,6 +2238,11 @@ const isKana = t => /[\u3040-\u30ff]/.test(t);
 function ruby(text) {
   if (isKana(text)) return '<span class="jaline">' + esc(text) + '</span>';
   return pyChars(text).map(x => x.py ? '<ruby class="rt' + (x.py === 'r' ? 0 : parseSyl(x.py).tone) + '">' + esc(x.ch) + '<rt>' + esc(x.py) + '</rt></ruby>' : '<span class="pn">' + esc(x.ch) + '</span>').join('');
+}
+/* 文の中の一語を、その文での読みで出す（了 le など、単独だと読みが変わる字のため） */
+function rubyIn(word, text) {
+  const cs = pyChars(text), w = Array.from(word), i = cs.findIndex((c, k) => w.every((x, j) => cs[k + j] && cs[k + j].ch === x)); if (i < 0) { const n = { 了: 'le', 的: 'de', 着: 'zhe', 得: 'de', 地: 'de' }[word]; return n ? '<ruby class="rt0">' + esc(word) + '<rt>' + n + '</rt></ruby>' : ruby(word); }
+  return cs.slice(i, i + w.length).map(x => x.py ? '<ruby class="rt' + (x.py === 'r' ? 0 : parseSyl(x.py).tone) + '">' + esc(x.ch) + '<rt>' + esc(x.py) + '</rt></ruby>' : '<span class="pn">' + esc(x.ch) + '</span>').join('');
 }
 const rubyPy = (zh, py) => { const it = parseLine(zh, py); return it.map(s => '<ruby class="rt' + s.tone + '">' + esc(s.ch) + '<rt>' + esc(s.py) + '</rt></ruby>' + (s.punct ? '<span class="pn">' + esc(s.punct) + '</span>' : '')).join(''); };
 /* 認識された中国語を、声調判定に使える形へ */
@@ -2296,11 +2385,14 @@ class LiveCall {
 
 /* ---------- 会話の指示文 ---------- */
 function talkSys(tk, cast, lv, mode) {
-  const L = TLV[lv - 1], nick = (S.set.nick || '').trim();
+  const L = TLV[lv - 1], nick = (S.set.nick || '').trim(), les = LESSON[tk.id], easy = lv <= 2, live = mode === 'live';
+  const help = 'If the learner ' + (live ? 'is silent or stuck, speaks Japanese, or asks what something means, explain it in one short Japanese sentence, then say your easy Chinese line again slowly.' : 'writes Japanese or asks what something means, explain it in one short Japanese sentence in "note" and repeat your easy Chinese line.');
+  const script = lv === 1 ? (les ? 'SCRIPT (this overrides the scene description). Say these lines in this order, one line per turn, word for word:\n' + les.s.map((x, i) => (i + 1) + '. ' + x[0] + '   (the learner should answer something like: ' + tk.goals[i][1] + ')').join('\n') + '\nMove to the next line once the learner has answered, even imperfectly. Before the next line you may add one tiny reaction: 好！ 谢谢！ 太好了！ 真的吗？ Do not add any other sentence, new word or extra question. If you did not understand the learner, repeat the same line more slowly. After the last answer say only: 太好了！再见！'
+    : 'Ask only tiny questions like these, one per turn: 你好吗？ 你吃饭了吗？ 今天忙吗？ 你喝茶吗？ 你喜欢吃什么？ 你几点回家？ Before a question you may add one tiny reaction such as 好！ or 真的吗？') : '';
   return [
     cast.who, 'You are helping a Japanese adult practise spoken Mandarin (standard Putonghua, simplified characters) through role-play. ' + (mode === 'live' ? 'This is a voice call.' : 'This is a text chat.'),
-    'Scene: ' + tk.set, L.p, nick ? 'Call the learner "' + nick.slice(0, 20) + '".' : 'Do not invent a name for the learner.',
-    'Rules: Stay in character and sound like a real person: react to what the learner says, show feelings, use small natural interjections such as 哎呀, 真的吗, 嗯. Ask only one question at a time and then wait. If the learner makes a mistake, do not lecture: repeat the idea back naturally in correct Chinese and move on. Understand imperfect tones from context. Keep everything suitable for all ages. Never flirt or be romantic.',
+    'Scene: ' + tk.set, L.p, script, easy ? help : '', nick ? 'Call the learner "' + nick.slice(0, 20) + '".' : 'Do not invent a name for the learner.',
+    lv === 1 ? 'Rules: Sound warm and patient, like a real person. One line, then wait for the learner. Never lecture. Understand imperfect tones from context. Keep everything suitable for all ages. Never flirt or be romantic.' : 'Rules: Stay in character and sound like a real person: react to what the learner says, show feelings, use small natural interjections such as 哎呀, 真的吗, 嗯. Ask only one question at a time and then wait. If the learner makes a mistake, do not lecture: repeat the idea back naturally in correct Chinese and move on. Understand imperfect tones from context. Keep everything suitable for all ages. Never flirt or be romantic.',
     tk.goals.length ? 'The learner has these goals:\n' + tk.goals.map((g, i) => (i + 1) + '. ' + g[0] + ' (for example: ' + g[1] + ')').join('\n') + '\nGive natural openings for them, but never read the goals aloud. ' + (mode === 'live' ? 'Say only the words your character speaks: no code, no tags, no notes, no stage directions. ' : '') + 'After all goals are achieved, bring the conversation to a friendly close within two turns.' : '',
     mode === 'live' ? 'You speak first when the call connects.' : ''
   ].filter(Boolean).join('\n\n');
@@ -2336,33 +2428,40 @@ const ICO = {
 };
 function startTalk(tk, mode) {
   if (Call) return;
-  const cast = castOf(tk.c), lv = tk.lv === 3 && S.set.tl < 2 ? 2 : S.set.tl;
+  const cast = castOf(tk.c), lv = S.set.tl;
   Voice.stop(); if (Mic.stopFn) Mic.stopFn();
   const ui = el('<div id="call" class="' + mode + '" role="dialog" aria-label="' + esc(cast.ja) + 'との会話"><div class="c-stage"><div class="c-who"></div>' +
     '<div class="c-top"><div class="c-name"><b lang="zh-CN">' + cast.zh + '</b><span id="c-st">呼び出し中…</span></div><button class="c-x" data-c="end">' + (mode === 'live' ? ICO.end + '終わる' : '終わる') + '</button></div>' +
     (tk.goals.length ? '<ol class="c-goals">' + tk.goals.map(g => '<li><i>' + ICO.check + '</i>' + esc(g[0]) + '</li>').join('') + '</ol>' : '') + '</div>' +
     '<div class="c-sheet"><div class="c-log" id="c-log" aria-live="polite"></div><div class="c-hint" id="c-hint" hidden></div>' +
-    (mode === 'live' ? '<canvas class="c-wave" id="c-wave" aria-hidden="true"></canvas><div class="c-ctl"><button data-c="hint">' + ICO.hint + '<span>ヒント</span></button>' + (S.set.ptt ? '<button class="c-ptt" id="c-ptt">' + IC.mic + '<span>押して話す</span></button>' : '<button data-c="mute" id="c-mute">' + ICO.mute + '<span>ミュート</span></button>') + '<button data-c="tr" id="c-tr">' + '<b class="tri">訳</b><span>日本語訳</span></button></div>'
+    (mode === 'live' ? '<canvas class="c-wave" id="c-wave" aria-hidden="true"></canvas><div class="c-ctl"><button data-c="hint">' + ICO.hint + '<span>ヒント</span></button><button data-c="slow">' + IC.slow + '<span>もう一度</span></button>' + (S.set.ptt ? '<button class="c-ptt" id="c-ptt">' + IC.mic + '<span>押して話す</span></button>' : '<button data-c="mute" id="c-mute">' + ICO.mute + '<span>ミュート</span></button>') + '<button data-c="tr" id="c-tr">' + '<b class="tri">訳</b><span>日本語訳</span></button></div>'
       : '<form class="c-form" id="c-form"><button type="button" data-c="hint" aria-label="ヒント">' + ICO.hint + '</button><input id="c-in" type="text" autocomplete="off" lang="zh-CN" placeholder="中国語か日本語で入力" aria-label="メッセージ"><button aria-label="送る">' + ICO.send + '</button></form>') + '</div></div>');
   document.body.appendChild(ui); document.documentElement.classList.add('incall');
-  const C = Call = { tk, cast, lv, mode, ui, lines: [], goals: tk.goals.map(() => false), t0: 0, me: null, ai: null, over: false, wake: null, raf: 0 };
+  const C = Call = { tk, cast, lv, mode, ui, lines: [], jc: {}, goals: tk.goals.map(() => false), t0: 0, me: null, ai: null, over: false, wake: null, raf: 0 };
   const log = $('#c-log', ui), st = $('#c-st', ui), who = makePerson($('.c-who', ui), cast.id, { fy: .5 }); C.who = who;
   const paint = l => {
-    if (!l.el) { l.el = el('<div class="cl ' + l.who + '"><p class="cl-zh" lang="zh-CN"></p><p class="cl-ja"></p></div>'); const nx = l.before && l.before.el; nx ? log.insertBefore(l.el, nx) : log.appendChild(l.el); }
-    $('.cl-zh', l.el).innerHTML = ruby(l.zh); $('.cl-ja', l.el).textContent = l.ja || ''; log.scrollTop = log.scrollHeight;
+    if (!l.el) { l.el = el('<div class="cl ' + l.who + '"></div>'); const nx = l.before && l.before.el; nx ? log.insertBefore(l.el, nx) : log.appendChild(l.el); }
+    l.el.innerHTML = lineHtml(C, l, true); log.scrollTop = log.scrollHeight;
   };
   const add = (w, zh, before) => { const l = { who: w, zh, before }; const i = before ? C.lines.indexOf(before) : -1; i >= 0 ? C.lines.splice(i, 0, l) : C.lines.push(l); paint(l); return l; };
   const tidy = s => s.replace(/([\u3000-\u9fff])\s+(?=[\u3000-\u9fff])/g, '$1');
   const goal = n => { const i = n - 1; if (!(i >= 0) || i >= C.goals.length || C.goals[i]) return; C.goals[i] = true; const li = $$('.c-goals li', ui)[i]; if (li) li.classList.add('ok'); toast('ミッション達成！'); Sfx.ok(); confetti(26); if (C.goals.every(Boolean)) setTimeout(() => toast('ぜんぶ達成。区切りのいいところで終わりましょう'), 1500); };
-  const trans = async l => { if (l.ja || isKana(l.zh) || l.tr) return; l.tr = 1; try { l.ja = await Gem.gen('次の中国語を自然な日本語に訳してください。訳文だけを1行で答えてください。\n' + l.zh, { lite: true }); paint(l); } catch (e) { l.tr = 0; } };
-  /* 相手の番が終わるたびに、訳と目標の判定を1回の通信でまとめて行う */
+  /* 番が終わるたびに、足りない訳・単語の意味・目標の判定を1回の通信でまとめて行う。台本の文は通信なしで出る */
   const settle = async (l, me) => {
-    const left = C.goals.map((g, i) => g ? 0 : i + 1).filter(Boolean), judge = me && left.length, tr = S.set.tr && l && l.zh && !isKana(l.zh);
-    if (!judge) { if (tr) trans(l); return; } if (l) l.tr = 1;
+    if (l) { l.fin = 1; if (!l.w && sents(l.zh).every(jaOf)) l.w = wordsIn(l.zh, 4); }
+    const need = S.set.tr ? [me, l].filter(Boolean).flatMap(x => sents(x.zh)).filter(z => normZh(z) && !isKana(z) && !jaFor(C, z)) : [], wantW = S.set.tr && l && !l.w && normZh(l.zh) && !isKana(l.zh);
+    const left = C.goals.map((g, i) => g ? 0 : i + 1).filter(Boolean), judge = me && normZh(me.zh) && left.length;
+    [me, l].forEach(x => { if (x) { x.wait = need.length > 0; paint(x); } });
+    if (!judge && !need.length && !wantW) return;
     try {
-      const d = await Gem.gen('A Japanese learner is practising Mandarin in a role-play.\nPartner just said: ' + (l ? l.zh : '') + '\nLearner has said so far (speech recognition, may contain errors):\n' + C.lines.filter(x => x.who === 'me' && x.zh).slice(-6).map(x => '- ' + x.zh).join('\n') + '\nGoals not yet achieved:\n' + left.map(n => n + '. ' + tk.goals[n - 1][0] + ' (example: ' + tk.goals[n - 1][1] + ')').join('\n') + '\nReply only with JSON: {"ja":"natural Japanese translation of the partner line","done":[numbers of the goals above that the learner has clearly achieved by speaking Chinese, any wording is fine]}.', { json: true, lite: true });
-      (Array.isArray(d.done) ? d.done : []).forEach(n => { if (left.includes(+n)) goal(+n); }); if (l && l.zh) { l.ja = String(d.ja || ''); paint(l); }
-    } catch (e) { if (l) l.tr = 0; }
+      const d = await Gem.gen('A Japanese beginner is practising Mandarin in a role-play.\nPartner just said: ' + (l ? l.zh : '') + '\nLearner has said so far (speech recognition, may contain errors):\n' + C.lines.filter(x => x.who === 'me' && x.zh).slice(-6).map(x => '- ' + x.zh).join('\n') +
+        (need.length ? '\nSentences to translate:\n' + need.map((z, i) => (i + 1) + '. ' + z).join('\n') : '') + (judge ? '\nGoals not yet achieved:\n' + left.map(n => n + '. ' + tk.goals[n - 1][0] + ' (example: ' + tk.goals[n - 1][1] + ')').join('\n') : '') +
+        '\nReply only with JSON: {"ja":[natural Japanese translation of each sentence to translate, same order and same count],"words":[{"zh":"key word in the partner line","ja":"short Japanese meaning"}],"done":[numbers of the goals above that the learner has clearly achieved by speaking Chinese, any wording is fine]}. At most 4 words.', { json: true, lite: true });
+      const ja = Array.isArray(d.ja) ? d.ja : [d.ja]; if (ja.length === need.length) need.forEach((z, i) => { if (ja[i]) C.jc[normZh(z)] = String(ja[i]); });
+      if (l && !l.w) l.w = cleanWords(d.words);
+      if (judge) (Array.isArray(d.done) ? d.done : []).forEach(n => { if (left.includes(+n)) goal(+n); });
+    } catch (e) { /* 訳なしで会話を続ける */ }
+    [me, l].forEach(x => { if (x) { x.wait = false; paint(x); } });
   };
   C.finish = async code => {
     if (C.over) return; C.over = true;
@@ -2389,7 +2488,11 @@ function startTalk(tk, mode) {
     const b = e.target.closest('[data-c]'); if (!b) return; const a = b.dataset.c;
     if (a === 'end') C.finish();
     else if (a === 'mute' && C.live) { C.live.muted = !C.live.muted; b.classList.toggle('on', C.live.muted); $('span', b).textContent = C.live.muted ? '解除' : 'ミュート'; }
-    else if (a === 'tr') { S.set.tr = !S.set.tr; Store.save(); setTr(); if (S.set.tr) C.lines.filter(l => l.who === 'ai').slice(-2).forEach(trans); }
+    else if (a === 'tr') { S.set.tr = !S.set.tr; Store.save(); setTr(); if (S.set.tr) { const l = C.lines.filter(x => x.who === 'ai').pop(); if (l && l.fin) settle(l, null); } }
+    else if (a === 'slow') { if (!C.live || C.live.speaking()) return; C.live.say('(The learner could not catch that. Say your last Chinese line once more with exactly the same words, much more slowly and clearly. Add nothing else.)'); }
+    else if (a === 'ex') explainPanel(C, C.lines[+b.dataset.i]);
+    else if (a === 'xh') $('#c-hint', ui).hidden = true;
+    else if (a === 'say') Voice.speak(b.dataset.z, { gender: cast.g, slow: true });
     else if (a === 'hint') hintPanel(C);
     else if (a === 'use') { const i = $('#c-in', ui); if (i) { i.value = b.dataset.z; i.focus(); $('#c-hint', ui).hidden = true; } }
   });
@@ -2397,7 +2500,7 @@ function startTalk(tk, mode) {
   const begin = () => { C.t0 = Date.now(); C.tick = setInterval(() => { const s = Math.floor((Date.now() - C.t0) / 1000); st.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000); try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { C.wake = w; }).catch(() => {}); } catch (e) { /* 無視 */ } };
   if (mode === 'live') {
     const L = C.live = new LiveCall({
-      sys: talkSys(tk, cast, lv, 'live'), voice: cast.voice, ptt: !!S.set.ptt, barge: !!S.set.barge, wait: lv === 1 ? 1100 : 800,
+      sys: talkSys(tk, cast, lv, 'live'), voice: cast.voice, ptt: !!S.set.ptt, barge: !!S.set.barge, wait: lv === 1 ? 1500 : lv === 2 ? 1200 : 800,
       on: {
         state: t => { if (t) st.textContent = t; },
         me: t => { if (!C.me) C.me = add('me', '', C.ai); C.me.zh = tidy(C.me.zh + t); paint(C.me); },
@@ -2405,7 +2508,7 @@ function startTalk(tk, mode) {
         turn: pcm => {
           const z = cleanAI(C.raw || '', true); C.raw = ''; if (z && !C.ai) C.ai = add('ai', ''); if (C.ai && z) { C.ai.zh = z; paint(C.ai); }
           if (C.me && C.me.zh) { scoreLine(C.me, pcm); C.goals.forEach((g, i) => { if (!g && saidGoal(C.me.zh, tk.goals[i][1])) goal(i + 1); }); }
-          settle(C.ai, C.me && C.me.zh); C.me = C.ai = null;
+          settle(C.ai, C.me); C.me = C.ai = null;
         },
         tool: () => 'ok',
         wave: (x, sr) => { if (!x) return; if (!lp || (lp.time() > 11 && !(lp.frames[lp.frames.length - 1] || {}).f0)) lp = livePitch(sr); lp.push(x); },
@@ -2416,17 +2519,17 @@ function startTalk(tk, mode) {
     const pt = $('#c-ptt', ui);
     if (pt) { pt.addEventListener('pointerdown', e => { e.preventDefault(); pt.classList.add('on'); L.hold(true); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => pt.addEventListener(k, () => { pt.classList.remove('on'); L.hold(false); })); }
   } else {
-    const sys = talkSys(tk, cast, lv, 'text') + '\n\nReply only with JSON: {"zh": your next line in simplified Chinese, "ja": natural Japanese translation of it, "done": [numbers of goals the learner has achieved so far]}.';
+    const sys = talkSys(tk, cast, lv, 'text') + '\n\nReply only with JSON: {"s":[{"zh":"one sentence of your next line in simplified Chinese","ja":"its natural Japanese translation"}],"words":[{"zh":"key word in your line","ja":"short Japanese meaning"}],"me":"natural Japanese translation of the learner\'s last message if it was Chinese, otherwise empty","note":"short Japanese help, only if the learner asked for it, otherwise empty","done":[numbers of goals the learner has achieved so far]}. At most 4 words.';
     let busy = false;
     const turn = async text => {
-      if (busy || C.over) return; busy = true; if (text) { add('me', text); C.goals.forEach((g, i) => { if (!g && saidGoal(text, tk.goals[i][1])) goal(i + 1); }); }
+      if (busy || C.over) return; busy = true; let mine = null; if (text) { mine = add('me', text); C.goals.forEach((g, i) => { if (!g && saidGoal(text, tk.goals[i][1])) goal(i + 1); }); }
       const wait = add('ai', '…');
-      const hist = C.lines.filter(l => l !== wait).map(l => ({ role: l.who === 'ai' ? 'model' : 'user', text: l.who === 'ai' ? JSON.stringify({ zh: l.zh }) : l.zh }));
+      const hist = C.lines.filter(l => l !== wait).map(l => ({ role: l.who === 'ai' ? 'model' : 'user', text: l.who === 'ai' ? JSON.stringify({ s: [{ zh: l.zh }] }) : l.zh }));
       if (!hist.length || hist[0].role === 'model') hist.unshift({ role: 'user', text: '(Start the scene and greet the learner.)' });
       try {
         const r = await Gem.gen(hist, { sys, json: true }); if (C.over) return;
-        wait.zh = cleanAI(String(r.zh || ''), true) || '嗯？'; wait.ja = String(r.ja || ''); wait.tr = 1; paint(wait); (Array.isArray(r.done) ? r.done : []).forEach(n => goal(+n));
-        Voice.speak(wait.zh, { gender: cast.g });
+        const ss = (Array.isArray(r.s) ? r.s : [{ zh: r.zh, ja: r.ja }]).map(x => ({ zh: cleanAI(String((x || {}).zh || ''), true), ja: String((x || {}).ja || '') })).filter(x => x.zh); wait.zh = ss.map(x => x.zh).join('') || '嗯？'; ss.forEach(x => { const p = sents(x.zh); if (x.ja && p.length === 1) C.jc[normZh(x.zh)] = x.ja; }); wait.all = ss.map(x => x.ja).join(''); wait.w = cleanWords(r.words); wait.note = String(r.note || ''); wait.fin = 1; paint(wait); if (mine && r.me && !isKana(mine.zh)) { mine.all = String(r.me); paint(mine); } (Array.isArray(r.done) ? r.done : []).forEach(n => goal(+n));
+        Voice.speak(wait.zh, { gender: cast.g, slow: lv === 1 });
         const t1 = Date.now(); (function m() { if (C.over) return; const on = Date.now() - t1 < wait.zh.length * 230; who.talk = on; const u = (Date.now() - t1) / 1000; who.say(on ? Math.max(0, Math.abs(Math.sin(u * 8.3)) * .55 + Math.sin(u * 5.1) * .25) : 0, on ? Math.max(0, Math.sin(u * 3.7)) * .8 : 0); if (on || who.open > 0) requestAnimationFrame(m); })();
       } catch (e) { C.lines.splice(C.lines.indexOf(wait), 1); wait.el.remove(); if (!C.lines.some(l => l.who === 'ai')) { busy = false; C.finish(e.code || 'other'); return; } toast(AIERR[e.code] || AIERR.other); }
       busy = false;
@@ -2441,13 +2544,15 @@ function scoreLine(l, rec) {
 }
 /* ヒント：未達成の目標の例文をすぐ出し、つづけてAIの提案を足す */
 async function hintPanel(C) {
-  const h = $('#c-hint', C.ui); if (!h.hidden) { h.hidden = true; return; }
+  const h = $('#c-hint', C.ui); if (!h.hidden && !h.dataset.k) { h.hidden = true; return; }
   const row = (zh, py, ja) => '<li' + (C.mode === 'text' ? ' data-c="use" data-z="' + esc(zh) + '" role="button" tabindex="0"' : '') + '><p lang="zh-CN">' + (py ? rubyPy(zh, py) : ruby(zh)) + '</p><small>' + esc(ja) + '</small></li>';
   const left = C.tk.goals.filter((g, i) => !C.goals[i]).slice(0, 2);
-  h.innerHTML = '<p class="h-t">こう言ってみましょう</p><ul>' + left.map(g => row(g[1], g[2], g[0])).join('') + '<li class="h-w">いまの流れに合う返事を考えています…</li></ul>'; h.hidden = false;
+  const last = C.lines.filter(l => l.who === 'ai' && normZh(l.zh)).pop(); delete h.dataset.k;
+  h.innerHTML = '<div class="h-r"><p class="h-t">' + (last ? '相手のことば' : 'ヒント') + '</p><button type="button" data-c="xh">とじる</button></div>' + (last ? lineHtml(C, { who: 'me', zh: last.zh, all: last.all }, false) : '') + '<p class="h-t h-s">こう言ってみましょう</p><ul>' + left.slice(0, C.lv === 1 ? 1 : 2).map(g => row(g[1], g[2], jaOf(g[1]) || g[0])).join('') + (C.lv === 1 && left.length ? '' : '<li class="h-w">いまの流れに合う返事を考えています…</li>') + '</ul><p class="h-t">困ったときの一言</p><ul>' + HELP.map(x => row(x[0], x[1], x[2])).join('') + '</ul>'; h.hidden = false; h.scrollTop = 0;
+  if (C.lv === 1 && left.length) return;
   const ctx = C.lines.slice(-6).map(l => (l.who === 'ai' ? 'Partner: ' : 'Learner: ') + l.zh).join('\n');
   try {
-    const r = await Gem.gen('Role-play so far:\n' + (ctx || '(not started)') + '\nScene: ' + C.tk.set + '\nSuggest 2 short natural things the learner could say next in simplified Chinese (level ' + C.lv + ' of 3, at most 12 characters each). Reply only with JSON {"s":[{"zh":"","ja":"Japanese meaning"}]}.', { json: true, lite: true });
+    const r = await Gem.gen('Role-play so far:\n' + (ctx || '(not started)') + '\nScene: ' + C.tk.set + '\nSuggest 2 short natural things the learner could say next in simplified Chinese (level ' + C.lv + ' of 4 where 1 is an absolute beginner, at most ' + (C.lv <= 2 ? 6 : 12) + ' characters each). Reply only with JSON {"s":[{"zh":"","ja":"Japanese meaning"}]}.', { json: true, lite: true });
     const w = $('.h-w', h); if (w) w.outerHTML = (Array.isArray(r.s) ? r.s : []).slice(0, 2).map(x => row(String(x.zh || ''), '', String(x.ja || ''))).join('');
   } catch (e) { const w = $('.h-w', h); if (w) w.textContent = left.length ? '' : (AIERR[e.code] || AIERR.other); }
 }
@@ -2457,10 +2562,36 @@ function showFail(C, code) {
   C.ui.appendChild(box);
   box.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r, tk = C.tk, m = C.mode; closeCall(); if (r === 'key') location.hash = '#gemini'; else if (r === 'again') startTalk(tk, m); else if (r === 'text') startTalk(tk, 'text'); });
 }
+const jaFor = (C, z) => jaOf(z) || C.jc[normZh(z)] || '';
+const cleanWords = w => (Array.isArray(w) ? w : []).filter(x => x && x.zh && x.ja && normZh(String(x.zh)) && Array.from(String(x.zh)).length <= 6).slice(0, 4).map(x => ({ zh: String(x.zh), ja: String(x.ja).slice(0, 24) }));
+/* 1つの発言を「中国語の文 → その直下に訳」の組で並べ、相手の発言には単語の意味も添える */
+function lineHtml(C, l, live) {
+  const ss = sents(l.zh), miss = ss.some(z => !isKana(z) && normZh(z) && !jaFor(C, z)), whole = miss && l.all;
+  return (whole ? [l.zh] : ss.length ? ss : [l.zh]).map(z => { const ja = whole ? l.all : isKana(z) ? '' : jaFor(C, z) || (l.wait && normZh(z) ? '訳しています…' : ''); return '<div class="cl-s"><p class="cl-zh" lang="zh-CN">' + (isKana(z) ? '<span class="jaline">' + esc(z) + '</span>' : ruby(z)) + '</p>' + (ja ? '<p class="cl-ja">' + esc(ja) + '</p>' : '') + '</div>'; }).join('') +
+    (l.note ? '<p class="cl-n">' + esc(l.note) + '</p>' : '') + (l.w && l.w.length ? '<ul class="cl-w">' + l.w.map(w => '<li><b lang="zh-CN">' + esc(w.zh) + '</b>' + esc(w.ja) + '</li>').join('') + '</ul>' : '') +
+    (live && l.fin && l.who === 'ai' && normZh(l.zh) ? '<button class="cl-x" data-c="ex" data-i="' + C.lines.indexOf(l) + '">単語と文法を見る</button>' : '');
+}
+/* 相手の文の、単語と文法の解説 */
+async function explainPanel(C, l) {
+  const h = $('#c-hint', C.ui); if (!l) return; if (!h.hidden && h.dataset.k === l.zh) { h.hidden = true; return; } h.dataset.k = l.zh;
+  const draw = () => {
+    const x = l.ex, ws = x && x.words.length ? x.words : l.w || [];
+    h.innerHTML = '<div class="h-r"><p class="h-t">この文の単語と文法</p><button type="button" data-c="xh">とじる</button></div>' + lineHtml(C, { who: 'me', zh: l.zh, all: l.all }, false) + (C.mode === 'text' ? '<button class="btn sm" data-c="say" data-z="' + esc(l.zh) + '">' + IC.slow + 'ゆっくり聞く</button>' : '') +
+      (ws.length ? '<ul class="x-w">' + ws.map(w => '<li><p lang="zh-CN">' + rubyIn(w.zh, l.zh) + '</p><small>' + esc(w.ja) + '</small></li>').join('') + '</ul>' : '') +
+      (x ? x.grammar.map(g => '<div class="x-g"><b>' + esc(g.p) + '</b><p>' + esc(g.d) + '</p></div>').join('') : '') + (l.exs ? '<p class="h-w">' + l.exs + '</p>' : '');
+    h.hidden = false; h.scrollTop = 0;
+  };
+  if (l.ex) return draw(); l.exs = '文法を調べています…'; draw();
+  try {
+    const d = await Gem.gen('Explain this Mandarin line to a Japanese beginner: ' + l.zh + '\nReply only with JSON: {"words":[{"zh":"word","ja":"short Japanese meaning"}],"grammar":[{"p":"pattern, for example 想 ＋ 動詞","d":"plain Japanese explanation, 50 characters or fewer"}]}. List every word once, at most 8. At most 2 grammar points that really appear in the line.', { json: true, lite: true });
+    l.ex = { words: (Array.isArray(d.words) ? d.words : []).filter(w => w && w.zh && w.ja && normZh(l.zh).includes(normZh(String(w.zh)) || '？')).slice(0, 8).map(w => ({ zh: String(w.zh), ja: String(w.ja) })), grammar: (Array.isArray(d.grammar) ? d.grammar : []).filter(g => g && g.p && g.d).slice(0, 2).map(g => ({ p: String(g.p), d: String(g.d) })) }; l.exs = '';
+  } catch (e) { l.exs = '文法の解説は取得できませんでした。'; }
+  if (Call === C && !h.hidden && h.dataset.k === l.zh) draw();
+}
 /* 練習した一言を、実際に家で使うところまでつなげる */
 function realCard() {
   const q = S.real; if (!q || q.ok) return '';
-  return '<section class="card real"><p class="r-t">本番ミッション</p><h3>奥さんに言ってみましょう</h3><p class="b-z" lang="zh-CN">' + rubyPy(q.zh, q.py) + '</p><p class="small muted">' + esc(q.ja) + '</p><div class="row"><button class="btn" data-real="say">' + IC.play + '聞く</button><button class="btn pri" data-real="ok">言えた！</button></div></section>';
+  return '<section class="card real"><p class="r-t">本番ミッション</p><h3>奥さんに言ってみましょう</h3><p class="b-z" lang="zh-CN">' + rubyPy(q.zh, q.py) + '</p><p class="b-ja">' + esc(jaOf(q.zh) || q.ja) + '</p><div class="row"><button class="btn" data-real="say">' + IC.play + '聞く</button><button class="btn pri" data-real="ok">言えた！</button></div></section>';
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-real]'); if (!b || !S.real) return; if (b.dataset.real === 'say') { Voice.speak(S.real.zh, {}); return; } if (S.real.ok) return; S.real.ok = 1; S.realN = (S.realN || 0) + 1; Sfx.win(); confetti(120); addCoin(30); addXP(20, '本番で言えた'); const c = b.closest('.real'); c.innerHTML = '<p class="r-t">本番ミッション</p><h3>達成！　これで通算 ' + S.realN + ' 回です</h3>'; });
 /* ---------- 会話のふりかえり ---------- */
@@ -2472,10 +2603,13 @@ async function talkResult(C) {
   const G = () => C.goals.filter(Boolean).length, starN = () => C.goals.length ? G() : Math.min(3, Math.floor(n / 3));
   const head = () => '<div class="c-rh"><div class="c-fc">' + faceSVG(C.cast.id) + '</div><div><h2>' + (starN() >= 3 ? 'バッチリ伝わりました！' : starN() ? 'いい会話でした！' : 'おつかれさまでした！') + '</h2>' + starsHtml(starN(), true) + '</div></div>' +
     '<div class="c-kp"><div><b class="num">' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') + '</b><span>話した時間</span></div><div><b class="num">' + n + '</b><span>自分のことば</span></div>' + (avg != null ? '<div><b class="num">' + avg + '</b><span>声調スコア</span></div>' : '') + '</div>' +
-    (C.goals.length ? '<ul class="c-gl">' + C.tk.goals.map((g, i) => '<li class="' + (C.goals[i] ? 'ok' : '') + '"><i>' + ICO.check + '</i><div><b>' + esc(g[0]) + '</b><span lang="zh-CN">' + rubyPy(g[1], g[2]) + '</span></div><button class="btn ico sm" data-say="' + esc(g[1]) + '" aria-label="例文を聞く">' + IC.play + '</button></li>').join('') + '</ul>' : '');
+    (C.goals.length ? '<ul class="c-gl">' + C.tk.goals.map((g, i) => '<li class="' + (C.goals[i] ? 'ok' : '') + '"><i>' + ICO.check + '</i><div><b>' + esc(g[0]) + '</b><span lang="zh-CN">' + rubyPy(g[1], g[2]) + '</span><small>' + esc(jaOf(g[1])) + '</small></div><button class="btn ico sm" data-say="' + esc(g[1]) + '" aria-label="例文を聞く">' + IC.play + '</button></li>').join('') + '</ul>' : '');
   r.innerHTML = head() + '<div class="c-fb"><p class="c-load"><span class="spin"></span>会話をふりかえっています…</p></div>' + (best.length ? '<h3>声調がきれいだったことば</h3><div class="tgbox" id="c-tg"></div>' : '') + '<div class="row c-act"><button class="btn pri" data-r="close">受け取る</button><button class="btn" data-r="again">もう一度</button></div>';
   if (best.length) requestAnimationFrame(() => mountGraph($('#c-tg', r), best[0].items, { size: 'md', py: true, user: best[0].tone.segs }));
-  if (C.cast.id === 'home' && C.tk.goals.length) { const g = C.tk.goals[(S.realN || 0) % C.tk.goals.length]; S.real = { zh: g[1], py: g[2], ja: g[0], ok: 0 }; Store.save(); $('.c-act', r).insertAdjacentHTML('beforebegin', realCard()); }
+  if (C.cast.id === 'home' && C.tk.goals.length) { const g = C.tk.goals[(S.realN || 0) % C.tk.goals.length]; S.real = { zh: g[1], py: g[2], ja: jaOf(g[1]) || g[0], ok: 0 }; Store.save(); $('.c-act', r).insertAdjacentHTML('beforebegin', realCard()); }
+  const les = LESSON[C.tk.id];
+  if (les) { les.w.forEach(w => { if (!S.srs[w[0]]) S.srs[w[0]] = { b: 0, d: today() }; }); Store.save(); }
+  $('.c-act', r).insertAdjacentHTML('beforebegin', (les ? '<h3>今日の単語と文法</h3><p class="small muted">単語は復習カードに入れました。</p>' + wordList(les.w) + gramCard(les.g) : '') + '<details class="c-tx"><summary>会話の全文を訳つきで見る</summary>' + C.lines.filter(l => l.zh).map(l => '<div class="cl ' + l.who + '">' + lineHtml(C, l, false) + '</div>').join('') + '</details>');
   let saved = false; const save = () => {
     if (saved) return; saved = true; const s = starN(), g = G(), o = S.tk[C.tk.id] = S.tk[C.tk.id] || { st: 0, n: 0 }; const up = s > o.st; o.st = Math.max(o.st, s); o.n++;
     S.fr[C.cast.id] = frOf(C.cast.id) + 5 + g * 10 + Math.min(15, n); S.talkN = (S.talkN || 0) + 1; S.talkSec = (S.talkSec || 0) + sec;
@@ -2488,14 +2622,14 @@ async function talkResult(C) {
   const fb = $('.c-fb', r);
   try {
     const d = await Gem.gen('You are a kind, precise Mandarin coach for a Japanese learner. Transcript of a role-play (speech recognition may contain errors, so ignore obvious recognition mistakes):\n' + C.lines.map(l => (l.who === 'ai' ? 'Partner: ' : 'Learner: ') + l.zh).join('\n').slice(-6000) + (C.goals.length ? '\n\nGoals:\n' + C.tk.goals.map((g, i) => (i + 1) + '. ' + g[0]).join('\n') : '') +
-      '\n\nReply only with JSON: {"done":[goal numbers the learner achieved in Chinese],"praise":"one specific good point, in Japanese, 40 characters or fewer","fix":[{"said":"what the learner said","better":"more natural simplified Chinese","why":"short reason in Japanese"}],"words":[{"zh":"useful word from this talk","ja":"Japanese meaning"}],"next":"one tip for next time, in Japanese, 40 characters or fewer"}. At most 3 fix items (only real improvements) and at most 4 words.', { json: true });
+      '\n\nReply only with JSON: {"done":[goal numbers the learner achieved in Chinese],"praise":"one specific good point, in Japanese, 40 characters or fewer","fix":[{"said":"what the learner said","better":"more natural simplified Chinese","ja":"Japanese meaning of better","why":"short reason in Japanese"}],"words":[{"zh":"useful word from this talk","ja":"Japanese meaning"}],"next":"one tip for next time, in Japanese, 40 characters or fewer"}. At most 3 fix items (only real improvements) and at most 4 words.' + (C.lv <= 2 ? ' The learner is a beginner: keep every "better" sentence within 10 characters and use easy words.' : ''), { json: true });
     if (!Call || Call !== C) return; const A = x => Array.isArray(x) ? x : [], T = x => String(x == null ? '' : x);
     A(d.done).forEach(k => { if (C.goals[k - 1] === false) C.goals[k - 1] = true; });
     const top = document.createElement('div'); top.innerHTML = head(); $('.c-rh', r).replaceWith($('.c-rh', top)); if ($('.c-gl', r)) $('.c-gl', r).replaceWith($('.c-gl', top));
     await loadPinyin();
     const words = A(d.words).slice(0, 4).filter(w => w && w.zh && Array.from(T(w.zh)).length <= 6 && Array.from(T(w.zh)).every(isHan) && PyP);
     fb.innerHTML = (d.praise ? '<p class="c-pr"><b>よかった点</b>' + esc(T(d.praise)) + '</p>' : '') +
-      (A(d.fix).length ? '<h3>もっと自然に言うなら</h3><ul class="c-fx">' + A(d.fix).slice(0, 3).map(f => '<li><s lang="zh-CN">' + esc(T(f.said)) + '</s><div class="row"><p lang="zh-CN">' + ruby(T(f.better)) + '</p><button class="btn ico sm" data-say="' + esc(T(f.better)) + '" aria-label="聞く">' + IC.play + '</button></div><small>' + esc(T(f.why)) + '</small></li>').join('') + '</ul>' : '') +
+      (A(d.fix).length ? '<h3>もっと自然に言うなら</h3><ul class="c-fx">' + A(d.fix).slice(0, 3).map(f => '<li><s lang="zh-CN">' + esc(T(f.said)) + '</s><div class="row"><p lang="zh-CN">' + ruby(T(f.better)) + '</p><button class="btn ico sm" data-say="' + esc(T(f.better)) + '" aria-label="聞く">' + IC.play + '</button></div>' + (f.ja ? '<p class="b-ja">' + esc(T(f.ja)) + '</p>' : '') + '<small>' + esc(T(f.why)) + '</small></li>').join('') + '</ul>' : '') +
       (words.length ? '<h3>復習カードに追加したことば</h3><div class="chips">' + words.map(w => '<button class="chipb" data-say="' + esc(T(w.zh)) + '"><span class="zh" lang="zh-CN">' + ruby(T(w.zh)) + '</span><span class="pyl">' + esc(T(w.ja)) + '</span></button>').join('') + '</div>' : '') + (d.next ? '<p class="c-nx"><b>次の一歩</b>' + esc(T(d.next)) + '</p>' : '');
     words.forEach(w => { const zh = T(w.zh); if (!WORDS[zh]) { const py = pyChars(zh).map(x => x.py).join(' '); S.mine[zh] = [py, T(w.ja).slice(0, 40)]; WORDS[zh] = { zh, py, ja: T(w.ja).slice(0, 40), sc: '' }; } if (!S.srs[zh]) S.srs[zh] = { b: 0, d: today() }; });
     Store.save();
@@ -2521,15 +2655,24 @@ function vTalk(v) {
   $('#tl').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; S.set.tl = +b.dataset.n; Store.save(); $$('#tl button').forEach(x => x.classList.toggle('on', x === b)); $('#tld').textContent = TLV[S.set.tl - 1].d; });
 }
 const gemCard = () => '<section class="card gemc"><div class="gc-p">' + pandaSVG('') + '</div><div><h2>Geminiをつなぐと、声で話せます</h2><p>AIが相手役になって、中国語で返事をしてくれます。準備は3分ほどで、無料枠で始められます。</p><a class="btn pri" href="#gemini">つなぎ方を見る' + IC.next + '</a></div></section>';
+const wordList = ws => '<ul class="l-w">' + ws.map(w => '<li><button data-say="' + esc(w[0]) + '" aria-label="' + esc(w[2]) + 'を聞く"><p lang="zh-CN">' + rubyPy(w[0], w[1]) + '</p><small>' + esc(w[2]) + '</small></button></li>').join('') + '</ul>';
+const gramCard = g => '<div class="l-g"><b>' + esc(g[0]) + '</b><p>' + esc(g[1]) + '</p><button data-say="' + esc(g[2]) + '" aria-label="例文を聞く"><span class="b-z" lang="zh-CN">' + rubyPy(g[2], g[3]) + '</span><span class="b-ja">' + esc(g[4]) + '</span></button></div>';
 function vBrief(v, tk) {
-  const c = castOf(tk.c), md = aiReady();
+  const c = castOf(tk.c), md = aiReady(), les = LESSON[tk.id];
+  const btns = (zh, i) => '<div class="row"><button class="btn sm" data-say="' + esc(zh) + '">' + IC.play + '聞く</button><button class="btn sm" data-say="' + esc(zh) + '" data-slow="1">' + IC.slow + 'ゆっくり</button>' + (i == null ? '' : '<button class="btn sm" data-prac="' + i + '">' + IC.mic + '声の線を見る</button>') + '</div>';
+  const step = (n, t, d) => '<div class="l-h"><i class="num">' + n + '</i><div><h2>' + t + '</h2><p class="small muted">' + d + '</p></div></div>';
+  const line = (who, zh, py, ja, i) => '<li class="' + who + '"><small class="l-who">' + (who === 'me' ? 'あなた' : esc(c.id === 'home' ? '奥さん役' : c.ja)) + '</small><p class="b-z" lang="zh-CN">' + rubyPy(zh, py) + '</p><p class="b-ja">' + esc(ja) + '</p>' + btns(zh, i) + (i == null ? '' : '<div class="b-pc" id="bp' + i + '"></div>') + '</li>';
   v.innerHTML = '<a class="back" href="#talk">← 相手をえらぶ</a><section class="b-top" style="--cc:' + c.col + '"><div class="b-f">' + faceSVG(c.id) + '</div><div><h1 lang="zh-CN">' + tk.zt + '</h1><h2>' + esc(tk.t) + '</h2><p>' + esc(tk.d) + '</p></div></section>' +
-    (tk.goals.length ? '<section class="grid"><h2>今回のミッション</h2><p class="small muted">先に声に出しておくと、本番で口が動きます。</p><ol class="b-gl">' + tk.goals.map((g, i) => '<li><div class="b-h"><i class="num">' + (i + 1) + '</i><b>' + esc(g[0]) + '</b></div><p class="b-z" lang="zh-CN">' + rubyPy(g[1], g[2]) + '</p><div class="row"><button class="btn sm" data-say="' + esc(g[1]) + '">' + IC.play + '聞く</button><button class="btn sm" data-say="' + esc(g[1]) + '" data-slow="1">' + IC.slow + 'ゆっくり</button><button class="btn sm" data-prac="' + i + '">' + IC.mic + '声の線を見る</button></div><div class="b-pc" id="bp' + i + '"></div></li>').join('') + '</ol></section>' : '') +
+    (les ? '<section class="grid">' + step(1, '単語を5つ覚える', 'タップすると発音が聞けます。') + '<div id="l-ws">' + wordList(les.w) + '</div><button class="btn" id="l-card">カードで覚える</button></section>' +
+      '<section class="grid">' + step(2, '文法を1つ知る', '例文をタップすると発音が聞けます。') + gramCard(les.g) + '</section>' +
+      '<section class="grid">' + step(3, '会話の流れをつかむ', S.set.tl === 1 ? '入門では、相手はこのとおりに話します。' : '入門より上では、相手のセリフは変わります。') + '<ol class="l-d">' + tk.goals.map((g, i) => line('ai', les.s[i][0], les.s[i][1], les.s[i][2]) + line('me', g[1], g[2], les.m[i], i)).join('') + '</ol></section>'
+      : '<section class="grid"><h2>困ったときの一言</h2><p class="small muted">聞き取れなくても、これを言えば会話は続きます。</p>' + wordList(HELP).replace('l-w', 'l-w one') + '</section>') +
     (md === 'none' ? gemCard() : '<div class="b-go">' + (md === 'live' ? '<button class="btn call" id="go-live">' + ICO.phone + '電話をかける</button><button class="btn" id="go-text">' + ICO.chat + '文字で話す</button>' : '<button class="btn call" id="go-text">' + ICO.chat + '会話を始める</button>') + '</div>' + (md === 'live' ? '<p class="small muted ctr">' + TLV[S.set.tl - 1].ja + 'モード' + (S.set.ptt ? '・押している間だけ話す設定' : '') + '。イヤホンを使うと、聞き取りが安定します。</p>' : ''));
   v.addEventListener('click', e => {
-    const s = e.target.closest('[data-say]'); if (s) { Voice.speak(s.dataset.say, { gender: c.g, slow: !!s.dataset.slow }); return; }
+    const s = e.target.closest('[data-say]'); if (s) { Voice.speak(s.dataset.say, { gender: c.g, slow: !!s.dataset.slow || S.set.tl === 1 && !s.closest('.row') }); return; }
     const p = e.target.closest('[data-prac]'); if (p) { const i = +p.dataset.prac, h = $('#bp' + i), g = tk.goals[i]; if (h.firstChild) { h.innerHTML = ''; return; } h.appendChild(practiceCard({ zh: g[1], py: g[2], ja: '' }, { key: 'tk-' + tk.id + i, size: 'md', gender: c.g })); }
   });
+  const lc = $('#l-card'); if (lc) lc.addEventListener('click', () => { lc.hidden = true; v.classList.add('deck'); flashDeck($('#l-ws'), shuffle(les.w.map(w => ({ zh: w[0], py: w[1], ja: w[2] }))), () => { $('#l-ws').innerHTML = wordList(les.w); lc.hidden = false; v.classList.remove('deck'); toast('5つ確認しました'); }); });
   const a = $('#go-live'), b = $('#go-text'); if (a) a.addEventListener('click', () => startTalk(tk, 'live')); if (b) b.addEventListener('click', () => startTalk(tk, 'text'));
 }
 
@@ -2961,7 +3104,7 @@ function flashDeck(box, words, onDone) {
     if (i >= words.length) { onDone(known); return; }
     const w = words[i];
     box.innerHTML = '<p class="small muted num" style="text-align:center">' + (i + 1) + ' / ' + words.length + '　カードを押すと意味が出ます</p>' +
-      '<button class="flip" aria-label="カードを裏返す"><span class="flip-in"><span class="face"><span class="zh" lang="zh-CN">' + esc(w.zh) + '</span><span class="pyl">' + esc(w.py) + '</span></span><span class="face b"><span class="jl">' + esc(w.ja) + '</span><span class="hz" lang="zh-CN" style="font-size:22px">' + esc(w.zh) + '</span><span class="pyl">' + esc(w.py) + '</span></span></span></button>' +
+      '<button class="flip" aria-label="カードを裏返す"><span class="flip-in"><span class="face"><span class="zh" lang="zh-CN">' + esc(w.zh) + '</span><span class="pyl">' + esc(w.py.replace(/\d/g, '')) + '</span></span><span class="face b"><span class="jl">' + esc(w.ja) + '</span><span class="hz" lang="zh-CN" style="font-size:22px">' + esc(w.zh) + '</span><span class="pyl">' + esc(w.py.replace(/\d/g, '')) + '</span></span></span></button>' +
       '<div class="row" style="justify-content:center"><button class="btn" id="fc-play">' + IC.play + '発音を聞く</button><button class="btn" id="fc-no">まだ</button><button class="btn pri" id="fc-yes">覚えた</button></div>';
     const f = $('.flip', box);
     f.addEventListener('click', () => f.classList.toggle('on'));
@@ -2975,7 +3118,7 @@ function flashDeck(box, words, onDone) {
 }
 function tVocab(box, sc, redraw) {
   const words = sc.V.map(v => ({ zh: v[0], py: v[1], ja: v[2] }));
-  const list = '<div class="card flat"><p class="eyebrow">このシーンの単語</p><div class="chips" style="margin-top:8px">' + words.map((w, i) => '<button class="chipb" data-w="' + i + '"><span class="zh" lang="zh-CN">' + esc(w.zh) + '</span><span class="pyl">' + esc(w.py) + '</span><span class="small">' + esc(w.ja) + '</span></button>').join('') + '</div></div>';
+  const list = '<div class="card flat"><p class="eyebrow">このシーンの単語</p><div class="chips" style="margin-top:8px">' + words.map((w, i) => '<button class="chipb" data-w="' + i + '"><span class="zh" lang="zh-CN">' + esc(w.zh) + '</span><span class="pyl">' + esc(w.py.replace(/\d/g, '')) + '</span><span class="small">' + esc(w.ja) + '</span></button>').join('') + '</div></div>';
   const start = () => {
     box.innerHTML = '<div id="deck" class="grid"></div>';
     flashDeck($('#deck'), shuffle(words), known => {
@@ -3263,7 +3406,7 @@ function boot() {
     const nv = document.querySelector('#novoice .novoice-in');
     if (nv) nv.innerHTML = '<b>中国語の音声が見つかりません。</b>iPhoneの「設定 → アクセシビリティ → 読み上げコンテンツ → 声」で中国語(中国本土)の音声を追加して、このページを読み込み直してください。<a href="#voice">音声と設定を見る</a>';
   }
-  Store.loadLocal(); Gem.load(); WP.load(); mineWords();
+  Store.loadLocal(); Gem.load(); WP.load(); mineWords(); buildJaMap();
   buildPyMap();
   Voice.load();
   if ('speechSynthesis' in window && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { const n = Voice.dev.length; Voice.load(); if (Voice.dev.length !== n) { App.header(); if (App.name() === 'voice') App.render(); } });
