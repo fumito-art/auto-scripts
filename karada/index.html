@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>からだ作戦室</title>
+<title>からだ修行伝</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="ジョグ・スピンバイク・自宅筋トレの記録と、オリジナルの修行ゲーム。記録と写真は端末の中だけに保存します。">
-<meta name="theme-color" content="#b2371f">
+<meta name="theme-color" content="#1c5558">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="からだ作戦室">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="からだ修行伝">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-s180.png"><link rel="icon" href="icon-s192.png">
 <link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script><script>window.KMEDIA={"g":["b1","b2","b3","b4","gon","hero","k1","k2","k3","k4","koro","sui"],"x":{"bulg":2,"climb":1,"crunch":1,"legr":2,"narrow":2,"plank":1,"press":2,"push":1,"rdl":2,"roller":2,"row":2,"squat":2},"xv":["push"]}</script><script src="store.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <style>
@@ -42,7 +42,7 @@ claude-header{display:flex;align-items:center;gap:8px;min-height:48px;--claude-c
 #msg{background:var(--tape);color:#1c1412;font-size:14px;font-weight:700;padding:8px 0}
 main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </style>
-<div class="top"><claude-header class="w"><h1>からだ作戦室</h1><button id="gear" aria-label="設定"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></claude-header></div>
+<div class="top"><claude-header class="w"><h1>からだ修行伝</h1><button id="gear" aria-label="設定"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></claude-header></div>
 <div id="msg" hidden><div class="w"></div></div>
 <style>
 #inst{background:var(--tape);color:#1c1412;padding:14px 0}#inst ol{font-size:15px}
@@ -50,7 +50,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #lock{position:fixed;inset:0;background:#000;color:#fff;z-index:20;display:grid;place-content:center;text-align:center;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none}#lock b{font:700 clamp(84px,27vw,130px)/1 var(--num)}#lock span{font:700 44px/1.15 var(--num)}#lock p{margin-top:40px;padding:14px 26px;border:2px solid #777;border-radius:8px}#lock.h p{background:var(--tape);color:#1c1412;border-color:var(--tape)}
 #hmap{height:56vh;border-radius:8px;margin:10px 0;z-index:0}
 </style>
-<div id="inst" hidden><div class="w"><b>先にホーム画面へ追加しましょう</b><ol><li>Safariの共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面のアイコンから開く</li></ol><p style="font-size:14px;margin-top:6px">ここで付けた記録は、追加したアプリには引き継がれません。</p></div></div>
+<div id="inst" hidden><div class="w"><b>先にホーム画面へ追加しましょう</b><ol><li>Safariの共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面のアイコンから開く</li></ol><p style="font-size:14px;margin-top:6px">前のアプリの記録は、追加したアプリを開いて「前の記録を復元する」から移せます。</p></div></div>
 <main>
 
 <!-- 今日 -->
@@ -107,7 +107,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 @font-face{font-family:KD;src:url(media/f-bell.woff2) format('woff2');font-display:swap}
 @font-face{font-family:KB;src:url(media/f-ink.woff2) format('woff2');font-display:swap}
 :root{--disp:KD,'Hiragino Sans','Noto Sans CJK JP',sans-serif}
-:root[data-w=bell]{--track:light-dark(#1c5558,#174b4e);--deep:light-dark(#123e41,#103639);--red:light-dark(#17686b,#7fd3cf);--tape:#f0b63c;--soft:light-dark(#eef4f2,#16282a);--line:light-dark(#cfdedb,#2c4547);--bg:light-dark(#fff,#0d1a1b);--sub:light-dark(#50666a,#a3babb)}
+:root:not([data-w=ink]){--track:light-dark(#1c5558,#174b4e);--deep:light-dark(#123e41,#103639);--red:light-dark(#17686b,#7fd3cf);--tape:#f0b63c;--soft:light-dark(#eef4f2,#16282a);--line:light-dark(#cfdedb,#2c4547);--bg:light-dark(#fff,#0d1a1b);--sub:light-dark(#50666a,#a3babb)}
 :root[data-w=ink]{--disp:KB,'Hiragino Mincho ProN','Noto Serif CJK JP',serif;--track:light-dark(#26221f,#2e2925);--deep:light-dark(#403831,#1b1816);--red:light-dark(#b02e1a,#ff8f73);--tape:#f07a52;--soft:light-dark(#f1e7d3,#2a2420);--line:light-dark(#dccdb1,#463c34);--bg:light-dark(#fbf6ea,#171311);--sub:light-dark(#675a4b,#c0b09c)}
 .gpk{display:block;width:100%;padding:0;position:relative;overflow:hidden;border-radius:14px;text-align:left;margin-bottom:12px;background:#111;color:#fff;aspect-ratio:16/11}
 .gpk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
@@ -855,16 +855,17 @@ const gIntro=(s=gState())=>{const n=s.p.ch+1;gTalk([['!title',s.b.t,(s.p.lp?'極
 /* 物語をえらぶ */
 const gPick=w=>{const x=gXp(),o=gRaw(),nw=!o?.p?.[w];if(!put('settings','game',{us:Math.floor(x/25)-12,lx:x,lvs:gLv(x),hx:x,hd:ymd(),...(o||{}),v:1,w,p:{...(o?.p||{}),[w]:o?.p?.[w]||gNew(w)}}))return;gTheme();cKey='';
  if(nw)gTalk(GW[w].pro,{w,done:()=>{show('quest');gIntro()}});else show('quest')};
-const gTheme=()=>{const w=gW();if(w)document.documentElement.dataset.w=w;else delete document.documentElement.dataset.w;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=w==='ink'?'#26221f':w==='bell'?'#1c5558':'#b2371f'};
+const gTheme=()=>{const w=gW();if(w)document.documentElement.dataset.w=w;else delete document.documentElement.dataset.w;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=w==='ink'?'#26221f':'#1c5558'};
 const gCards=()=>{const s=gState();return Object.entries(GW).map(([k,w])=>`<button type="button" class="gpk" data-w="${k}"><img src="${gImg(w.key)}" alt=""><span><small>${w.s}${s.g?.p?.[k]?'　第'+(s.g.p[k].ch+1)+'章まで進行中':''}</small><b>${w.n}</b><em>${w.lead}</em></span></button>`).join('')};
 /* 今日の画面の見出し */
-const gBan=()=>{const e=$('gBan'),s=gState();if(!s.g){e.innerHTML=`<div class="w" style="padding-top:18px"><h2>修行の物語をえらぶ</h2><p class="s" style="margin:4px 0 12px">運動の記録が、そのまま強さになります。これまでの記録から <b>レベル${s.lv}</b> で始まります。</p>${gCards()}</div>`;return}
+const gBan=()=>{const e=$('gBan'),s=gState();if(!s.g){e.innerHTML=`<div class="w" style="padding-top:18px"><h2>修行の物語をえらぶ</h2><p class="s" style="margin:4px 0 12px">運動の記録が、そのまま強さになります。これまでの記録から <b>レベル${s.lv}</b> で始まります。</p>${gCards()}${s.x?'':'<label class="file" style="margin-top:4px">前の記録を復元する<small>前のアプリの設定で書き出したファイルを選ぶ</small><input type="file" id="gRes" accept=".json,application/json"></label>'}</div>`;return}
  const c=CC(),b=s.b;e.innerHTML=`<div class="gb" data-go="quest" role="button" tabindex="0"><img src="${gImg(b.id)}" alt="${b.b}"><div class="gbt"><small>${s.W.n}　${s.p.lp?'極'+s.p.lp+' ':''}第${s.p.ch+1}章</small><b>${b.b}</b><div class="hpb"><i style="width:${s.p.hp/b.max*100}%"></i></div><p><span>敵の体力 ${s.p.hp.toLocaleString()} / ${b.max.toLocaleString()}</span><span>弱点 ${b.w}</span></p></div></div>
  <div class="gst w"><div class="lvr"><b>${s.lv}</b><small>レベル</small></div><div><b>${gRank(s.lv)}</b><div class="xpb"><i style="width:${s.pr*100}%"></i></div><small>次のレベルまで あと${s.left}</small></div><div class="ki"><b>${s.en}</b><small>闘気</small></div></div>
  <div class="w gsay"><img src="${gImg(cid())}" alt=""><p><b>${c.n}</b><span data-cl id="cLine"></span></p><button type="button" class="say" id="cSay" aria-label="声で聞く"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
  <div class="w"><button type="button" class="gfight" data-go="quest">${s.en?'闘気を使って戦う':'闘気を修行でためる'}</button></div>`;
  $('cLine').textContent=lineToday()};
 $('gBan').onclick=e=>{const p=e.target.closest('.gpk');if(p)return gPick(p.dataset.w);if(e.target.closest('#cSay'))return speak($('cLine').textContent);const g=e.target.closest('[data-go]');if(g)show(gState().en||g.className==='gb'?'quest':['A','B'].includes(planOf(ymd()))?'gym':planOf(ymd())==='rest'?'quest':planOf(ymd()))};
+$('gBan').addEventListener('change',e=>{if(e.target.id==='gRes')$('bkR').onchange(e)});
 /* 運動の成果を反映 */
 const gFloat=(a,b)=>{const e=$('gGain');e.innerHTML=a+(b?`<b>${b}</b>`:'');e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(gFloat.t);gFloat.t=setTimeout(()=>e.hidden=true,2600)};
 const gSync=()=>{if(mode==='wait')return;const s=gState();if(!s.g)return;const g=s.g,dx=s.x-(g.lx??s.x),ml=s.ml&&g.p[s.w].mo!==s.p.lp*8+s.p.ch;if(!dx&&!ml&&g.hd===ymd())return;
