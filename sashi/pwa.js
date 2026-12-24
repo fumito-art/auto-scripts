@@ -1,6 +1,6 @@
 // iPhoneのホーム画面で動く単体版だけが読むファイル。Geminiへの接続、マイクの録音、設定、書き出し。
 window.PWA = (() => {
-  const VER = '1f1acc39', API = 'https://generativelanguage.googleapis.com/v1beta/', KEY = 'sashi-gemini-key';
+  const VER = '1c466d78', API = 'https://generativelanguage.googleapis.com/v1beta/', KEY = 'sashi-gemini-key';
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('sashi-' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('sashi-' + k, JSON.stringify(v)) } catch { } } };
