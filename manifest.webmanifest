@@ -1,12 +1,18 @@
 {
+ "id": "./",
  "name": "说说 中国語会話",
- "short_name": "说说 中国語",
+ "short_name": "说说",
+ "description": "AIと話して、声で遊ぶ中国語会話アプリ",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#F2F4F8",
- "theme_color": "#2346C4",
+ "orientation": "portrait",
+ "background_color": "#55BDEE",
+ "theme_color": "#55BDEE",
  "lang": "ja",
+ "categories": [
+  "education"
+ ],
  "icons": [
   {
    "src": "icon-192.png",
@@ -17,6 +23,12 @@
    "src": "icon-512.png",
    "sizes": "512x512",
    "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
   }
  ]
 }
