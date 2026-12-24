@@ -337,13 +337,13 @@ h2 { font-size: 21px; } h3 { font-size: 17px; }
 .top { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-top: env(safe-area-inset-top); }
 .top-in { max-width: 960px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 12px; min-height: 56px; }
 body.nt { --sk1: #1B2C6E; --sk2: #5C7FD0; --cloud: #7C98DC; --m1: #4469B4; --m2: #2F5299; --m3: #22407F; --pg1: #D8452C; --str: #DCE7FF; }
-body[data-r="home"] .top { background: var(--sk1); }
+body[data-page="home"] .top { background: var(--sk1); }
 .brand { text-decoration: none; color: var(--red); margin-right: auto; }
 .brand b { font-family: var(--hz); font-size: 27px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
-body[data-r="home"] .brand { color: #fff; } body[data-r="home"] .top { color: #fff; }
+body[data-page="home"] .brand { color: #fff; } body[data-page="home"] .top { color: #fff; }
 .stat { position: relative; display: flex; align-items: center; gap: 5px; font-size: 16px; color: inherit; text-decoration: none; }
 .stat svg { width: 22px; height: 22px; }
-.stat.streak svg { color: var(--red); } body[data-r="home"] .stat.streak svg { color: #FFE27A; }
+.stat.streak svg { color: var(--red); } body[data-page="home"] .stat.streak svg { color: #FFE27A; }
 .stat.streak.zero { opacity: .65; }
 .xpbar { width: 54px; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 18%, transparent); overflow: hidden; }
 .xpbar i { display: block; height: 100%; border-radius: 6px; background: var(--sun); transition: width .8s cubic-bezier(.2,.9,.3,1); }
@@ -492,6 +492,8 @@ ruby { ruby-position: over; } rt { font: 600 .5em/1.2 var(--py); }
 .wpf { background-repeat: no-repeat; } .wpc { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: center; } .wpc .row { margin-top: 10px; } .wpc label.btn { cursor: pointer; }
 .pd-s { position: absolute; z-index: 1; right: 12px; bottom: 34px; width: 92px; height: 92px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #fff; } .pd-c { position: absolute; inset: 0; } .pd-s .pd-a { bottom: -14%; height: 104%; transform: translateX(-46%); } .t-pp .pd-s { bottom: auto; top: 12px; width: 76px; height: 76px; }
 .c-stage:has(.pd-s) .c-goals { right: 116px; }
+
+.cl-zh, .cl-ja, .c-fx p, .c-hint p { overflow-wrap: anywhere; }
 
 </style>
 </head>
@@ -2299,11 +2301,23 @@ function talkSys(tk, cast, lv, mode) {
     cast.who, 'You are helping a Japanese adult practise spoken Mandarin (standard Putonghua, simplified characters) through role-play. ' + (mode === 'live' ? 'This is a voice call.' : 'This is a text chat.'),
     'Scene: ' + tk.set, L.p, nick ? 'Call the learner "' + nick.slice(0, 20) + '".' : 'Do not invent a name for the learner.',
     'Rules: Stay in character and sound like a real person: react to what the learner says, show feelings, use small natural interjections such as 哎呀, 真的吗, 嗯. Ask only one question at a time and then wait. If the learner makes a mistake, do not lecture: repeat the idea back naturally in correct Chinese and move on. Understand imperfect tones from context. Keep everything suitable for all ages. Never flirt or be romantic.',
-    tk.goals.length ? 'The learner has these goals:\n' + tk.goals.map((g, i) => (i + 1) + '. ' + g[0] + ' (for example: ' + g[1] + ')').join('\n') + '\nGive natural openings for them, but never read the goals aloud. ' + (mode === 'live' ? 'The moment the learner achieves one in Chinese, call the function complete_goal with its number, then continue talking without mentioning it. ' : '') + 'After all goals are achieved, bring the conversation to a friendly close within two turns.' : '',
+    tk.goals.length ? 'The learner has these goals:\n' + tk.goals.map((g, i) => (i + 1) + '. ' + g[0] + ' (for example: ' + g[1] + ')').join('\n') + '\nGive natural openings for them, but never read the goals aloud. ' + (mode === 'live' ? 'Say only the words your character speaks: no code, no tags, no notes, no stage directions. ' : '') + 'After all goals are achieved, bring the conversation to a friendly close within two turns.' : '',
     mode === 'live' ? 'You speak first when the call connects.' : ''
   ].filter(Boolean).join('\n\n');
 }
-const GOAL_TOOL = [{ functionDeclarations: [{ name: 'complete_goal', description: 'Mark one of the learner goals as achieved. Call it once per goal, right when the learner achieves it by speaking Chinese.', parameters: { type: 'OBJECT', properties: { number: { type: 'INTEGER', description: 'Goal number, starting at 1' } }, required: ['number'] } }] }];
+/* 字幕に混ざる制御用の文字(<tool_code>… など)を取り除く。end=false の間は、まだ閉じていないタグも隠す */
+function cleanAI(t, end) {
+  t = t.replace(/<(tool_\w+|function_\w+|execute\w*)>[\s\S]*?<\/\1>/gi, '');
+  if (!end) t = t.replace(/<(tool_\w+|function_\w+|execute\w*)>[\s\S]*$/i, '');
+  t = t.replace(/(?:print\()?(?:default_api\.)?complete_goal\s*[({][^)}]*(?:[)}]+|$)/gi, '').replace(/<\/?[a-z_][^<>\n]{0,40}>/gi, '').replace(/[*`#]{1,3}/g, '');
+  if (!end) t = t.replace(/(?:<[^<>]{0,40}|complete_goal[^)}]*)$/i, '');
+  return t.replace(/([\u3000-\u9fff])\s+(?=[\u3000-\u9fff])/g, '$1').trim();
+}
+/* 目標の例文にほぼ一致したら、通信を待たずに達成にする */
+function saidGoal(said, ex) {
+  const a = Array.from(said).filter(isHan), b = Array.from(ex).filter(isHan); if (!a.length || b.length < 2) return false;
+  let d = new Array(b.length + 1).fill(0); for (const x of a) { const q = d.slice(); for (let k = 1; k <= b.length; k++) d[k] = x === b[k - 1] ? q[k - 1] + 1 : Math.max(q[k], d[k - 1]); } return d[b.length] / b.length >= .8;
+}
 
 /* ---------- 会話画面 ---------- */
 let Call = null;
@@ -2341,6 +2355,15 @@ function startTalk(tk, mode) {
   const tidy = s => s.replace(/([\u3000-\u9fff])\s+(?=[\u3000-\u9fff])/g, '$1');
   const goal = n => { const i = n - 1; if (!(i >= 0) || i >= C.goals.length || C.goals[i]) return; C.goals[i] = true; const li = $$('.c-goals li', ui)[i]; if (li) li.classList.add('ok'); toast('ミッション達成！'); Sfx.ok(); confetti(26); if (C.goals.every(Boolean)) setTimeout(() => toast('ぜんぶ達成。区切りのいいところで終わりましょう'), 1500); };
   const trans = async l => { if (l.ja || isKana(l.zh) || l.tr) return; l.tr = 1; try { l.ja = await Gem.gen('次の中国語を自然な日本語に訳してください。訳文だけを1行で答えてください。\n' + l.zh, { lite: true }); paint(l); } catch (e) { l.tr = 0; } };
+  /* 相手の番が終わるたびに、訳と目標の判定を1回の通信でまとめて行う */
+  const settle = async (l, me) => {
+    const left = C.goals.map((g, i) => g ? 0 : i + 1).filter(Boolean), judge = me && left.length, tr = S.set.tr && l && l.zh && !isKana(l.zh);
+    if (!judge) { if (tr) trans(l); return; } if (l) l.tr = 1;
+    try {
+      const d = await Gem.gen('A Japanese learner is practising Mandarin in a role-play.\nPartner just said: ' + (l ? l.zh : '') + '\nLearner has said so far (speech recognition, may contain errors):\n' + C.lines.filter(x => x.who === 'me' && x.zh).slice(-6).map(x => '- ' + x.zh).join('\n') + '\nGoals not yet achieved:\n' + left.map(n => n + '. ' + tk.goals[n - 1][0] + ' (example: ' + tk.goals[n - 1][1] + ')').join('\n') + '\nReply only with JSON: {"ja":"natural Japanese translation of the partner line","done":[numbers of the goals above that the learner has clearly achieved by speaking Chinese, any wording is fine]}.', { json: true, lite: true });
+      (Array.isArray(d.done) ? d.done : []).forEach(n => { if (left.includes(+n)) goal(+n); }); if (l && l.zh) { l.ja = String(d.ja || ''); paint(l); }
+    } catch (e) { if (l) l.tr = 0; }
+  };
   C.finish = async code => {
     if (C.over) return; C.over = true;
     cancelAnimationFrame(C.raf); clearInterval(C.tick); if (C.live) C.live.close(); Voice.stop(); try { if (C.wake) C.wake.release(); } catch (e) { /* 無視 */ }
@@ -2374,13 +2397,17 @@ function startTalk(tk, mode) {
   const begin = () => { C.t0 = Date.now(); C.tick = setInterval(() => { const s = Math.floor((Date.now() - C.t0) / 1000); st.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000); try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { C.wake = w; }).catch(() => {}); } catch (e) { /* 無視 */ } };
   if (mode === 'live') {
     const L = C.live = new LiveCall({
-      sys: talkSys(tk, cast, lv, 'live'), voice: cast.voice, tools: tk.goals.length ? GOAL_TOOL : null, ptt: !!S.set.ptt, barge: !!S.set.barge, wait: lv === 1 ? 1100 : 800,
+      sys: talkSys(tk, cast, lv, 'live'), voice: cast.voice, ptt: !!S.set.ptt, barge: !!S.set.barge, wait: lv === 1 ? 1100 : 800,
       on: {
         state: t => { if (t) st.textContent = t; },
         me: t => { if (!C.me) C.me = add('me', '', C.ai); C.me.zh = tidy(C.me.zh + t); paint(C.me); },
-        ai: t => { if (!C.ai) C.ai = add('ai', ''); C.ai.zh = tidy(C.ai.zh + t); paint(C.ai); },
-        turn: pcm => { if (C.me && C.me.zh) scoreLine(C.me, pcm); if (C.ai) { if (S.set.tr) trans(C.ai); } C.me = C.ai = null; },
-        tool: (n, a) => { if (n === 'complete_goal') goal(+a.number); return 'ok. Continue the conversation in character.'; },
+        ai: t => { C.raw = (C.raw || '') + t; const z = cleanAI(C.raw, false); if (!z) return; if (!C.ai) C.ai = add('ai', ''); C.ai.zh = z; paint(C.ai); },
+        turn: pcm => {
+          const z = cleanAI(C.raw || '', true); C.raw = ''; if (z && !C.ai) C.ai = add('ai', ''); if (C.ai && z) { C.ai.zh = z; paint(C.ai); }
+          if (C.me && C.me.zh) { scoreLine(C.me, pcm); C.goals.forEach((g, i) => { if (!g && saidGoal(C.me.zh, tk.goals[i][1])) goal(i + 1); }); }
+          settle(C.ai, C.me && C.me.zh); C.me = C.ai = null;
+        },
+        tool: () => 'ok',
         wave: (x, sr) => { if (!x) return; if (!lp || (lp.time() > 11 && !(lp.frames[lp.frames.length - 1] || {}).f0)) lp = livePitch(sr); lp.push(x); },
         end: code => C.finish(code)
       }
@@ -2392,13 +2419,13 @@ function startTalk(tk, mode) {
     const sys = talkSys(tk, cast, lv, 'text') + '\n\nReply only with JSON: {"zh": your next line in simplified Chinese, "ja": natural Japanese translation of it, "done": [numbers of goals the learner has achieved so far]}.';
     let busy = false;
     const turn = async text => {
-      if (busy || C.over) return; busy = true; if (text) add('me', text);
+      if (busy || C.over) return; busy = true; if (text) { add('me', text); C.goals.forEach((g, i) => { if (!g && saidGoal(text, tk.goals[i][1])) goal(i + 1); }); }
       const wait = add('ai', '…');
       const hist = C.lines.filter(l => l !== wait).map(l => ({ role: l.who === 'ai' ? 'model' : 'user', text: l.who === 'ai' ? JSON.stringify({ zh: l.zh }) : l.zh }));
       if (!hist.length || hist[0].role === 'model') hist.unshift({ role: 'user', text: '(Start the scene and greet the learner.)' });
       try {
         const r = await Gem.gen(hist, { sys, json: true }); if (C.over) return;
-        wait.zh = String(r.zh || '').trim() || '嗯？'; wait.ja = String(r.ja || ''); wait.tr = 1; paint(wait); (Array.isArray(r.done) ? r.done : []).forEach(n => goal(+n));
+        wait.zh = cleanAI(String(r.zh || ''), true) || '嗯？'; wait.ja = String(r.ja || ''); wait.tr = 1; paint(wait); (Array.isArray(r.done) ? r.done : []).forEach(n => goal(+n));
         Voice.speak(wait.zh, { gender: cast.g });
         const t1 = Date.now(); (function m() { if (C.over) return; const on = Date.now() - t1 < wait.zh.length * 230; who.talk = on; const u = (Date.now() - t1) / 1000; who.say(on ? Math.max(0, Math.abs(Math.sin(u * 8.3)) * .55 + Math.sin(u * 5.1) * .25) : 0, on ? Math.max(0, Math.sin(u * 3.7)) * .8 : 0); if (on || who.open > 0) requestAnimationFrame(m); })();
       } catch (e) { C.lines.splice(C.lines.indexOf(wait), 1); wait.el.remove(); if (!C.lines.some(l => l.who === 'ai')) { busy = false; C.finish(e.code || 'other'); return; } toast(AIERR[e.code] || AIERR.other); }
@@ -2795,7 +2822,7 @@ const App = {
     Voice.stop(); if (Mic.stopFn) Mic.stopFn();
     if (this.leave) { const f = this.leave; this.leave = null; f(); }
     const old = $('#view'), v = old.cloneNode(false), r = this.name(); old.replaceWith(v);   // 前の画面の処理を残さない
-    document.body.dataset.r = r.split('-')[0]; const hr = new Date().getHours(); document.body.classList.toggle('nt', hr >= 18 || hr < 5);
+    document.body.dataset.page = r.split('-')[0]; const hr = new Date().getHours(); document.body.classList.toggle('nt', hr >= 18 || hr < 5);
     const G = { 'g-kite': gKite, 'g-pop': gPop, 'g-make': gMake, 'g-pair': gPair }[r];
     if (G) { vPlay(v); G(); }
     else if (r === 'talk') vTalk(v);
