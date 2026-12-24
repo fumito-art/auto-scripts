@@ -1,6 +1,6 @@
 // iPhoneのホーム画面で動く単体版だけが読むファイル。Geminiへの接続、マイクの録音、設定、書き出し。
 window.PWA = (() => {
-  const VER = '567c71c6', API = 'https://generativelanguage.googleapis.com/v1beta/', KEY = 'sashi-gemini-key';
+  const VER = 'e4cfb26d', API = 'https://generativelanguage.googleapis.com/v1beta/', KEY = 'sashi-gemini-key';
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('sashi-' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('sashi-' + k, JSON.stringify(v)) } catch { } } };
@@ -138,7 +138,7 @@ window.PWA = (() => {
   function setup(then) {
     after = then || null;
     A.open(`<div class="in"><h2>AIをつなぐ</h2><p style="margin-top:8px">相手役はGeminiが演じる。無料のAPIキーを、最初に一度だけ入れる。</p>
-    <ol class="steps"><li>Google AI Studioを開き、Googleアカウントで入る</li><li>「APIキーを作成」(Create API key)を押し、キーをコピーする</li><li>この画面に戻って貼り、「つなぐ」を押す</li></ol>
+    <ol class="steps"><li>Google AI Studioを開き、Googleアカウントで入る</li><li>規約に同意し、一覧にあるキーをコピーする。なければ「Create API key」(APIキーを作成)で作る</li><li>この画面に戻って貼り、「つなぐ」を押す</li></ol>
     <p><a class="sub out" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studioを開く</a></p>
     <label for="gk">APIキー</label><input class="in2 hide" id="gk" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
     <p class="small" id="gs" role="status" style="margin:8px 0">キーはこの端末の中だけに保存する。人に見せない。</p>
@@ -172,7 +172,7 @@ window.PWA = (() => {
       A.setDocs([...m.values()]); settings(); A.toast(`${m.size - was}件を戻した。`);
     } catch { A.toast('このファイルは戻せない。サシで書き出したものを選ぶ。') }
   }
-  const banner = () => IOS && !installed ? `<div class="inst"><b>先に、ホーム画面へ入れる</b><ol class="steps"><li>Safariの共有ボタンを押す(見えないときは「…」の中)</li><li>「ホーム画面に追加」を選び、「追加」を押す</li><li>ホーム画面のアイコンから開く</li></ol><p>ここで付けた記録とキーは、入れたアプリに引き継がれない。</p></div>`
+  const banner = () => IOS && !installed ? `<div class="inst"><b>先に、ホーム画面へ入れる</b><ol class="steps"><li>Safariの共有ボタンを押す(見えないときは右下の「…」の中)</li><li>「ホーム画面に追加」を選び、「追加」を押す(見えないときは「その他」の中)</li><li>ホーム画面のアイコンから開く</li></ol><p>ここで付けた記録とキーは、入れたアプリに引き継がれない。</p></div>`
     : !secret ? `<button class="resume" data-pwa="key" style="padding-top:calc(12px + env(safe-area-inset-top))"><span>AIをつなぐと、対戦できる</span><span>つなぐ</span></button>` : '';
   document.addEventListener('click', e => { const b = e.target.closest('[data-pwa]'); if (!b) return; ({ set: settings, key: () => setup(), connect: () => connect(b), test: () => test(b), save: backup, load: () => document.getElementById('bk').click(), forget() { secret = ''; try { localStorage.removeItem(KEY) } catch { } settings(); A.draw() } })[b.dataset.pwa]?.() });
 
