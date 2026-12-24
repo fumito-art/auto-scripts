@@ -134,7 +134,7 @@ function brief(m) {
 }
 function castSheet(id) {
   const c = CAST[id];
-  open(`<img src="${pic(id, CAST[id].face ?? 1)}" alt="${esc(c.n)}の写真"><div class="in"><h2>${c.n}</h2><p class="small">${c.r}</p><p style="margin-top:10px"><em class="kind">${c.k}</em></p><p style="margin-top:10px">${c.p}</p><div class="list">${MISSIONS.filter(m => m.c === id).map(mRow).join('')}</div><p style="margin-top:16px"><button class="sub" data-x>閉じる</button></p></div>`);
+  open(`<img src="${pic(id, CAST[id].face ?? 1)}" alt="${esc(c.n)}の写真"><div class="in"><h2>${c.n}</h2><p class="small">${c.r}</p><p style="margin-top:10px"><em class="kind">${c.k}</em></p><p style="margin-top:10px">${c.p}</p>${window.PWA?.voiceBox(id) || ''}<div class="list">${MISSIONS.filter(m => m.c === id).map(mRow).join('')}</div><p style="margin-top:16px"><button class="sub" data-x>閉じる</button></p></div>`);
 }
 const voicePrompt = m => `これから声で会話の練習をします。あなたは次の人物を演じる相手役です。解説や助言はせず、最後まで役のまま、話し言葉で短く(1〜3文)返してください。
 

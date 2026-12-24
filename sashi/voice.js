@@ -41,11 +41,12 @@ const Vox = (() => {
   // iPhoneは、最初の1回をタップの中で鳴らしておかないと後から声が出ない
   function unlock() { V.human?.unlock(); if (open || !syn) return; open = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; syn.speak(u) }
   function stop() { run++; V.human?.stop(); try { syn?.cancel() } catch { } if (tts?.active()) tts.stop().catch(() => { }); done?.() }
+  const KIND = { kumagai: 'buttery', fujiwara: 'buttery', okochi: 'buttery', saeki: 'buttery', kanzaki: 'glassy', takase: 'glassy', kujo: 'glassy' };
   // Claudeの声。聞き取り中は断られるので、そのときは端末の声に替える
   const claude = (t, o) => new Promise(r => {
     let began = false; const late = setTimeout(() => { if (!began) { tts.stop().catch(() => { }); r(false) } }, 6000);
     tts.onState?.(e => { if (e.state === 'speaking') began = true });
-    tts.speak(t, { voice: o.male ? 'rounded' : 'airy' }).then(() => r(true), () => r(began)).finally(() => clearTimeout(late));
+    tts.speak(t, { voice: KIND[o.who] || (o.male ? 'rounded' : 'airy'), rate: Math.min(1.2, Math.max(.85, o.rate || 1)) }).then(() => r(true), () => r(began)).finally(() => clearTimeout(late));
   });
   function speak(text, male, tone = [1, 1.08], who, mood) {
     stop(); const me = ++run, t = text.replace(/[\s　]*…+/g, '、').replace(/(^|[?!？！。])、/g, '$1');
@@ -54,7 +55,7 @@ const Vox = (() => {
       let began = false, timer; done = () => { clearTimeout(timer); if (!done) return; done = null; V.talking = false; V.quietAt = Date.now() + 500; res() };
       const end = () => { if (me === run) done?.() };
       const human = V.human ? V.human.speak : tts ? claude : null;
-      if (human) human(text, { male, who, mood }).then(ok => { if (me === run) ok ? end() : phone() }, () => me === run && phone()); else phone();
+      if (human) human(text, { male, who, mood, rate: tone[1] }).then(ok => { if (me === run) ok ? end() : phone() }, () => me === run && phone()); else phone();
       function phone() {
       if (!syn) return end();
       const vs = syn.getVoices().filter(v => /^ja/i.test(v.lang)), v = vs.find(v => (male ? /otoya|hattori|keita|ichiro|daichi/i : /kyoko|o-?ren|nanami|haruka|ayumi|sayaka/i).test(v.name));
