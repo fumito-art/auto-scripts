@@ -55,6 +55,7 @@ const Vox = (() => {
     return new Promise(res => {
       let began = false, timer; done = () => { clearTimeout(timer); if (!done) return; done = null; V.talking = false; V.quietAt = Date.now() + 500; V.human?.loud?.(false); res() };
       const end = () => { if (me === run) done?.() };
+      if (!/[\p{L}\p{N}]/u.test(text)) { phase('play'); timer = setTimeout(end, 900); return } // 「……。」だけの沈黙は、間を置くだけにする
       const human = V.human ? V.human.speak : tts ? claude : null;
       if (human) human(text, { male, who, mood, rate: tone[1], start: () => me === run && phase('play') }).then(ok => { if (me === run) ok ? end() : phone() }, () => me === run && phone()); else phone();
       function phone() {

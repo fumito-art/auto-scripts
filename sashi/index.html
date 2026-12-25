@@ -118,7 +118,7 @@ button.pill::after{content:"";position:absolute;inset:-5px}
 .pr{position:absolute;z-index:2;left:10px;bottom:10px;padding:2px 9px;border-radius:4px;background:#fff0ea;color:#3d0a1f;font-weight:700;font-size:12px;line-height:1.6}
 .info{background:var(--deep);padding:8px 14px 4px}
 .wh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:36px}.wh .nm{font-weight:900;font-size:18px;line-height:1.3;margin-inline-end:8px}
-.wh .kind{background:var(--mid)}.act{font-size:14px;color:var(--soft);margin-inline-start:8px}
+.wh>div:first-child{display:flex;align-items:center}.wh .nm,.wh .kind{flex:none}.wh .kind{background:var(--mid)}.act{flex:1;font-size:14px;color:var(--soft);margin-inline-start:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr{position:relative;display:flex;align-items:baseline;gap:7px;line-height:1}.tr b{font:400 34px/1 var(--disp);color:var(--hit)}.tr span{font-size:13px;font-weight:700}
 .pop{position:absolute;top:8px;right:calc(100% + 4px);background:var(--deep);padding:0 6px;font:400 24px/1 var(--disp);color:var(--ink);text-shadow:0 1px 8px #250511;animation:pop 1.600s both}
 @keyframes pop{0%{opacity:0;transform:translateY(14px)}20%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}

@@ -1,6 +1,6 @@
 // iPhoneのホーム画面で動く単体版だけが読むファイル。Geminiへの接続、マイクの録音、設定、書き出し。
 window.PWA = (() => {
-  const VER = '1e158115', API = 'https://generativelanguage.googleapis.com/v1beta/', KEY = 'sashi-gemini-key';
+  const VER = '07b332ce', API = 'https://generativelanguage.googleapis.com/v1beta/', KEY = 'sashi-gemini-key';
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('sashi-' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('sashi-' + k, JSON.stringify(v)) } catch { } } };
@@ -156,6 +156,37 @@ window.PWA = (() => {
     shiraishi: '30歳の日本人女性。若々しく明るい、やわらかめの声。ゆとりのあるテンポで、聞き取りやすく話す話し方の講師。',
     kujo: '30歳の日本人女性。若々しく張りのある、澄んだやや高めの声。上品な言葉づかいで、語尾まではっきり言い切る。誇り高く、少し冷たい仕事の話し方。',
   };
+  /* ---------- 内蔵の声。端末の中だけで作る。回数の上限がなく、消音中でも鳴る ---------- */
+  // 人ごとの [元の声の配合, 高さ, 速さ]
+  const OWN = {"kuroda":[{"5":0.6,"6":0.4},0.98,1.12],"kumagai":[{"8":0.7,"9":0.3},0.92,1.18],"fujiwara":[{"9":0.8,"6":0.2},0.92,0.95],"ichinose":[{"7":1},1.06,1.15],"tadokoro":[{"5":1},1.0,1.0],"saeki":[{"9":0.5,"7":0.5},0.98,1.0],"okochi":[{"8":1},0.86,0.95],"mizuno":[{"0":0.5,"2":0.5},1.2,1.02],"kanzaki":[{"1":0.7,"3":0.3},1.05,1.18],"sakuraba":[{"1":1},1.09,1.14],"takase":[{"0":1},1.14,1.1],"shiraishi":[{"2":0.6,"1":0.4},1.08,1.0],"kujo":[{"3":1},1.1,1.05]};
+  const own = (() => {
+    const o = { have: LS.get('ttsHave', false), getting: false, pct: 0, bad: false, install, say, warm, probe }; let w = null, n = 0, ms = LS.get('ttsPace', 0); const wait1 = {}, jobs = new Map();
+    function worker() {
+      if (w) return w; w = new Worker('tts/worker.js', { type: 'module' });
+      w.onmessage = ({ data: d }) => { if (d.t === 'get') { o.pct = Math.round(d.done / d.all * 100); return wait1.show?.() } if (d.id) return jobs.get(d.id)?.(d); if (d.t === 'err') { wait1[{ get: 'got', has: 'has', load: 'ready' }[d.of]]?.(d); return } wait1[d.t]?.(d) };
+      w.onerror = e => { e.preventDefault?.(); w = null; o.bad = true; for (const f of jobs.values()) f({ t: 'fail', why: 'crash' }); for (const k of ['got', 'has', 'ready']) wait1[k]?.({ t: 'err', why: 'この端末では動かなかった' }) }; return w;
+    }
+    const ask = (m, back) => new Promise(res => { wait1[back] = d => { delete wait1[back]; res(d) }; worker().postMessage(m) });
+    async function install(show) {
+      if (o.getting) return; o.getting = true; o.pct = 0; wait1.show = show; let lock; navigator.wakeLock?.request('screen').then(l => lock = l, () => { });
+      navigator.storage?.persist?.().catch(() => { }); const d = await ask({ t: 'get', base: 'https://cdn.jsdelivr.net/npm/' }, 'got'); lock?.release().catch(() => { }); o.getting = false; delete wait1.show;
+      if (d.t !== 'got') return d.why || '途中で止まった'; o.have = true; o.bad = false; LS.set('ttsHave', true); return '';
+    }
+    let warmed = false; function warm() { if (o.have && !o.bad && !warmed) { warmed = true; ask({ t: 'load' }, 'ready').then(d => { if (d.t !== 'ready') { warmed = false; if (d.why === 'none') { o.have = false; LS.set('ttsHave', false) } else o.bad = true } }) } }
+    // 端末が遅ければ手順を減らし、速ければ増やす
+    const steps = () => !ms ? 5 : ms > .75 ? 4 : ms < .3 ? 8 : 5;
+    function say(t, who, p, signal) {
+      return new Promise(res => {
+        const id = ++n; let got = 0; const slow = setTimeout(() => end(false), 25000);
+        const end = ok => { if (!jobs.has(id)) return; jobs.delete(id); clearTimeout(slow); w?.postMessage({ t: 'stop', id: id + .5 }); res(ok) };
+        jobs.set(id, d => { if (d.t === 'pcm') { clearTimeout(slow); got += d.pcm.byteLength / 88200; p.push(new Uint8Array(d.pcm), 44100) } else if (d.t === 'end') { if (got) { ms = ms ? ms * .6 + d.ms / 1000 / got * .4 : d.ms / 1000 / got; LS.set('ttsPace', +ms.toFixed(2)) } end(got > 0) } else if (d.t === 'fail') { if (d.why === 'none') { o.have = false; LS.set('ttsHave', false) } else if (d.why !== 'crash') o.bad = true; end(got > 0) } });
+        signal.addEventListener('abort', () => end(true)); worker().postMessage({ t: 'say', id, text: t, voice: OWN[who] || OWN.kuroda, steps: steps() });
+      });
+    }
+    async function probe() { if (!o.have) return [false, 'まだ入れていない']; o.bad = false; let k = 0; const t0 = Date.now(), ok = await say('声の点検です。', 'kuroda', { push(u) { k += u.length } }, new AbortController().signal); return ok ? [true, `使える。${((Date.now() - t0) / 1000).toFixed(1)}秒`] : [false, 'この端末では動かなかった'] }
+    return o;
+  })();
+  const SAY = '843d9b7e'; let lines = null; // 決まったセリフは、作り置きの音声を鳴らす
   const FEEL = ['', 'pleased', 'troubled, uncertain', 'irritated, cold'];
   const voice = (() => {
     const READ = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview'], LIVE = ['gemini-3.8-live', 'gemini-4-live'];
@@ -229,21 +260,28 @@ window.PWA = (() => {
     const keyOf = s => { let a = 5381, b = 52711; for (const c of s) { const n = c.codePointAt(0); a = (a * 33 ^ n) >>> 0; b = (b * 31 ^ n) >>> 0 } return './voice/' + a.toString(36) + b.toString(36) };
     async function keep(k, p) { try { const c = await caches.open('sashi-voice'); await c.put(k, new Response(glue(p.raw), { headers: { 'x-rate': String(p.rate) } })); const all = await c.keys(); for (const x of all.slice(0, Math.max(0, all.length - 60))) await c.delete(x) } catch { } }
     async function speak(t, { who, mood = 0, start = () => { } }) {
-      if (!secret || LS.get('voice', 'gemini') !== 'gemini') { last = '端末の声'; return false }
+      const mode = LS.get('voice', 'gemini'); if (mode === 'phone') { last = '端末の声'; return false }
       stop(); const me = cur = { ac: new AbortController(), p: null }, gone = () => me !== cur; mic.session('playback'); unlock();
       if (ctx?.state !== 'running') await Promise.race([ctx?.resume().catch(() => { }), wait(900)]); if (gone()) return true; if (ctx?.state !== 'running') { last = '端末の声'; return false }
+      const gem = mode === 'gemini' && !!secret; if (!gem || READ.every(m => rest[m] > Date.now())) own.warm();
       const [pre, base] = GV[who] || ['Kore', ''], mine = made[who]?.id, sp = [base, FEEL[mood] || ''].filter(Boolean).join(', '), sm = FEEL[mood] || '', k = keyOf((mine || pre) + '|' + (mine ? sm : sp) + '|' + t); let late; me.p = player(() => { clearTimeout(late); start() });
-      try { const h = await (await caches.open('sashi-voice')).match(k); if (h) { me.p.push(new Uint8Array(await h.arrayBuffer()), +h.headers.get('x-rate')); me.p.end(); last = 'Geminiの声(保存分)'; await me.p.done; return true } } catch { }
-      if (gone()) return true; if (navigator.onLine === false) return false;
+      if (gem) try { const h = await (await caches.open('sashi-voice')).match(k); if (h) { me.p.push(new Uint8Array(await h.arrayBuffer()), +h.headers.get('x-rate')); me.p.end(); last = 'Geminiの声(保存分)'; await me.p.done; return true } } catch { }
+      if (gone()) return true;
       const awake = l => l.filter(m => !(rest[m] > Date.now())), jobs = [...(mine ? awake(READ.slice(0, 2)).map(m => [read, m, '専用の声', mine, sm]) : []), ...awake(mine ? READ.slice(2) : READ).slice(0, 2).map(m => [read, m, 'Geminiの声', pre, sp]), ...awake(LIVE).map(m => [live, m, 'Geminiの会話用の声', pre, sp])];
       const t0 = Date.now();
-      for (const [f, m, name, v, st] of jobs) {
+      if (gem && navigator.onLine !== false) for (const [f, m, name, v, st] of jobs) {
         if (Date.now() - t0 > 7000) break;
         const inner = new AbortController(), kill = () => inner.abort(); me.ac.signal.addEventListener('abort', kill); late = setTimeout(kill, m === jobs[0][1] ? 5000 : 3500); let bad = false;
         try { await f(m, v, st, t, { ac: inner, p: me.p }) } catch (e) { bad = e.code === 'bad_key' } clearTimeout(late);
         if (gone()) return true; if (me.p.size) { last = name; me.p.end(); await me.p.done; if (!gone() && !inner.signal.aborted && (!mine || v === mine)) keep(k, me.p); return true } if (bad) break; if (inner.signal.aborted) { why[m] = '返事が遅すぎた'; nap(m, Date.now() + 3e5) }
       }
-      last = '端末の声'; if (Date.now() > told) { const day = READ.some(m => /今日/.test(why[m] || '') || Math.abs((rest[m] || 0) - resetAt()) < 9e4); told = Date.now() + (day ? 36e5 : 6e5); A?.toast(day ? `Geminiの声は、今日の無料枠を使い切った。${clock(resetAt())}までは、iPhoneの声で話す。` : 'Geminiの声が返ってこないので、iPhoneの声で話す。') } return false;
+      // Geminiの声が使えないとき: 作り置きの音声 → 端末の中で作る声 → iPhoneの読み上げ
+      lines ||= new Map((A?.lines?.() || []).map(x => [x[1] + '|' + x[2], x[0]])); const f = lines.get(who + '|' + t);
+      if (f) try { const r = await fetch(`say/${f}.mp3?${SAY}`); if (r.ok) { const b = await ctx.decodeAudioData(await r.arrayBuffer()), x = b.getChannelData(0), q = new Int16Array(x.length); for (let i = 0; i < q.length; i++) q[i] = Math.max(-1, Math.min(1, x[i])) * 32767; if (gone()) return true; me.p.push(new Uint8Array(q.buffer), b.sampleRate); me.p.end(); last = '内蔵の声'; await me.p.done; return true } } catch { }
+      if (gone()) return true;
+      if (own.have && !own.bad && await own.say(t, who, me.p, me.ac.signal)) { if (gone()) return true; last = '内蔵の声'; me.p.end(); await me.p.done; return true }
+      if (gone()) return true;
+      last = '端末の声'; if (Date.now() > told) { told = Date.now() + 6e5; A?.toast(own.have ? 'iPhoneの声で話す。消音中は鳴らないので、聞こえないときは消音を切る。' : 'iPhoneの声で話す。消音中は鳴らない。ホームから「内蔵の声」を入れると、いつでも鳴る。') } return false;
     }
     function stop() { const c = cur; cur = null; if (c) { c.ac.abort(); c.p?.stop() } }
     // 作った声の見本を鳴らす。長いので頭の数秒だけ
@@ -258,7 +296,7 @@ window.PWA = (() => {
       return p.size ? [true, `使える。${((Date.now() - t0) / 1000).toFixed(1)}秒`] : [false, bad || why[m] || (ac.signal.aborted ? '10秒待っても返事がない' : 'この声は、今のキーでは使えない')];
     }
     async function beep() { unlock(); loud(true); if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => { }), wait(900)]); for (const d of [0, .3]) { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + .05 + d; o.frequency.value = 880; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .24) } setTimeout(() => cur || loud(false), 1000); return ctx.state === 'running' }
-    return { speak, stop, unlock, loud, hush, demo, probe, beep, all: [...READ, ...LIVE], last: () => last };
+    return { speak, stop, unlock, loud, hush, demo, probe, beep, own, all: [...READ, ...LIVE], last: () => last };
   })();
 
   /* ---------- 専用の声を作る。文章の設計図から声を新しく作る、Geminiの Voice design を使う ---------- */
@@ -348,25 +386,35 @@ window.PWA = (() => {
     const n = A.docs().length;
     A.open(`<div class="in"><h2>設定</h2><h3 class="sh">AI</h3><p id="st" role="status">${secret ? 'Geminiにつないである。' : 'まだつないでいない。'}</p>
     <div class="row" style="margin-top:10px">${secret ? '<button class="sub" data-pwa="test">つながりを試す</button>' : ''}<button class="sub" data-pwa="key">${secret ? 'キーを入れ替える' : 'キーを入れる'}</button>${secret ? '<button class="sub" data-pwa="forget">キーを消す</button>' : ''}</div><p class="small" style="margin-top:10px">${NOTE}</p>
-    <h3 class="sh">相手の声</h3><p id="sv" role="status">${human() ? 'Geminiの声。人ごとに声と話し方が違う。' : 'この端末の声。上限がなく、すぐ話し始める。'}</p>
-    ${human() && secret ? `<p id="bs" role="status" style="margin-top:10px">${bulkText()}</p>` : ''}<div class="row" style="margin-top:10px">${human() && secret && (left().length || bulk) ? `<button class="go" data-pwa="vall">${bulk ? '止める' : '全員の声を作る'}</button>` : ''}<button class="sub" data-pwa="hear">声を試す</button><button class="sub" data-pwa="vcheck">声の点検</button><button class="sub" data-pwa="swap">${human() ? '端末の声に替える' : 'Geminiの声に替える'}</button></div><p class="small" style="margin-top:10px">全員分を作るには5分ほどかかる。画面を開いたまま待つ。声を1人ずつ変えるときは、相手の写真を押す。無料枠のGeminiの声には1日の上限があり、使い切ると別の声に自動で替わる。</p>
+    <h3 class="sh">相手の声</h3><div class="vm" role="group" aria-label="相手の声">${[['gemini', 'Geminiの声', '一番自然。1日の回数に上限'], ['own', '内蔵の声', own.have ? '上限なし。消音中でも鳴る' : '上限なし。先に150MBを入れる'], ['phone', 'iPhoneの声', '消音中は鳴らない']].map(([k, n, d]) => `<button data-pwa="vm" data-k="${k}" aria-pressed="${mode() === k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><p id="sv" role="status" class="small" style="margin-top:8px">${human() ? 'Geminiの声の上限に達すると、内蔵の声に自動で替わる。' : ''}</p>
+    ${human() && secret ? `<p id="bs" role="status" style="margin-top:10px">${bulkText()}</p>` : ''}<div class="row" style="margin-top:10px">${human() && secret && (left().length || bulk) ? `<button class="go" data-pwa="vall">${bulk ? '止める' : '全員の声を作る'}</button>` : ''}<button class="sub" data-pwa="hear">声を試す</button><button class="sub" data-pwa="vcheck">声の点検</button><button class="sub" data-pwa="own">${own.have ? '内蔵の声: 入っている' : '内蔵の声を入れる'}</button></div><p class="small" style="margin-top:10px">全員分を作るには5分ほどかかる。画面を開いたまま待つ。声を1人ずつ変えるときは、相手の写真を押す。無料枠のGeminiの声には1日の上限があり、使い切ると内蔵の声に自動で替わる。</p>
     <h3 class="sh">記録</h3><p>${n}件。この端末の中だけにある。アプリを消すと記録も消える。</p><div class="row" style="margin-top:10px"><button class="sub" data-pwa="save">書き出す</button><button class="sub" data-pwa="load">書き出した記録を戻す</button></div><input type="file" id="bk" accept="application/json,.json" hidden>
-    <h3 class="sh">このアプリ</h3><p class="small">登場人物は架空で、写真はAIでつくった。採点は練習の目安。版 ${VER}</p><p style="margin-top:18px"><button class="go" data-x>閉じる</button></p></div>`);
+    <h3 class="sh">このアプリ</h3><p class="small">登場人物は架空で、写真と声はAIでつくった。採点は練習の目安。版 ${VER}</p><p style="margin-top:18px"><button class="go" data-x>閉じる</button></p></div>`);
     document.getElementById('bk').onchange = e => restore(e.target.files[0]);
   }
   /* 声が出ない原因を、上から順に確かめる */
   async function vcheck() {
     const NAME = { 'gemini-3.8-flash-tts': 'Geminiの声 1', 'gemini-3.8-flash-lite-tts': 'Geminiの声 2', 'gemini-3.1-flash-tts-preview': 'Geminiの声 3', 'gemini-3.8-live': '会話用の声 1', 'gemini-4-live': '会話用の声 2' }, mine = Symbol(); vcheck.now = mine;
     A.open(`<div class="in"><h2>声の点検</h2><p style="margin-top:10px">いま「ピッ、ピッ」と鳴らした。聞こえないときは、iPhoneの横の音量ボタンで上げてから、もう一度鳴らす。</p><p style="margin-top:12px"><button class="sub" data-pwa="beep">もう一度鳴らす</button></p>
-    <ul class="ck">${[['beep', 'スピーカー'], ...(secret ? voice.all.map(m => [m, NAME[m] || m]) : [['key', 'Geminiの声']]), ['phone', 'iPhoneの声']].map(([k, n]) => `<li><b>${n}</b><span data-ck="${k}">${k === 'phone' ? '' : '待っている'}</span></li>`).join('')}</ul>
-    <p id="cs" role="status"></p><p class="small" style="margin-top:10px">上から順に試し、使える声で話す。点検は、無料枠を1つにつき1回使う。直らないときは、この画面のスクリーンショットをClaudeに送る。</p></div>`, '', `<button class="sub" data-x>閉じる</button><button class="go" data-pwa="phone">iPhoneの声を聞く</button>`);
+    <ul class="ck">${[['beep', 'スピーカー'], ...(secret ? voice.all.map(m => [m, NAME[m] || m]) : [['key', 'Geminiの声']]), ['own', '内蔵の声'], ['phone', 'iPhoneの声']].map(([k, n]) => `<li><b>${n}</b><span data-ck="${k}">${k === 'phone' ? '' : '待っている'}</span></li>`).join('')}</ul>
+    <p id="cs" role="status"></p><p class="small" style="margin-top:10px">上から順に試し、使える声で話す。点検は、無料枠を1つにつき1回使う。直らないときは、この画面のスクリーンショットをClaudeに送る。</p></div>`, '', `<button class="sub" data-x>閉じる</button>${own.have ? '<button class="go" data-pwa="phone">iPhoneの声を聞く</button>' : '<button class="go" data-pwa="own">内蔵の声を入れる</button>'}`);
     const put = (k, ok, t) => { const e = document.querySelector(`[data-ck="${k}"]`); if (e && vcheck.now === mine) { e.textContent = t; e.className = ok ? 'ok' : ok === false ? 'ng' : '' } }, go = () => vcheck.now === mine && document.querySelector('.ck');
-    const b = voice.beep(); const vs = (window.speechSynthesis?.getVoices() || []).filter(v => /^ja/i.test(v.lang)).length; put('phone', !!window.speechSynthesis, window.speechSynthesis ? `使える${vs ? `。日本語の声が${vs}種類` : ''}` : 'この端末にはない'); put('beep', await b, await b ? '鳴らした' : '鳴らせない。画面を開き直す'); let n = 0;
+    const b = voice.beep(); const vs = (window.speechSynthesis?.getVoices() || []).filter(v => /^ja/i.test(v.lang)).length; put('phone', !!window.speechSynthesis, window.speechSynthesis ? `使える${vs ? `。${vs}種類` : ''}。消音中は鳴らない` : 'この端末にはない'); put('beep', await b, await b ? '鳴らした' : '鳴らせない。画面を開き直す'); let n = 0;
+    put('own', null, '試している'); { const [ok, t] = await own.probe(); put('own', ok, t); if (!go()) return }
     if (!secret) put('key', false, 'APIキーが入っていない'); else for (const m of voice.all) { if (!go()) return; put(m, null, '試している'); const [ok, t] = await voice.probe(m); n += ok; put(m, ok, t) }
-    if (go()) document.getElementById('cs').textContent = !human() ? '今は「端末の声」を選んでいる。設定でGeminiの声に替えられる。' : n ? 'Geminiの声で話せる。' : 'Geminiの声は今は使えないので、iPhoneの声で話す。';
+    if (go()) document.getElementById('cs').textContent = mode() === 'phone' ? '今は「iPhoneの声」を選んでいる。設定で替えられる。' : human() && n ? 'Geminiの声で話せる。' : own.have && !own.bad ? '内蔵の声で話せる。' : '今はiPhoneの声で話す。「内蔵の声」を入れると、消音中でも鳴る。';
   }
-  const human = () => LS.get('voice', 'gemini') === 'gemini';
-  function phone() { voice.unlock(); voice.stop(); voice.loud(true); const y = window.speechSynthesis; if (!y) return; y.cancel(); const u = new SpeechSynthesisUtterance('これが、iPhoneの声です。'), v = y.getVoices().find(v => /^ja/i.test(v.lang)); u.lang = 'ja-JP'; if (v) u.voice = v; u.onend = u.onerror = () => voice.loud(false); y.speak(u) }
+  const mode = () => LS.get('voice', 'gemini'), human = () => mode() === 'gemini';
+  /* 内蔵の声を受け取る画面 */
+  function ownSheet() {
+    A.open(`<div class="in"><h2>内蔵の声</h2><p style="margin-top:10px">相手の声を、iPhoneの中だけで作る部品。一度入れれば、回数の上限がなく、消音中でも鳴る。</p><p style="margin-top:8px">Geminiの声が無料枠を使い切ったとき、この声に自動で替わる。Geminiの声より、少し機械的に聞こえる。</p>
+    <p id="os" role="status" style="margin-top:14px;font-weight:700"></p><div class="bar pg"><i id="ob" style="width:0"></i></div><p class="small">大きさは約150MB。Wi-Fiにつなぎ、画面を開いたまま待つ。声の部品: Supertonic 3 (Supertone Inc.)</p></div>`, '', `<button class="sub" data-x>閉じる</button><button class="go" id="og" data-pwa="ownget">${own.have ? '入れ直す' : '入れる'}</button>`); showOwn();
+  }
+  const showOwn = say => { const s = document.getElementById('os'), b = document.getElementById('ob'), g = document.getElementById('og'), h = document.getElementById('oh'); if (h) h.textContent = own.getting ? `内蔵の声を入れている。${own.pct}%` : h.textContent; if (!s) return; s.textContent = say || (own.getting ? `入れている……${own.pct}%` : own.have ? '入っている。' : 'まだ入れていない。'); b.style.width = (own.have ? 100 : own.pct) + '%'; g.disabled = own.getting; if (own.have) g.textContent = '入れ直す' };
+  async function ownGet() {
+    const why = await (setTimeout(showOwn, 50), own.install(showOwn)); showOwn(why ? `止まった。${/HTTP|fetch|Load|network/i.test(why) ? '電波を確かめて、' : why + '。'}もう一度押すと、続きから入る。` : '入った。これで、いつでも声が出る。');
+    if (!why) { own.warm(); if (A.idle()) A.draw(); else if (!document.getElementById('os')) A.toast('内蔵の声が入った。') }
+  }  function phone() { voice.unlock(); voice.stop(); voice.loud(true); const y = window.speechSynthesis; if (!y) return; y.cancel(); const u = new SpeechSynthesisUtterance('これが、iPhoneの声です。'), v = y.getVoices().find(v => /^ja/i.test(v.lang)); u.lang = 'ja-JP'; if (v) u.voice = v; u.onend = u.onerror = () => voice.loud(false); y.speak(u) }
   async function hearIt(b) {
     const s = document.getElementById('sv'), who = Object.keys(CAST)[Math.floor(Math.random() * Object.keys(CAST).length)], c = CAST[who]; Vox.unlock(); b.disabled = true; s.textContent = `${c.n}の声を用意している……`;
     await Vox.speak(MISSIONS.find(m => m.c === who).open, c.g === 'm', c.v, who, 0); b.disabled = false; if (s.isConnected) s.textContent = `${c.n}: ${voice.last() || '端末の声'}で話した。`;
@@ -385,8 +433,8 @@ window.PWA = (() => {
     } catch { A.toast('このファイルは戻せない。サシで書き出したものを選ぶ。') }
   }
   const banner = () => IOS && !installed ? `<div class="inst"><b>先に、ホーム画面へ入れる</b><ol class="steps"><li>Safariの共有ボタンを押す(見えないときは右下の「…」の中)</li><li>「ホーム画面に追加」を選び、「追加」を押す(見えないときは「その他」の中)</li><li>ホーム画面のアイコンから開く</li></ol><p>ここで付けた記録とキーは、入れたアプリに引き継がれない。</p></div>`
-    : !secret ? `<button class="resume" data-pwa="key" style="padding-top:calc(12px + env(safe-area-inset-top))"><span>AIをつなぐと、対戦できる</span><span>つなぐ</span></button>` : human() && redo.length ? `<div class="resume" style="padding-top:calc(12px + env(safe-area-inset-top));cursor:default"><span id="rb" role="status">${halt ? `女性の声は残り${redo.length}人。${halt}` : `女性の声を作り直す。残り${redo.length}人`}</span></div>` : human() && !Object.keys(made).length ? `<button class="resume" data-pwa="set" style="padding-top:calc(12px + env(safe-area-inset-top))"><span>顔と性格に合わせた声を作れる</span><span>作る</span></button>` : '';
-  document.addEventListener('click', e => { const b = e.target.closest('[data-pwa]'); if (!b) return; ({ vhear: () => hearWho(b), vmake: () => shape(b), vtweak: () => shape(b, TWEAK[b.dataset.k][1]), vback() { const w = b.closest('.vb').dataset.who, m = made[w]; made[w] = { id: m.prev, prev: m.id, v: m.v }; LS.set('made', made); redraw(w, '前の声に戻した。') }, vall: () => makeAll(), vcheck, beep: () => voice.beep(), phone, hear: () => hearIt(b), swap() { LS.set('voice', human() ? 'phone' : 'gemini'); settings() }, set: settings, key: () => setup(), connect: () => connect(b), test: () => test(b), save: backup, load: () => document.getElementById('bk').click(), forget() { secret = ''; try { localStorage.removeItem(KEY) } catch { } settings(); A.draw() } })[b.dataset.pwa]?.() });
+    : !secret ? `<button class="resume" data-pwa="key" style="padding-top:calc(12px + env(safe-area-inset-top))"><span>AIをつなぐと、対戦できる</span><span>つなぐ</span></button>` : human() && redo.length ? `<div class="resume" style="padding-top:calc(12px + env(safe-area-inset-top));cursor:default"><span id="rb" role="status">${halt ? `女性の声は残り${redo.length}人。${halt}` : `女性の声を作り直す。残り${redo.length}人`}</span></div>` : mode() !== 'phone' && !own.have ? `<button class="resume" data-pwa="own" style="padding-top:calc(12px + env(safe-area-inset-top))"><span id="oh">${own.getting ? `内蔵の声を入れている。${own.pct}%` : '声が途切れない「内蔵の声」'}</span><span>${own.getting ? '見る' : '入れる'}</span></button>` : human() && !Object.keys(made).length ? `<button class="resume" data-pwa="set" style="padding-top:calc(12px + env(safe-area-inset-top))"><span>顔と性格に合わせた声を作れる</span><span>作る</span></button>` : '';
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pwa]'); if (!b) return; ({ vhear: () => hearWho(b), vmake: () => shape(b), vtweak: () => shape(b, TWEAK[b.dataset.k][1]), vback() { const w = b.closest('.vb').dataset.who, m = made[w]; made[w] = { id: m.prev, prev: m.id, v: m.v }; LS.set('made', made); redraw(w, '前の声に戻した。') }, vall: () => makeAll(), vcheck, beep: () => voice.beep(), phone, hear: () => hearIt(b), vm() { const k = b.dataset.k; if (k === 'own' && !own.have) return ownSheet(); LS.set('voice', k); settings() }, own: ownSheet, ownget: ownGet, set: settings, key: () => setup(), connect: () => connect(b), test: () => test(b), save: backup, load: () => document.getElementById('bk').click(), forget() { secret = ''; try { localStorage.removeItem(KEY) } catch { } settings(); A.draw() } })[b.dataset.pwa]?.() });
 
   window.claude = { use: async n => ({ sample, dictation: mic })[n] || null };
   if ('serviceWorker' in navigator) {
