@@ -34,14 +34,15 @@ const Ear = (() => {
 })();
 
 const Vox = (() => {
-  const syn = window.speechSynthesis, V = { talking: false, quietAt: 0, speak, stop, unlock, human: null }; // human: iPhoneアプリ版が入れるGeminiの声。約束は「最後まで話せば true、話し始められなければ false」
+  const syn = window.speechSynthesis, V = { talking: false, quietAt: 0, speak, stop, unlock, human: null, u: null, warm: who => V.human?.ready?.(who), sleep: () => V.human?.sleep?.() }; // human: iPhoneアプリ版が入れるGeminiの声。約束は「最後まで話せば true、話し始められなければ false」
   let tts = null, run = 0, open = false, done = null;
   (async () => { try { tts = await window.claude?.use?.('tts') || null } catch { } })();
   syn?.getVoices();
   // iPhoneは、最初の1回をタップの中で鳴らしておかないと後から声が出ない
   function unlock() { V.human?.unlock(); if (open || !syn) return; open = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; syn.speak(u) }
-  function stop() { run++; V.human?.stop(); try { syn?.cancel() } catch { } if (tts?.active()) tts.stop().catch(() => { }); done?.() }
-  const KIND = { kumagai: 'buttery', fujiwara: 'buttery', okochi: 'buttery', saeki: 'buttery' };
+  let cutAt = 0; const hush = () => { try { if (syn && (syn.speaking !== false || syn.pending)) { syn.cancel(); cutAt = Date.now() } } catch { } };
+  function stop() { run++; V.human?.stop(); hush(); if (tts?.active()) tts.stop().catch(() => { }); done?.() }
+  const KIND = { gunji: 'buttery', kumagai: 'buttery', fujiwara: 'buttery', okochi: 'buttery', saeki: 'buttery' };
   // Claudeの声。聞き取り中は断られるので、そのときは端末の声に替える
   const claude = (t, o) => new Promise(r => {
     let began = false; const late = setTimeout(() => { if (!began) { tts.stop().catch(() => { }); r(false) } }, 6000);
@@ -58,12 +59,13 @@ const Vox = (() => {
       if (!/[\p{L}\p{N}]/u.test(text)) { phase('play'); timer = setTimeout(end, 900); return } // 「……。」だけの沈黙は、間を置くだけにする
       const human = V.human ? V.human.speak : tts ? claude : null;
       if (human) human(text, { male, who, mood, rate: tone[1], start: () => me === run && phase('play') }).then(ok => { if (me === run) ok ? end() : phone() }, () => me === run && phone()); else phone();
-      function phone() {
-      if (!syn) return end();
-      const vs = syn.getVoices().filter(v => /^ja/i.test(v.lang)), v = vs.find(v => (male ? /otoya|hattori|keita|ichiro|daichi/i : /kyoko|o-?ren|nanami|haruka|ayumi|sayaka/i).test(v.name));
-      const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; if (v || vs[0]) u.voice = v || vs[0]; u.pitch = tone[0] * (male && !v ? .65 : 1); u.rate = tone[1];
-      u.onstart = () => { if (me !== run) return; began = true; phase('play'); clearTimeout(timer); timer = setTimeout(end, t.length * 260 + 3500) }; u.onend = end; u.onerror = end;
-      syn.speak(u); timer = setTimeout(() => began || end(), 4000);
+      // Safariは、読み上げを止めた直後の言葉を落とすことがある。少し間を空け、始まらなければ一度だけやり直す
+      function phone(again) {
+        if (!syn) return end(); const gap = Math.max(0, 140 - (Date.now() - cutAt)); if (gap) { timer = setTimeout(() => me === run && phone(again), gap); return }
+        const vs = syn.getVoices().filter(v => /^ja/i.test(v.lang)), v = vs.find(v => (male ? /otoya|hattori|keita|ichiro|daichi/i : /kyoko|o-?ren|nanami|haruka|ayumi|sayaka/i).test(v.name));
+        const u = V.u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; if (v || vs[0]) u.voice = v || vs[0]; u.pitch = tone[0] * (male && !v ? .65 : 1); u.rate = tone[1];
+        u.onstart = () => { if (me !== run || V.u !== u) return; began = true; phase('play'); clearTimeout(timer); timer = setTimeout(end, t.length * 260 + 3500) }; u.onend = u.onerror = () => V.u === u && end();
+        try { syn.resume?.() } catch { } syn.speak(u); timer = setTimeout(() => { if (began || me !== run) return; if (again) return end(); V.u = null; try { syn.cancel() } catch { } cutAt = Date.now(); phone(true) }, 1800);
       }
     });
   }
