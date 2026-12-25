@@ -1,6 +1,6 @@
 // iPhoneのホーム画面で動く単体版だけが読むファイル。Geminiへの接続、マイクの録音、設定、書き出し。
 window.PWA = (() => {
-  const VER = '8cea6d45', API = 'https://generativelanguage.googleapis.com/v1beta/', KEY = 'sashi-gemini-key';
+  const VER = '147e34af', API = 'https://generativelanguage.googleapis.com/v1beta/', KEY = 'sashi-gemini-key';
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('sashi-' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('sashi-' + k, JSON.stringify(v)) } catch { } } };
@@ -138,7 +138,7 @@ window.PWA = (() => {
   const GV = {
     kuroda: ['Rasalgethi', 'dry, clipped, businesslike'], kumagai: ['Algenib', 'gruff, hot-blooded, loud'], fujiwara: ['Charon', 'blunt, slow, stubborn'], ichinose: ['Orus', 'charismatic, confident, energetic'],
     tadokoro: ['Umbriel', 'tired, hesitant, quiet'], saeki: ['Enceladus', 'relaxed, wry, slow'], okochi: ['Algieba', 'dignified, slow, warm'],
-    mizuno: ['Achernar', 'timid, hesitant, polite'], kanzaki: ['Kore', 'brisk, competitive, sharp'], sakuraba: ['Autonoe', 'cheerful, quick, polite'], takase: ['Aoede', 'calm, precise, detached'], shiraishi: ['Sulafat', 'unhurried, calm, polite'], kujo: ['Gacrux', 'proud, cold, composed, businesslike'],
+    mizuno: ['Achernar', 'timid, light, polite'], kanzaki: ['Zephyr', 'brisk, crisp, competitive'], sakuraba: ['Leda', 'cheerful, lively, polite'], takase: ['Erinome', 'light, clear, matter-of-fact'], shiraishi: ['Autonoe', 'light, relaxed, friendly'], kujo: ['Despina', 'crisp, cool, proud, businesslike'],
   };
   // 専用の声の設計図。ずっと変わらない声の質だけを書く(その場の感情は FEEL が足す)
   const DESC = {
@@ -149,12 +149,12 @@ window.PWA = (() => {
     tadokoro: '30代前半の日本人男性。細めのやわらかい声で、息が多く声量が小さい。遠慮がちで語尾が弱くなる、疲れのにじむ会社員。',
     saeki: '30代後半の日本人男性。低めで少しハスキーな、なめらかな声。肩の力が抜け、ゆったり間を取って話すバーの店主。',
     okochi: '60代の日本人男性。深く低い、丸みのある響く声。ゆっくりと貫禄を持って穏やかに話す、大企業の専務。',
-    mizuno: '30代前半の日本人女性。細くて小さめの、やや高い声。自信がなく、ためらいながら丁寧に話す市役所の職員。',
-    kanzaki: '30代の日本人女性。芯の強い中音で、はっきりした発音。歯切れよく速いテンポで、挑むように話す本部長。',
-    sakuraba: '30代前半の日本人女性。明るく高めの、はずむような声。軽快なテンポで、にこやかに丁寧に話す広報担当。',
-    takase: '30代の日本人女性。落ち着いた低めの澄んだ声で、抑揚が少ない。正確な発音で淡々と話す情報システム部長。',
-    shiraishi: '30代の日本人女性。温かみのあるやわらかい中音。ゆっくりと、間をたっぷり取って穏やかに話す、話し方の講師。',
-    kujo: '30代の日本人女性。低めで硬く澄んだ声。感情を見せず、上品な言葉づかいで、語尾まではっきり言い切る。誇り高く厳しい、企業の代表の仕事の話し方。',
+    mizuno: '29歳の日本人女性。若々しく細い、透明感のあるやや高めの声。少し自信なさげに、ためらいながら丁寧に話す市役所の職員。',
+    kanzaki: '30歳の日本人女性。若々しく張りのある、明るめの声。はっきりした発音と速いテンポで、負けん気を見せて話す会社員。',
+    sakuraba: '28歳の日本人女性。若々しく明るい、はずむような高めの声。軽快なテンポで、感じよく丁寧に話す広報担当。',
+    takase: '29歳の日本人女性。若々しく澄んだ、すっきりした高めの声。抑揚は控えめで、正確な発音で淡々と話すエンジニア。',
+    shiraishi: '30歳の日本人女性。若々しく明るい、やわらかめの声。ゆとりのあるテンポで、聞き取りやすく話す話し方の講師。',
+    kujo: '30歳の日本人女性。若々しく張りのある、澄んだやや高めの声。上品な言葉づかいで、語尾まではっきり言い切る。誇り高く、少し冷たい仕事の話し方。',
   };
   const FEEL = ['', 'pleased', 'troubled, uncertain', 'irritated, cold'];
   const voice = (() => {
@@ -247,10 +247,28 @@ window.PWA = (() => {
   })();
 
   /* ---------- 専用の声を作る。文章の設計図から声を新しく作る、Geminiの Voice design を使う ---------- */
-  let made = LS.get('made', {}), bulk = null;
+  // 版が上がった人の声は、既製の声に戻してから自動で作り直す(2: 女性の声を若くした)
+  const EDITION = { mizuno: 2, kanzaki: 2, sakuraba: 2, takase: 2, shiraishi: 2, kujo: 2 }, YOUNG = '同じ人物のまま、声の年齢を10歳ほど若くする。高さを少し上げ、張りと透明感のある明るい響きにする。';
+  let made = LS.get('made', {}), bulk = null, halt = '', redo = LS.get('redo', []);
+  for (const w in made) if ((made[w].v || 1) < (EDITION[w] || 1)) { delete made[w]; if (!redo.includes(w)) redo.push(w) } LS.set('made', made); LS.set('redo', redo);
+  // 声の高さ(Hz)の中央値。作った声が狙いから外れていないかを数字で確かめる
+  function pitch(b64) {
+    try {
+      const b = atob(b64.slice(0, 1600000 - 1600000 % 4)); let i = 0, rate = 24000; if (b.startsWith('RIFF')) { rate = b.charCodeAt(24) | b.charCodeAt(25) << 8 | b.charCodeAt(26) << 16; i = b.indexOf('data', 12) + 8 }
+      const k = Math.round(rate / 8000), n = Math.min(96000, Math.floor((b.length - i) / 2 / k)), x = new Float32Array(n), W = 320, f = [];
+      for (let j = 0; j < n; j++) { let v = 0; for (let q = 0; q < k; q++) { const o = i + (j * k + q) * 2, w = b.charCodeAt(o) | b.charCodeAt(o + 1) << 8; v += w > 32767 ? w - 65536 : w } x[j] = v / k / 32768 }
+      const all = Math.sqrt(x.reduce((a, v) => a + v * v, 0) / n), sr = rate / k;
+      for (let s = 0; s + W + 116 < n; s += W) {
+        let e = 0; for (let q = 0; q < W; q++) e += x[s + q] ** 2; if (Math.sqrt(e / W) < all * .5) continue; const c = []; let top = 0, at = 0;
+        for (let L = 20; L <= 115; L++) { let a = 0, d = 0; for (let q = 0; q < W; q++) { a += x[s + q] * x[s + q + L]; d += x[s + q + L] ** 2 } c[L] = a / Math.sqrt(e * d + 1e-9); if (c[L] > top) { top = c[L]; at = L } }
+        if (top < .7) continue; for (let L = 21; L < at; L++) if (c[L] > top * .93 && c[L] >= c[L - 1] && c[L] >= c[L + 1]) { at = L; break } f.push(sr / at);
+      }
+      return f.length > 8 ? Math.round(f.sort((a, b) => a - b)[f.length >> 1]) : 0;
+    } catch { return 0 }
+  }
   const forget = id => { for (const w in made) if (made[w].id === id) delete made[w]; LS.set('made', made) };
-  const TWEAK = { low: ['低く', '同じ人物のまま、声をもう少し低く、落ち着いた響きにする。'], high: ['高く', '同じ人物のまま、声をもう少し高く、軽い響きにする。'], soft: ['やわらかく', '同じ人物のまま、声をもう少しやわらかく、ゆっくりした話し方にする。'], hard: ['きつく', '同じ人物のまま、声をもう少し硬く張りのある響きにし、語尾を強く言い切る話し方にする。'] };
-  async function makeVoice(who, change) {
+  const TWEAK = { young: ['若く', YOUNG], old: ['渋く', '同じ人物のまま、声の年齢を10歳ほど上げる。落ち着きと深みのある響きにする。'], low: ['低く', '同じ人物のまま、声をもう少し低く、落ち着いた響きにする。'], high: ['高く', '同じ人物のまま、声をもう少し高く、軽い響きにする。'], soft: ['やわらかく', '同じ人物のまま、声をもう少しやわらかく、ゆっくりした話し方にする。'], hard: ['きつく', '同じ人物のまま、声をもう少し硬く張りのある響きにし、語尾を強く言い切る話し方にする。'] };
+  async function makeVoice(who, change, again) {
     if (!secret) throw err('no_key', '先に、設定でAPIキーを入れる。');
     const c = CAST[who], old = made[who], prompted = change && old ? { base_voice: old.id, input: change } : { input: DESC[who] };
     const full = m => ({ store: true, voice: { model: m, type: 'prompted', display_name: 'サシ ' + c.n, gender: c.g === 'm' ? 'male' : 'female', language_code: 'ja-JP', prompted } }), plain = () => ({ store: true, voice: { type: 'prompted', prompted } });
@@ -258,7 +276,10 @@ window.PWA = (() => {
     for (const body of [full('gemini-3.8-flash-tts'), plain(), full('gemini-3.8-flash-lite-tts'), plain()]) {
       const a = new AbortController(), timer = setTimeout(() => a.abort(), 90000); let r, t;
       try { r = await fetch(API + 'voices', { method: 'POST', signal: a.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': secret }, body: JSON.stringify(body) }); t = await r.text() } catch { why = navigator.onLine === false ? '電波がない。' : '時間がかかりすぎた。'; continue } finally { clearTimeout(timer) }
-      if (r.ok) { const j = JSON.parse(t), v = j.id ? j : j.voice || j, id = v.id || String(v.name || '').split('/').pop(); if (!/^voice_/.test(id)) { why = '声が返ってこなかった。'; continue } if (old?.prev) fetch(API + 'voices/' + old.prev, { method: 'DELETE', headers: { 'x-goog-api-key': secret } }).catch(() => { }); made[who] = { id, prev: old?.id || '' }; LS.set('made', made); const d = v.sample_audio || v.sampleAudio; return { data: d?.data, mime: d?.mime_type || d?.mimeType } }
+      if (r.ok) { const j = JSON.parse(t), v = j.id ? j : j.voice || j, id = v.id || String(v.name || '').split('/').pop(); if (!/^voice_/.test(id)) { why = '声が返ってこなかった。'; continue } if (old?.prev && !again) fetch(API + 'voices/' + old.prev, { method: 'DELETE', headers: { 'x-goog-api-key': secret } }).catch(() => { }); const d = v.sample_audio || v.sampleAudio, hz = d?.data ? pitch(d.data) : 0; made[who] = { id, prev: old?.id || '', v: EDITION[who] || 1, hz }; LS.set('made', made); if (redo.includes(who)) { redo = redo.filter(x => x !== who); LS.set('redo', redo) }
+        // 女性の声が低すぎたら、一度だけ若く高く直す。直しても上がらなければ元の声を使う
+        if (!change && !again && c.g === 'f' && hz && hz < 200) { const first = { ...made[who] }; try { const n = await makeVoice(who, YOUNG, true); if (made[who].hz > hz) return n } catch { } made[who] = first; LS.set('made', made) }
+        return { data: d?.data, mime: d?.mime_type || d?.mimeType } }
       if (/API_KEY_INVALID|API key not valid/i.test(t) || r.status === 401) throw err('bad_key', BAD);
       if (r.status === 429) throw err('rate_limited', /per ?day/i.test(t) ? `今日の枠を使い切った。${clock(resetAt())}以降に続きを作れる。` : '続けて作りすぎた。1分待って、もう一度押す。');
       if (/safety|blocked/i.test(t)) { why = '説明文が安全確認で止められた。'; continue }
@@ -268,7 +289,7 @@ window.PWA = (() => {
   }
   function voiceBox(who) {
     if (!secret || !human()) return ''; const m = made[who];
-    return `<div class="vb" id="vb" data-who="${who}"><h3 class="sh">声</h3><p id="vs" role="status">${m ? '顔と性格に合わせて作った、専用の声。' : '今は既製の声。顔と性格に合わせて、専用の声を作れる。'}</p>
+    return `<div class="vb" id="vb" data-who="${who}"><h3 class="sh">声</h3><p id="vs" role="status">${m ? `顔と性格に合わせて作った、専用の声。${m.hz ? `高さは${m.hz}Hz。` : ''}` : '今は既製の声。顔と性格に合わせて、専用の声を作れる。'}</p>
     <div class="row" style="margin-top:10px"><button class="sub" data-pwa="vhear">聞く</button><button class="sub" data-pwa="vmake">${m ? '作り直す' : '専用の声を作る'}</button>${m?.prev ? '<button class="sub" data-pwa="vback">前の声に戻す</button>' : ''}</div>
     ${m ? `<div class="row" style="margin-top:10px" role="group" aria-label="声を少し変える">${Object.entries(TWEAK).map(([k, x]) => `<button class="sub" data-pwa="vtweak" data-k="${k}">${x[0]}</button>`).join('')}</div>` : ''}</div>`;
   }
@@ -276,16 +297,17 @@ window.PWA = (() => {
   async function shape(b, change) {
     const box = b.closest('.vb'), who = box.dataset.who, s = document.getElementById('vs'), t0 = Date.now(); Vox.unlock(); box.querySelectorAll('button').forEach(x => x.disabled = true);
     const tick = setInterval(() => { s.textContent = `${CAST[who].n}の声を作っている……${Math.round((Date.now() - t0) / 1000)}秒(20〜40秒ほど)` }, 500);
-    try { const d = await makeVoice(who, change); clearInterval(tick); redraw(who, 'できた。見本を流している。'); if (d.data) await voice.demo(d.data, d.mime); redraw(who, '顔と性格に合わせて作った、専用の声。合わなければ、下のボタンで変える。') } catch (e) { clearInterval(tick); redraw(who, e.say || '作れなかった。少し待って、もう一度押す。') }
+    try { const d = await makeVoice(who, change); clearInterval(tick); redraw(who, 'できた。見本を流している。'); if (d.data) await voice.demo(d.data, d.mime); redraw(who, `専用の声ができた。${made[who]?.hz ? `高さは${made[who].hz}Hz。` : ''}合わなければ、下のボタンで変える。`) } catch (e) { clearInterval(tick); redraw(who, e.say || '作れなかった。少し待って、もう一度押す。') }
   }
   async function hearWho(b) { const who = b.closest('.vb').dataset.who, c = CAST[who], s = document.getElementById('vs'); Vox.unlock(); b.disabled = true; s.textContent = '用意している……'; await Vox.speak(MISSIONS.find(m => m.c === who).open, c.g === 'm', c.v, who, 0); redraw(who, `${voice.last() || '端末の声'}で話した。`) }
   const left = () => Object.keys(CAST).filter(w => !made[w]);
   const bulkText = () => bulk ? `${Object.keys(CAST).length - left().length} / ${Object.keys(CAST).length}人。${CAST[bulk.who]?.n || ''}の声を作っている……` : left().length ? `専用の声は ${Object.keys(CAST).length - left().length} / ${Object.keys(CAST).length}人。` : '全員が専用の声で話す。';
-  async function makeAll() {
+  async function makeAll(list) {
+    const mine = Array.isArray(list) ? list : left();
     if (bulk) { bulk.stop = true; return } const me = bulk = { who: '' }; let lock, say = ''; navigator.wakeLock?.request('screen').then(l => lock = l, () => { });
-    const show = () => { const s = document.getElementById('bs'), b = document.querySelector('[data-pwa=vall]'); if (s) s.textContent = say || bulkText(); if (b) b.textContent = bulk ? '止める' : '残りの声を作る' };
-    for (const w of left()) { if (me.stop) break; me.who = w; show(); try { await makeVoice(w) } catch (e) { say = e.say || '途中で止まった。'; break } }
-    bulk = null; lock?.release().catch(() => { }); show(); A.toast(say || (left().length ? '途中で止めた。続きから作れる。' : '全員の声ができた。')); if (A.idle()) A.draw();
+    const show = () => { const s = document.getElementById('bs'), b = document.querySelector('[data-pwa=vall]'), h = document.getElementById('rb'); if (h) h.textContent = say || `${CAST[me.who]?.n || ''}の声を作っている。残り${redo.length || left().length}人`; if (s) s.textContent = say || bulkText(); if (b) b.textContent = bulk ? '止める' : '残りの声を作る' };
+    for (const w of mine) { if (me.stop) break; me.who = w; show(); try { await makeVoice(w) } catch (e) { say = e.say || '途中で止まった。'; break } }
+    bulk = null; halt = say; lock?.release().catch(() => { }); show(); A.toast(say || (me.stop ? '途中で止めた。続きから作れる。' : Array.isArray(list) ? '女性の声を作り直した。' : '全員の声ができた。')); if (A.idle()) A.draw();
   }
 
 
@@ -336,8 +358,8 @@ window.PWA = (() => {
     } catch { A.toast('このファイルは戻せない。サシで書き出したものを選ぶ。') }
   }
   const banner = () => IOS && !installed ? `<div class="inst"><b>先に、ホーム画面へ入れる</b><ol class="steps"><li>Safariの共有ボタンを押す(見えないときは右下の「…」の中)</li><li>「ホーム画面に追加」を選び、「追加」を押す(見えないときは「その他」の中)</li><li>ホーム画面のアイコンから開く</li></ol><p>ここで付けた記録とキーは、入れたアプリに引き継がれない。</p></div>`
-    : !secret ? `<button class="resume" data-pwa="key" style="padding-top:calc(12px + env(safe-area-inset-top))"><span>AIをつなぐと、対戦できる</span><span>つなぐ</span></button>` : human() && !Object.keys(made).length ? `<button class="resume" data-pwa="set" style="padding-top:calc(12px + env(safe-area-inset-top))"><span>顔と性格に合わせた声を作れる</span><span>作る</span></button>` : '';
-  document.addEventListener('click', e => { const b = e.target.closest('[data-pwa]'); if (!b) return; ({ vhear: () => hearWho(b), vmake: () => shape(b), vtweak: () => shape(b, TWEAK[b.dataset.k][1]), vback() { const w = b.closest('.vb').dataset.who, m = made[w]; made[w] = { id: m.prev, prev: m.id }; LS.set('made', made); redraw(w, '前の声に戻した。') }, vall: makeAll, hear: () => hearIt(b), swap() { LS.set('voice', human() ? 'phone' : 'gemini'); settings() }, set: settings, key: () => setup(), connect: () => connect(b), test: () => test(b), save: backup, load: () => document.getElementById('bk').click(), forget() { secret = ''; try { localStorage.removeItem(KEY) } catch { } settings(); A.draw() } })[b.dataset.pwa]?.() });
+    : !secret ? `<button class="resume" data-pwa="key" style="padding-top:calc(12px + env(safe-area-inset-top))"><span>AIをつなぐと、対戦できる</span><span>つなぐ</span></button>` : human() && redo.length ? `<div class="resume" style="padding-top:calc(12px + env(safe-area-inset-top));cursor:default"><span id="rb" role="status">${halt ? `女性の声は残り${redo.length}人。${halt}` : `女性の声を作り直す。残り${redo.length}人`}</span></div>` : human() && !Object.keys(made).length ? `<button class="resume" data-pwa="set" style="padding-top:calc(12px + env(safe-area-inset-top))"><span>顔と性格に合わせた声を作れる</span><span>作る</span></button>` : '';
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pwa]'); if (!b) return; ({ vhear: () => hearWho(b), vmake: () => shape(b), vtweak: () => shape(b, TWEAK[b.dataset.k][1]), vback() { const w = b.closest('.vb').dataset.who, m = made[w]; made[w] = { id: m.prev, prev: m.id, v: m.v }; LS.set('made', made); redraw(w, '前の声に戻した。') }, vall: () => makeAll(), hear: () => hearIt(b), swap() { LS.set('voice', human() ? 'phone' : 'gemini'); settings() }, set: settings, key: () => setup(), connect: () => connect(b), test: () => test(b), save: backup, load: () => document.getElementById('bk').click(), forget() { secret = ''; try { localStorage.removeItem(KEY) } catch { } settings(); A.draw() } })[b.dataset.pwa]?.() });
 
   window.claude = { use: async n => ({ sample, dictation: mic })[n] || null };
   if ('serviceWorker' in navigator) {
@@ -345,5 +367,5 @@ window.PWA = (() => {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && A?.idle()) location.reload() });
   }
   if (secret && Date.now() - LS.get('modelsAt', 0) > 864e5) models().catch(() => { });
-  return { key: () => secret, setup, banner, voiceBox, attach(a) { A = a; Vox.human = voice } };
+  return { key: () => secret, setup, banner, voiceBox, attach(a) { A = a; Vox.human = voice; if (redo.length && secret && human()) setTimeout(() => { if (A.idle() && !bulk) makeAll([...redo]) }, 2500) } };
 })();

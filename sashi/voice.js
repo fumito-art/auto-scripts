@@ -41,7 +41,7 @@ const Vox = (() => {
   // iPhoneは、最初の1回をタップの中で鳴らしておかないと後から声が出ない
   function unlock() { V.human?.unlock(); if (open || !syn) return; open = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; syn.speak(u) }
   function stop() { run++; V.human?.stop(); try { syn?.cancel() } catch { } if (tts?.active()) tts.stop().catch(() => { }); done?.() }
-  const KIND = { kumagai: 'buttery', fujiwara: 'buttery', okochi: 'buttery', saeki: 'buttery', kanzaki: 'glassy', takase: 'glassy', kujo: 'glassy' };
+  const KIND = { kumagai: 'buttery', fujiwara: 'buttery', okochi: 'buttery', saeki: 'buttery' };
   // Claudeの声。聞き取り中は断られるので、そのときは端末の声に替える
   const claude = (t, o) => new Promise(r => {
     let began = false; const late = setTimeout(() => { if (!began) { tts.stop().catch(() => { }); r(false) } }, 6000);
