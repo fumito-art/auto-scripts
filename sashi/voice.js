@@ -45,22 +45,23 @@ const Vox = (() => {
   // Claudeの声。聞き取り中は断られるので、そのときは端末の声に替える
   const claude = (t, o) => new Promise(r => {
     let began = false; const late = setTimeout(() => { if (!began) { tts.stop().catch(() => { }); r(false) } }, 6000);
-    tts.onState?.(e => { if (e.state === 'speaking') began = true });
+    tts.onState?.(e => { if (e.state === 'speaking' && !began) { began = true; o.start() } });
     tts.speak(t, { voice: KIND[o.who] || (o.male ? 'rounded' : 'airy'), rate: Math.min(1.2, Math.max(.85, o.rate || 1)) }).then(() => r(true), () => r(began)).finally(() => clearTimeout(late));
   });
-  function speak(text, male, tone = [1, 1.08], who, mood) {
+  // phase: 'load'=声を用意している / 'play'=鳴り始めた
+  function speak(text, male, tone = [1, 1.08], who, mood, phase = () => { }) {
     stop(); const me = ++run, t = text.replace(/[\s　]*…+/g, '、').replace(/(^|[?!？！。])、/g, '$1');
-    V.talking = true;
+    V.talking = true; V.human?.loud?.(true); phase('load');
     return new Promise(res => {
-      let began = false, timer; done = () => { clearTimeout(timer); if (!done) return; done = null; V.talking = false; V.quietAt = Date.now() + 500; res() };
+      let began = false, timer; done = () => { clearTimeout(timer); if (!done) return; done = null; V.talking = false; V.quietAt = Date.now() + 500; V.human?.loud?.(false); res() };
       const end = () => { if (me === run) done?.() };
       const human = V.human ? V.human.speak : tts ? claude : null;
-      if (human) human(text, { male, who, mood, rate: tone[1] }).then(ok => { if (me === run) ok ? end() : phone() }, () => me === run && phone()); else phone();
+      if (human) human(text, { male, who, mood, rate: tone[1], start: () => me === run && phase('play') }).then(ok => { if (me === run) ok ? end() : phone() }, () => me === run && phone()); else phone();
       function phone() {
       if (!syn) return end();
       const vs = syn.getVoices().filter(v => /^ja/i.test(v.lang)), v = vs.find(v => (male ? /otoya|hattori|keita|ichiro|daichi/i : /kyoko|o-?ren|nanami|haruka|ayumi|sayaka/i).test(v.name));
       const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; if (v || vs[0]) u.voice = v || vs[0]; u.pitch = tone[0] * (male && !v ? .65 : 1); u.rate = tone[1];
-      u.onstart = () => { if (me !== run) return; began = true; clearTimeout(timer); timer = setTimeout(end, t.length * 260 + 3500) }; u.onend = end; u.onerror = end;
+      u.onstart = () => { if (me !== run) return; began = true; phase('play'); clearTimeout(timer); timer = setTimeout(end, t.length * 260 + 3500) }; u.onend = end; u.onerror = end;
       syn.speak(u); timer = setTimeout(() => began || end(), 4000);
       }
     });

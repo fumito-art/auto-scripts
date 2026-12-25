@@ -49,12 +49,12 @@ const rank = () => { const x = xpAll(); let r = RANKS[0], n = null; for (const k
 function streak() { const set = new Set(logs().map(l => day(new Date(l.at)))); const d = new Date(); if (!set.has(day(d))) d.setDate(d.getDate() - 1); let n = 0; while (set.has(day(d))) { n++; d.setDate(d.getDate() - 1) } return n }
 const grade = n => n >= 90 ? 'S' : n >= 78 ? 'A' : n >= 62 ? 'B' : n >= 45 ? 'C' : 'D';
 const best = mid => { const t = logs().filter(l => l.t === 'm' && l.mid === mid).map(l => l.total || 0); return t.length ? grade(Math.max(...t)) : '' };
-const won = mid => logs().some(l => l.mid === mid && l.win);
 const findM = id => MISSIONS.find(m => m.id === id) || customs().find(m => m.id === id);
 function order() {
   const seed = [...day()].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7), h = s => [...s].reduce((a, c) => a * 33 + c.charCodeAt(0) >>> 0, seed) % 997;
   const x = Object.fromEntries(SKILLS.map(s => [s.id, xpOf(s.id)]));
-  return MISSIONS.map(m => ({ m, k: (won(m.id) ? 1e6 : 0) + m.lv * 300 + x[m.s] * 2 + h(m.id) / 10 })).sort((a, b) => a.k - b.k).map(o => o.m);
+  const w = new Set(logs().filter(l => l.win).map(l => l.mid));
+  return MISSIONS.map(m => ({ m, k: (w.has(m.id) ? 1e6 : 0) + m.lv * 300 + x[m.s] * 2 + h(m.id) / 10 })).sort((a, b) => a.k - b.k).map(o => o.m);
 }
 
 /* ---------- Claude ---------- */
@@ -66,15 +66,26 @@ async function needAI() { if (window.PWA && !PWA.key()) { PWA.setup(); return nu
 
 /* ---------- 画面の土台 ---------- */
 let view = 'home', pickN = 0, curSkill = null, toastT;
-function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 4200) }
+const toastEl = $('#toast'); // 開いているシートは一番手前に出るので、知らせもその中に移す
+function toast(t) { const e = toastEl; (sheet.open ? sheet : document.body).append(e); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 4200) }
 const V = {};
 function go(v) { view = v; draw(); scrollTo(0, 0) }
 function draw() { $('#views').innerHTML = V[view](); $$('nav button').forEach(b => b.dataset.v === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); if (view === 'record') radar() }
-const mRow = m => `<button data-brief="${esc(m.id)}"><img src="img/${CAST[m.c] ? m.c : 'kuroda'}-s.jpg" alt="" width="72" height="72"><span><b>${esc(m.t)}</b><span class="small">${esc(m.who || CAST[m.c]?.n)}${kind(m) ? ' / ' + esc(kind(m)) : ''}${lvDots(m.lv)}</span></span><span class="grade">${best(m.id)}</span></button>`;
+const thumb = (c, i = 0) => `<img src="img/${CAST[c] ? c : 'kuroda'}-t${i}.jpg" alt="" width="72" height="72" loading="lazy">`;
+const mRow = (m, own) => `<button data-brief="${esc(m.id)}">${thumb(m.c, m.f || 0)}<span><b>${esc(m.t)}</b><span class="small">${own === true ? skill(m.s).n : esc(m.who || CAST[m.c]?.n) + ' / ' + skill(m.s).n}${lvDots(m.lv)}</span></span><span class="grade">${best(m.id)}</span></button>`;
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>';
+/* 顔写真の枠。顔のある中央には何も重ねない */
+const shot = (c, i, o = {}) => `<div class="shot"${o.focus ? ' tabindex="-1" autofocus' : ''}><img src="${pic(c, i)}" alt="${esc(o.alt || CAST[c]?.n)}の写真">${o.cap ? `<p class="cap">${o.cap}</p>` : ''}${o.hear ? `<button class="hear" data-hear="${esc(o.hear)}">${SPK}<span>${o.say || '声を聞く'}</span></button>` : ''}</div>`;
+/* 声を鳴らすボタン。準備中・再生中・もう一度、を文字で見せる */
+let hearing = null;
+function hearOn(b, t, c, mood = 0) {
+  if (hearing?.b === b) return Vox.stop(); const w = $('span', b), was = b.dataset.was ||= w.textContent, me = hearing = { b }, mic = Ear.on; Vox.unlock(); if (mic) Ear.hold?.(true, true);
+  Vox.speak(t, CAST[c]?.g === 'm', CAST[c]?.v, c, mood, p => { if (hearing === me) { w.textContent = p === 'load' ? '声を用意している' : '止める'; b.classList.toggle('on', p !== 'load') } }).then(() => { if (hearing === me) hearing = null; w.textContent = was; b.classList.remove('on'); if (mic && !Vox.talking && !busy) Ear.hold?.(false); if ($('#cap')) micUI() });
+}
 
 V.home = () => {
   const o = order(), m = o[pickN % o.length], c = CAST[m.c], k = skill(m.s), t = day(), td = logs().filter(l => day(new Date(l.at)) === t);
-  const les = td.some(l => l.t === 'l'), bat = td.some(l => l.t === 'm'), sk = curSkill || m.s;
+  const les = td.some(l => l.t === 'l'), bat = td.some(l => l.t === 'm'), sk = curSkill || 'zatsudan';
   return `${window.PWA?.banner() || ''}${G && !G.judged ? `<button class="resume" data-resume style="padding-top:calc(12px + env(safe-area-inset-top))"><span>途中の対戦「${esc(G.m.t)}」</span><span>続ける</span></button>` : ''}
   <div class="hero"><img src="${pic(m.c, m.f)}" alt="${esc(c.n)}の写真">
    <div class="top"><span class="logo">サシ</span><span class="rank">${rank().name}</span></div>
@@ -82,16 +93,19 @@ V.home = () => {
     <p class="goal"><b>目標</b>${esc(m.goal)}</p>
     <div class="row"><button class="go" data-start="${m.id}">席につく</button><button class="sub" data-next>別の相手</button></div></div></div>
   <div class="quota"><button class="${les ? '' : 'off'}" data-lesson-next><b>${les ? '済' : '未'}</b>今日のレッスン</button><button class="${bat ? '' : 'off'}" data-start="${m.id}"><b>${bat ? '済' : '未'}</b>今日の対戦</button><div class="${streak() ? '' : 'off'}"><b>${streak()}日</b>連続</div></div>
-  <section><div class="wrap"><h2>相手を選ぶ</h2><p class="small">仕事の会話を練習する、架空の相手</p></div><div class="scroll cast">${PEOPLE.map(id => [id, CAST[id]]).map(([id, p]) => `<button data-cast="${id}"><img src="${pic(id)}" alt="" loading="lazy" width="148" height="196"><em>${p.k}</em><span>${p.n}<small>${p.r}</small></span></button>`).join('')}</div></section>
+  <section><div class="wrap"><h2>相手を選ぶ</h2><p class="small">仕事の会話を練習する、架空の相手</p></div><div class="scroll cast">${PEOPLE.map(id => [id, CAST[id]]).map(([id, p]) => `<button data-cast="${id}"><img src="${pic(id)}" alt="" loading="lazy" width="148" height="196"><em>${p.k}</em><span>${p.n}<small>${p.r}</small><small class="cnt">特訓${MISSIONS.filter(x => x.c === id).length}本${doneOf(id) ? ` / 達成${doneOf(id)}` : ''}</small></span></button>`).join('')}</div></section>
   <section id="bySkill"><div class="wrap"><h2>力で選ぶ</h2></div><div class="scroll chips">${SKILLS.map(s => `<button data-skill="${s.id}" aria-pressed="${s.id === sk}">${s.n}</button>`).join('')}</div>
-   <div class="wrap list" id="mlist">${MISSIONS.filter(x => x.s === sk).map(mRow).join('')}</div></section>`;
+   <div class="wrap" id="mlist">${bySkill(sk)}</div></section>`;
 };
+const doneOf = c => { const w = new Set(logs().filter(l => l.win).map(l => l.mid)); return MISSIONS.filter(m => m.c === c && w.has(m.id)).length };
+/* 力ごとの一覧。まだ勝っていないものから6本だけ見せ、残りは開いて見る */
+const bySkill = (sk, all) => { const w = new Set(logs().filter(l => l.win).map(l => l.mid)), n = {}, l = order().filter(x => x.s === sk).map(m => [m, (w.has(m.id) ? 100 : 0) + (n[m.c] = (n[m.c] || 0) + 1)]).sort((a, b) => a[1] - b[1]).map(x => x[0]); return `<p class="small">${skill(sk).d}</p><div class="list">${(all ? l : l.slice(0, 6)).map(m => mRow(m)).join('')}</div>${all || l.length <= 6 ? '' : `<button class="sub more" data-more="${sk}">${l.length}本すべて見る</button>`}` };
 
 V.lesson = () => {
   const done = new Set(logs().filter(l => l.t === 'l' && l.ok).map(l => l.lid));
   return `<div class="wrap page"><h1>レッスン</h1><p>1本1分。技を一つ覚えて、15秒で即答する。</p><p class="small">${done.size} / ${LESSONS.length} 本を習得</p>
   <p style="margin-top:16px"><button class="go" data-lesson-next>次の1本</button></p>
-  <div class="less">${SKILLS.map(s => `<section><h2>${s.n}</h2><p class="small">${s.d}</p>${LESSONS.filter(l => l.s === s.id).map(l => `<button class="${done.has(l.id) ? 'done' : ''}" data-lesson="${l.id}"><span>${esc(l.t)}</span><span>${done.has(l.id) ? '習得' : '未習得'}</span></button>`).join('')}</section>`).join('')}</div></div>`;
+  <div class="less">${SKILLS.map(s => `<section><h2>${s.n}</h2><p class="small">${s.d}</p>${LESSONS.filter(l => l.s === s.id).map(l => `<button class="${done.has(l.id) ? 'done' : ''}" data-lesson="${l.id}">${thumb(...LP[l.id])}<span>${esc(l.t)}</span><span>${done.has(l.id) ? '習得' : '未習得'}</span></button>`).join('')}</section>`).join('')}</div></div>`;
 };
 
 V.mine = () => `<div class="wrap page"><h1>自分の案件</h1><p>これから本当に起きる会話を、先に一度やっておく。</p>
@@ -108,33 +122,54 @@ V.record = () => {
   const ms = logs().filter(l => l.t === 'm'), r = rank(), x = xpAll(), last = ms.slice(-10);
   const av = AXES.map((a, i) => last.length ? Math.round(last.reduce((n, l) => n + (l.axes?.[i] || 0), 0) / last.length) : 0);
   return `<div class="wrap page"><h1>成績</h1><div class="big"><div><b>${r.name}</b><p class="small">${r.next ? `あと${r.next[0] - x}点で「${r.next[1]}」` : '最高位に到達'}</p></div>${window.PWA ? '<button class="sub" data-pwa="set">設定</button>' : '<claude-share></claude-share>'}</div>
-  <svg id="radar" role="img" aria-label="8つの力のレベル"></svg>
+  <svg id="radar" role="img" aria-label="${SKILLS.length}つの力のレベル"></svg>
   <div class="sk">${SKILLS.map(s => { const v = xpOf(s.id); return `<div><span>${s.n}</span><i><u style="width:${lvPct(v)}%"></u></i><b>Lv${lvOf(v)}</b></div>` }).join('')}</div>
   <section><h2>会話の癖</h2>${last.length ? `<p class="small" style="margin-bottom:12px">直近${last.length}戦の平均。一番低い「${AXES[av.indexOf(Math.min(...av))]}」から直す。</p>${axes(av)}` : '<p>対戦を1回終えると、ここに5つの癖が出る。</p>'}</section>
   <section><h2>対戦の記録</h2>${ms.length ? `<div class="list">${ms.slice(-40).reverse().map(l => `<button data-report="${esc(l.id)}"><img src="img/${CAST[l.c] ? l.c : 'kuroda'}-s.jpg" alt="" width="72" height="72" loading="lazy"><span><b>${esc(l.title)}</b><span class="small">${new Date(l.at).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' })} ${esc(OUT[l.over]?.[0] || '')}</span></span><span class="grade">${grade(l.total)}</span></button>`).join('')}</div>` : '<p>まだ記録がない。最初の相手と話してみる。</p>'}</section></div>`;
 };
 const axes = a => `<div class="ax">${AXES.map((n, i) => `<span>${n}</span><i><u style="width:${clamp(a?.[i], 0, 100)}%"></u></i><b>${clamp(a?.[i], 0, 100)}</b>`).join('')}</div>`;
 function radar() {
-  const s = $('#radar'); if (!s) return; const w = s.clientWidth, h = 300, cx = w / 2, cy = 150, R = Math.min(w / 2 - 74, 108), lv = SKILLS.map(k => lvOf(xpOf(k.id)) + lvPct(xpOf(k.id)) / 100), top = Math.max(5, Math.ceil(Math.max(...lv)));
-  const p = (i, r) => { const a = -Math.PI / 2 + i * Math.PI / 4; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r] }, poly = f => SKILLS.map((_, i) => p(i, f(i)).map(n => n.toFixed(1)).join()).join(' ');
+  const STEP = Math.PI * 2 / SKILLS.length, s = $('#radar'); if (!s) return; const w = s.clientWidth, h = 300, cx = w / 2, cy = 150, R = Math.min(w / 2 - 74, 108), lv = SKILLS.map(k => lvOf(xpOf(k.id)) + lvPct(xpOf(k.id)) / 100), top = Math.max(5, Math.ceil(Math.max(...lv)));
+  const p = (i, r) => { const a = -Math.PI / 2 + i * STEP; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r] }, poly = f => SKILLS.map((_, i) => p(i, f(i)).map(n => n.toFixed(1)).join()).join(' ');
   s.setAttribute('viewBox', `0 0 ${w} ${h}`);
   s.innerHTML = [1, .66, .33].map((f, i) => `<polygon points="${poly(() => R * f)}" fill="${i ? 'none' : 'var(--mid)'}" stroke="var(--line)"/>`).join('') + `<polygon points="${poly(i => Math.max(5, R * lv[i] / top))}" fill="var(--hit)" fill-opacity=".85"/>` +
-    SKILLS.map((k, i) => { const [x, y] = p(i, R + 16), c = Math.cos(-Math.PI / 2 + i * Math.PI / 4); return `<text x="${x}" y="${y + 5}" text-anchor="${Math.abs(c) < .1 ? 'middle' : c > 0 ? 'start' : 'end'}">${k.n === 'リーダーシップ' ? '統率' : k.n.replace('力', '')}</text>` }).join('');
+    SKILLS.map((k, i) => { const [x, y] = p(i, R + 16), c = Math.cos(-Math.PI / 2 + i * STEP); return `<text x="${x}" y="${y + 5}" text-anchor="${Math.abs(c) < .1 ? 'middle' : c > 0 ? 'start' : 'end'}">${k.n === 'リーダーシップ' ? '統率' : k.n.replace('力', '')}</text>` }).join('');
 }
 addEventListener('resize', () => { if (view === 'record') radar() });
 
 /* ---------- 対戦前の説明 ---------- */
 const sheet = $('#sheet');
-function open(html) { sheet.innerHTML = html; if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0 }
+function open(html, head = '', foot = '') { if (hearing && sheet.contains(hearing.b)) Vox.stop(); sheet.contains(toastEl) && document.body.append(toastEl); sheet.innerHTML = head + `<div class="sc">${html}</div>` + (foot ? `<div class="ft">${foot}</div>` : ''); if (!sheet.open) sheet.showModal(); const c = $('.sc', sheet); c.scrollTop = 0; if (c.contains(document.activeElement) && head) document.activeElement.blur() }
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close() });
+sheet.addEventListener('close', () => { document.body.append(toastEl); if (hearing && sheet.contains(hearing.b)) Vox.stop() });
 function brief(m) {
-  open(`<img src="${pic(m.c)}" alt="${esc(m.who || CAST[m.c]?.n)}の写真"><div class="in"><p class="small">${skill(m.s).n}${lvDots(m.lv)}</p><h2>${esc(m.t)}</h2>
-  <dl><dt>相手</dt><dd>${esc(m.who || CAST[m.c].n + ' / ' + CAST[m.c].r)}</dd>${kind(m) ? `<dt>性格</dt><dd>${esc(kind(m))}</dd>` : ''}<dt>場面</dt><dd>${esc(m.scene)}</dd><dt>あなた</dt><dd>${esc(m.me)}</dd><dt>目標</dt><dd><b>${esc(m.goal)}</b></dd><dt>手がかり</dt><dd>${esc(m.tip || CAST[m.c]?.tip)}。本音が三つ隠れている</dd></dl>
-  <div class="row"><button class="go" data-start="${esc(m.id)}">席につく</button><button class="sub" data-voice="${esc(m.id)}">ChatGPT・Geminiで</button>${m.t && String(m.id).startsWith('c-') ? `<button class="sub" data-del="${esc(m.id)}">消す</button>` : ''}<button class="sub" data-x>閉じる</button></div></div>`);
+  open(`<div class="in"><p class="small">${skill(m.s).n}${lvDots(m.lv)}</p><h2>${esc(m.t)}</h2>
+  <dl><dt>場面</dt><dd>${esc(m.scene)}</dd><dt>あなた</dt><dd>${esc(m.me)}</dd><dt>目標</dt><dd><b>${esc(m.goal)}</b></dd><dt>最初の一言</dt><dd>「${esc(m.open)}」</dd><dt>手がかり</dt><dd>${esc(m.tip || CAST[m.c]?.tip)}</dd></dl>
+  <p class="small">相手は、口に出していない本音を三つ持っている。質問や共感で聞き出すほど、目標に近づく。</p>
+  <div class="row" style="margin-top:14px"><button class="sub" data-voice="${esc(m.id)}">ChatGPT・Geminiで</button>${m.t && String(m.id).startsWith('c-') ? `<button class="sub" data-del="${esc(m.id)}">消す</button>` : ''}</div></div>`,
+  shot(m.c, m.f || 0, { focus: 1, alt: m.who || CAST[m.c]?.n, hear: m.id, cap: `<b>${esc(m.who || CAST[m.c].n)}</b>${kind(m) ? ` <em class="kind">${esc(kind(m))}</em>` : ''}` }),
+  `<button class="sub" data-x>閉じる</button><button class="go" data-start="${esc(m.id)}">席につく</button>`);
 }
+/* 人の画面。特訓20本を種類で絞れる */
+const GROUP = { all: ['すべて'], zatsudan: ['雑談', 'zatsudan'], futokoro: ['懐に入る', 'futokoro'], renai: ['初対面', 'renai'], work: ['仕事'] };
+let who = '', pick = 'all';
+const inGroup = m => pick === 'all' || (pick === 'work' ? !['zatsudan', 'futokoro', 'renai'].includes(m.s) : m.s === pick);
+function pickList(k) { pick = k; $$('[data-pick]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pick === k)); const w = new Set(logs().filter(l => l.win).map(l => l.mid)); $('#plist').innerHTML = MISSIONS.filter(m => m.c === who && inGroup(m)).sort((a, b) => w.has(a.id) - w.has(b.id) || a.lv - b.lv).map(m => mRow(m, true)).join('') }
+/* 人を選んだときに話す一言。同じ言葉なので、二度目からは保存した声が出る */
+const HELLO = { kuroda: '黒田です。要点から伺いましょう。', kumagai: '熊谷だ。言いたいことがあるなら、はっきり言え!', fujiwara: '……藤原だ。話があるなら、聞く。', ichinose: '一ノ瀬です。面白い話、持ってきました?', tadokoro: '田所です。あの……よろしくお願いします。', saeki: '佐伯です。まあ、楽にしてください。', okochi: '大河内です。今日は、ゆっくり話そうじゃないか。', mizuno: '水野と申します。あの……よろしくお願いいたします。', kanzaki: '神崎です。手加減は、しませんので。', sakuraba: '桜庭です! 今日は、たくさん聞かせてくださいね。', takase: '高瀬です。結論から、お話しください。', shiraishi: '白石です。急がずに、始めましょう。', kujo: '九条と申します。お時間に見合うお話を、期待しております。' };
 function castSheet(id) {
-  const c = CAST[id];
-  open(`<img src="${pic(id, CAST[id].face ?? 1)}" alt="${esc(c.n)}の写真"><div class="in"><h2>${c.n}</h2><p class="small">${c.r}</p><p style="margin-top:10px"><em class="kind">${c.k}</em></p><p style="margin-top:10px">${c.p}</p>${window.PWA?.voiceBox(id) || ''}<div class="list">${MISSIONS.filter(m => m.c === id).map(mRow).join('')}</div><p style="margin-top:16px"><button class="sub" data-x>閉じる</button></p></div>`);
+  const c = CAST[id], n = doneOf(id), all = MISSIONS.filter(m => m.c === id); who = id; pick = 'all';
+  open(`<div class="in"><p>${c.p}</p>${window.PWA ? '<button class="lnk" data-pwa="vcheck">声が出ないときは</button>' : ''}<h3 class="sh">特訓 ${all.length}本 <span class="small">達成 ${n}</span></h3>
+  <div class="scroll chips pk">${Object.entries(GROUP).map(([k, g]) => { pick = k; const q = all.filter(inGroup).length; return `<button data-pick="${k}" aria-pressed="${k === 'all'}">${g[0]} ${q}</button>` }).join('')}</div><div class="list" id="plist"></div>${window.PWA?.voiceBox(id) || ''}</div>`,
+  shot(id, c.face ?? 1, { focus: 1, hear: id, cap: `<b>${c.n}</b> <em class="kind">${c.k}</em><small>${c.r}</small>` }), `<button class="sub" data-x>閉じる</button><button class="go" data-start="${order().find(m => m.c === id).id}">おすすめで始める</button>`);
+  pickList('all'); if (prefs.voice) hearOn($('.hear', sheet), HELLO[id], id, c.face ?? 1);
+}
+/* 本音とは何か、どう聞き出すか */
+const HOW = [['きっかけを聞く', 'そう思われたのは、いつ頃からですか'], ['気持ちを言葉にする', 'それは、気が重いですね'], ['自分の話を先に出す', '実は私も、同じ所でつまずきました']];
+function secrets() {
+  const g = G; open(`<div class="in"><h2>隠れた本音 ${g.truths.length} / 3</h2><p style="margin-top:10px">相手は、口に出していない事情を三つ持っている。質問や共感で踏み込むと、一つずつ話してくれる。</p><p style="margin-top:8px">聞き出すと信頼が上がりやすく、経験値も10ずつ増える。</p>
+  <ul class="tru" style="margin-top:12px">${[0, 1, 2].map(i => g.truths.includes(i) ? `<li><b>聞き出した</b>${esc(g.m.truths[i])}</li>` : `<li class="no"><b>まだ</b>${HOW[i][0]}<br>例:「${HOW[i][1]}」</li>`).join('')}</ul></div>`, '',
+  `<button class="sub" data-x>戻る</button>${g.hints && !g.over ? `<button class="go" data-usehint>ヒントを見る 残り${g.hints}</button>` : ''}`);
 }
 const voicePrompt = m => `これから声で会話の練習をします。あなたは次の人物を演じる相手役です。解説や助言はせず、最後まで役のまま、話し言葉で短く(1〜3文)返してください。
 
@@ -159,6 +194,8 @@ function voiceSheet(m) {
 }
 
 /* ---------- 対戦 ---------- */
+/* 全画面を開いている間は、後ろの画面を消す。残すと、キーボードを出したときに下から見えて位置もずれる */
+let back = 0; const cover = () => { if (!document.body.classList.contains('cov')) back = scrollY; document.body.classList.add('cov'); scrollTo(0, 0) }, uncover = () => document.body.classList.remove('cov');
 let busy = false, ctl = null;
 const saveG = () => ls.set('game', G);
 const rules = m => `あなたは会話練習ゲームの登場人物を演じる俳優です。プレイヤーの会話力を鍛えるため、現実の人間らしく反応してください。
@@ -205,23 +242,27 @@ const OUT = { win: ['目標達成', '相手の心を動かした'], walk: ['席�
 const inPlay = on => { try { on ? sessionStorage.setItem('sashi-in', 1) : sessionStorage.removeItem('sashi-in') } catch { } };
 const wasIn = () => { try { return sessionStorage.getItem('sashi-in') } catch { } };
 function playView() {
-  document.body.style.overflow = 'hidden'; inPlay(true); clearBuf();
+  cover(); inPlay(true); clearBuf();
   const m = G.m, name = m.who || CAST[m.c].n;
   $('#over').innerHTML = `<div class="play"><div class="stage">${[0, 1, 2, 3].map(i => `<img src="${pic(m.c, i)}" alt="${i ? '' : esc(name)}" class="${i === G.mood ? 'on' : ''}">`).join('')}
-   <div class="hud"><button data-leave>退席</button><button data-info>目標</button><button data-speak aria-pressed="${!!prefs.voice}">相手の声 ${prefs.voice ? '入' : '切'}</button><span class="left" id="left"></span></div>
-   <div class="foot"><div><p class="pr">${esc(skill(m.s)?.n || '会話')}の練習 / 相手は架空の人物</p><div class="nm">${esc(name)}${kind(m) ? ` <em class="kind">${esc(kind(m))}</em>` : ''}</div><div class="act" id="act"></div></div><div class="tr" id="tr"><span>信頼</span><b id="tv"></b></div><div class="bar"><i id="tb"></i></div><ul class="secrets" id="sec"></ul></div></div>
+   <button class="pill lt" data-leave>退席</button><span class="pill rt" id="left"></span><p class="pr">架空の相手と練習中</p><button class="pill rb" data-speak aria-pressed="${!!prefs.voice}">${SPK}<span>声 ${prefs.voice ? '入' : '切'}</span></button></div>
+   <div class="info"><div class="wh"><div><b class="nm">${esc(name)}</b>${kind(m) ? `<em class="kind">${esc(kind(m))}</em>` : ''}<span class="act" id="act"></span></div><div class="tr" id="tr"><span>信頼</span><b id="tv"></b></div></div><div class="bar"><i id="tb"></i></div>
+    <button class="aim" data-info><b>目標</b><span>${esc(m.goal)}</span></button><button class="aim sec" data-secrets id="sec"></button></div>
    <div class="log" id="log" role="log" aria-live="polite"></div><div class="say" id="say"></div></div>`;
-  const log = $('#log'); log.innerHTML = `<p class="sys">${esc(m.scene)}<br>目標: ${esc(m.goal)}</p>`;
-  G.msgs.forEach(bubble); hud(); composer(); vh();
+  const log = $('#log'); log.innerHTML = `<p class="sys">${esc(m.scene)}<br>あなたは、${esc(m.me)}。</p>${logs().filter(l => l.t === 'm').length < 2 ? '<p class="sys how1">信頼を60以上にして、目標を言わせれば勝ち。</p>' : ''}`;
+  G.msgs.forEach(bubble); hud(); composer(); vh(); log.scrollTop = log.scrollHeight;
 }
 function bubble(x) {
-  const log = $('#log'); if (!log) return; const b = document.createElement('div'); b.className = 'b ' + (x.me ? 'me' : 'you'); b.textContent = x.t; log.append(b);
+  const log = $('#log'); if (!log) return; const b = document.createElement('div'); b.className = 'b ' + (x.me ? 'me' : 'you'); b.tx = document.createElement('p'); b.tx.textContent = x.t; b.append(b.tx); if (!x.me && G.msgs.includes(x)) replay(b, G.msgs.indexOf(x)); log.append(b);
   if (x.coach && prefs.coach) { const c = document.createElement('p'); c.className = 'tip'; c.textContent = '耳打ち: ' + x.coach; log.append(c) }
   log.scrollTop = log.scrollHeight; return b;
 }
+/* 最後まで送る。返事が画面に入り切らないときは、返事の頭をそろえる */
+const tail = b => { const l = $('#log'); if (l) { l.scrollTop = l.scrollHeight; const d = b.getBoundingClientRect().top - l.getBoundingClientRect().top - 10; if (d < 0) l.scrollTop += d } };
+const replay = (b, i) => b.insertAdjacentHTML('beforeend', `<button class="re" data-say="${i}">${SPK}<span>${prefs.voice ? 'もう一度聞く' : '声を聞く'}</span></button>`);
 function hud(d) {
-  $('#left').textContent = `残り${G.left}回`; $('#act').textContent = G.act || ''; $('#tv').textContent = G.trust; $('#tb').style.width = G.trust + '%';
-  $('#sec').innerHTML = [0, 1, 2].map(i => `<li class="${G.truths.includes(i) ? 'on' : ''}"><span>${G.truths.includes(i) ? esc(G.m.truths[i]) : '本音'}</span></li>`).join('');
+  $('#left').textContent = `あと${G.left}回`; $('#act').textContent = G.act || ''; $('#tv').textContent = G.trust; $('#tb').style.width = G.trust + '%';
+  const nt = G.truths.length; $('#sec').innerHTML = `<b>隠れた本音 ${nt}/3</b><span>${nt ? esc(G.m.truths[G.truths.at(-1)]) : '質問や共感で聞き出す'}</span><i class="pips" aria-hidden="true">${[0, 1, 2].map(i => `<u class="${i < nt ? 'on' : ''}"></u>`).join('')}</i>`;
   $$('.stage img').forEach((e, i) => e.classList.toggle('on', i === G.mood));
   if (d) { const p = document.createElement('div'); p.className = 'pop'; p.textContent = (d > 0 ? '+' : '') + d; $('#tr').append(p); setTimeout(() => p.remove(), 1700) }
 }
@@ -230,10 +271,10 @@ const mode = () => prefs.mode || (Ear.kind === 'dict' || Ear.kind === 'sr' ? 'ta
 function composer() {
   const s = $('#say'); if (!s) return;
   if (G.over) { Ear.stop(); const o = OUT[G.over]; s.innerHTML = `<div class="end"><b>${o[0]}</b><span class="small">${o[1]}</span>${G.over === 'stop' ? '<button class="go" data-quit>閉じる</button>' : '<button class="go" data-judge>採点を見る</button>'}</div>`; return }
-  const talk = mode() === 'talk', real = talk && Ear.kind !== 'kb';
-  s.innerHTML = `<div class="hints" id="hs" hidden></div><div class="how"><div class="sw" role="group" aria-label="話し方"><button data-mode="talk" aria-pressed="${talk}">話す</button><button data-mode="type" aria-pressed="${!talk}">打つ</button></div><button type="button" class="hint" data-hint ${G.hints ? '' : 'disabled'}>ヒント 残り${G.hints}</button></div>` +
-    (real ? `<div class="mic"><p id="cap" aria-live="off"></p><div><button data-redo id="redo">消す</button><button class="dot" id="dot" data-mic aria-label="話す">${MIC}</button><button data-now id="now">送る</button></div></div>`
-      : `${talk ? '<p class="kbd">下の欄を押し、キーボードのマイクで話す</p>' : ''}<form id="sf"><textarea id="tx" rows="1" maxlength="400" placeholder="${talk ? 'ここを押して話す' : 'あなたの一言'}" aria-label="あなたの一言"></textarea><button class="send" id="sb">送る</button></form>`);
+  const talk = mode() === 'talk', real = talk && Ear.kind !== 'kb', hb = `<button type="button" class="hint" data-hint ${G.hints ? '' : 'disabled'}>ヒント 残り${G.hints}</button>`;
+  s.innerHTML = `<div class="hints" id="hs" hidden></div>` +
+    (real ? `<div class="mic"><p id="cap" aria-live="off"></p><div><span><button data-redo id="redo">消す</button><button data-mode="type" id="ty" aria-pressed="false">文字で打つ</button></span><button class="dot" id="dot" data-mic aria-label="話す">${MIC}</button><span><button data-now id="now">送る</button>${hb}</span></div></div>`
+      : `<div class="how">${talk ? '<p class="kbd">欄を押し、キーボードのマイクで話す</p>' : `<button data-mode="talk" class="sw">${MIC}声で話す</button>`}${hb}</div><form id="sf"><textarea id="tx" rows="1" maxlength="400" placeholder="${talk ? 'ここを押して話す' : 'あなたの一言'}" aria-label="あなたの一言"></textarea><button class="send" id="sb">送る</button></form>`);
   if (real) return micUI();
   const t = $('#tx'); t.value = G.draft || ''; grow(t);
   t.oninput = () => { G.draft = t.value; saveG(); grow(t) };
@@ -241,13 +282,13 @@ function composer() {
 }
 
 /* ---------- 声の会話: 話し終えて間があくと自動で送り、返事を聞いたらまた聞き取る ---------- */
-let buf = '', live = '', t1 = 0, t2 = 0, skip = 0, pause; // skip: この時刻までに続く語は捨てる(相手の声の回り込み、送信後の残り)
+let voicing = '', buf = '', live = '', t1 = 0, t2 = 0, skip = 0, pause; // skip: この時刻までに続く語は捨てる(相手の声の回り込み、送信後の残り)
 const deaf = () => busy || Vox.talking || Date.now() < Vox.quietAt;
 function micUI() {
   const cap = $('#cap'); if (!cap) return; const text = (buf + live).trim();
-  cap.textContent = text || (busy ? '相手が考えている' : Vox.talking ? '相手が話している' : Ear.note ? Ear.note() : Ear.on ? '聞いている。話し終えると自動で送る' : Ear.kind === 'wait' ? 'マイクを準備している' : 'マイクを押して話す');
+  cap.textContent = text || (busy ? '相手が考えている' : Vox.talking ? voicing === 'load' ? '相手の声を用意している' : '相手が話している' : Ear.note ? Ear.note() : Ear.on ? '聞いている。話し終えると自動で送る' : Ear.kind === 'wait' ? 'マイクを準備している' : 'マイクを押して話す');
   cap.className = text ? 'has' : ''; const d = $('#dot'), hear = Ear.on && !deaf(); d.classList.toggle('on', hear); d.setAttribute('aria-label', Ear.on ? 'マイクを止める' : '話す');
-  $('#redo').style.visibility = $('#now').style.visibility = (text || Ear.hearing?.()) && !busy ? 'visible' : 'hidden';
+  const has = !!(text || Ear.hearing?.()) && !busy; $('#redo').hidden = $('#now').hidden = !has; $('.mic [data-hint]').hidden = has; const ty = $('#ty'); ty.hidden = has && !text; ty.textContent = has ? '文字で直す' : '文字で打つ';
 }
 Ear.live = x => { if (deaf() || !G || G.over) { skip = x ? Date.now() + 3000 : 0; return micUI() } if (Date.now() < skip) { if (!x) skip = 0; return } if (x && !t1) t1 = Date.now(); if (x) t2 = Date.now(); live = x; micUI(); arm() };
 Ear.final = (x, ms) => { if (!x) return arm(300); if (deaf() || Date.now() < skip || !G || G.over) { skip = 0; return } if (!t1) t1 = Date.now() - (ms || 800); t2 = Date.now(); buf += x; live = ''; micUI(); arm(ms ? 700 : 0) };
@@ -265,8 +306,8 @@ function micTap() {
   if (!prefs.voiceSet) { prefs.voiceSet = prefs.voice = true; ls.set('prefs', prefs); voiceBtn() }
   Ear.start(); micUI();
 }
-const voiceBtn = () => { const b = $('[data-speak]'); if (b) { b.textContent = '相手の声 ' + (prefs.voice ? '入' : '切'); b.setAttribute('aria-pressed', !!prefs.voice) } };
-async function speak(t, c) { if (!prefs.voice) return Ear.hold?.(false); const p = Vox.speak(t, CAST[c]?.g === 'm', CAST[c]?.v, c, G?.mood || 0); micUI(); await p; if (!Vox.talking && !busy) Ear.hold?.(false); micUI() }
+const voiceBtn = () => { const b = $('[data-speak]'); if (b) { $('span', b).textContent = '声 ' + (prefs.voice ? '入' : '切'); b.setAttribute('aria-pressed', !!prefs.voice) } };
+async function speak(t, c) { if (!prefs.voice) return Ear.hold?.(false); const b = $$('.b.you [data-say]').at(-1), w = b && $('span', b), p = Vox.speak(t, CAST[c]?.g === 'm', CAST[c]?.v, c, G?.mood || 0, x => { voicing = x; if (w) { w.textContent = x === 'load' ? '声を用意している' : '止める'; b.classList.toggle('on', x !== 'load') } micUI() }), me = hearing = b ? { b } : null; micUI(); await p; voicing = ''; if (hearing === me) hearing = null; if (w) { w.textContent = 'もう一度聞く'; b.classList.remove('on') } if (!Vox.talking && !busy) Ear.hold?.(false); micUI() }
 const FILL = /(えーっ?と|えっと|えー|あのー|あの、|そのー|まあ、|なんか、)/g;
 const talkOf = g => { const x = g.msgs.filter(m => m.v && m.v.n >= 10 && m.v.ms > 1500); if (!x.length) return null; const n = x.reduce((a, m) => a + m.v.n, 0), ms = x.reduce((a, m) => a + m.v.ms, 0), f = {}; for (const m of g.msgs) if (m.v) for (const w of m.t.match(FILL) || []) { const k = w.replace('、', ''); f[k] = (f[k] || 0) + 1 } return { cpm: Math.round(n / ms * 60000 / 10) * 10, f } };
 const talkText = t => `1分あたり約${t.cpm}字。${t.cpm > 400 ? '速い。間を足す' : t.cpm < 200 ? 'ゆっくりめ。言い切りで締める' : '聞き取りやすい速さ'}。${Object.keys(t.f || {}).length ? '口ぐせ: ' + Object.entries(t.f).map(([k, n]) => `${k} ${n}回`).join('、') : '口ぐせは出ていない'}`;
@@ -275,20 +316,20 @@ async function say(text, v) {
   text = text.trim(); if (!text || busy || G.over) return;
   if ((!sample || (window.PWA && !PWA.key())) && !await needAI()) return;
   const g = G; busy = true; ctl = new AbortController(); g.msgs.push(v ? { me: 1, t: text, v } : { me: 1, t: text }); g.left--; g.draft = '';
-  bubble({ me: 1, t: text }); const tx = $('#tx'); if (tx) { tx.value = ''; grow(tx); $('#sb').disabled = true } $('#hs').hidden = true; hud(); Ear.hold?.(true, prefs.voice); micUI();
+  toastEl.hidden = true; bubble({ me: 1, t: text }); const tx = $('#tx'); if (tx) { tx.value = ''; grow(tx); $('#sb').disabled = true } $('#hs').hidden = true; hud(); Ear.hold?.(true, prefs.voice); micUI();
   const b = bubble({ t: '……' }); b.classList.add('wait');
   try {
-    const r = await sample(turns(g.m), { cache: false, effort: 'low', signal: ctl.signal, onText: ({ text }) => { const c = cut(text); if (c && G === g) { b.classList.remove('wait'); b.textContent = c; const l = $('#log'); if (l) l.scrollTop = l.scrollHeight } } });
+    const r = await sample(turns(g.m), { cache: false, effort: 'low', signal: ctl.signal, onText: ({ text }) => { const c = cut(text); if (c && G === g) { b.classList.remove('wait'); b.tx.textContent = c; const l = $('#log'); if (l) l.scrollTop = l.scrollHeight } } });
     if (G !== g) return;
     const { line, j } = parse(r.text), d = Math.round(clamp(j.trust, -25, 20));
-    b.classList.remove('wait'); b.textContent = line;
+    b.classList.remove('wait'); b.tx.textContent = line;
     g.trust = clamp(g.trust + d, 0, 100); g.mood = MOOD[j.mood] ?? 0; g.act = String(j.act || '').slice(0, 30);
     const n = Number.isInteger(j.truth) && j.truth >= 0 && j.truth < 3 && !g.truths.includes(j.truth) ? j.truth : null; if (n !== null) g.truths.push(n);
-    const x = { t: line, raw: r.text, coach: String(j.coach || '').slice(0, 60) }; g.msgs.push(x);
+    const x = { t: line, raw: r.text, coach: String(j.coach || '').slice(0, 60) }; g.msgs.push(x); replay(b, g.msgs.length - 1);
     if (j.stop === true) g.over = 'stop'; else if (j.goal === true && g.trust >= 60) g.over = 'win'; else if (g.trust <= 0) g.over = 'walk'; else if (g.left <= 0) g.over = 'time';
     if (x.coach && prefs.coach && g.over !== 'stop') { const c = document.createElement('p'); c.className = 'tip'; c.textContent = '耳打ち: ' + x.coach; $('#log').append(c) }
-    if (n !== null) { const s = document.createElement('p'); s.className = 'sys'; s.textContent = `本音を引き出した(${g.truths.length}/3): ${g.m.truths[n]}`; $('#log').append(s) }
-    busy = false; saveG(); hud(d); speak(line, g.m.c); composer(); $('#log').scrollTop = 1e6; if (!g.over && matchMedia('(pointer:fine)').matches) $('#tx')?.focus();
+    if (n !== null) { const s = document.createElement('p'); s.className = 'got'; s.textContent = `本音を聞き出した ${g.truths.length}/3: ${g.m.truths[n]}`; $('#log').append(s) }
+    busy = false; saveG(); hud(d); speak(line, g.m.c); composer(); tail(b); if (!g.over && matchMedia('(pointer:fine)').matches) $('#tx')?.focus();
   } catch (e) {
     if (G !== g) return;
     busy = false; g.msgs.pop(); g.left++; g.draft = text; if (v) buf = text; saveG(); b.previousElementSibling?.remove(); b.remove(); hud(); composer(); Ear.hold?.(false); const t = errText(e); if (t) toast(t);
@@ -304,11 +345,11 @@ async function hint() {
   } catch (e) { h.hidden = true; toast(errText(e)) } finally { busy = false }
 }
 const script = g => g.msgs.map(x => (x.me ? 'プレイヤー: ' : '相手: ') + x.t).join('\n');
-function quit(msg) { ctl?.abort(); Ear.stop(); Vox.stop(); clearBuf(); inPlay(false); $('#over').innerHTML = ''; document.body.style.overflow = ''; draw(); msg && toast(msg) }
+function quit(msg) { ctl?.abort(); Ear.stop(); Vox.stop(); clearBuf(); inPlay(false); $('#over').innerHTML = ''; uncover(); draw(); if (view !== 'record') scrollTo(0, back); msg && toast(msg) }
 
 /* ---------- 採点 ---------- */
 async function judge(g, ext) {
-  const m = g.m; Ear.stop(); Vox.stop(); inPlay(false); const talk = ext ? null : talkOf(g); document.body.style.overflow = 'hidden';
+  const m = g.m; Ear.stop(); Vox.stop(); inPlay(false); const talk = ext ? null : talkOf(g); cover();
   $('#over').innerHTML = `<div class="full"><div class="res"><div><p>採点中</p><p class="small" style="margin-top:8px">会話を一言ずつ読み返している。10〜40秒ほどかかる。</p></div><img src="${pic(m.c, g.mood || 0)}" alt=""></div></div>`;
   if (!await needAI()) return fail();
   try {
@@ -339,7 +380,7 @@ ${ext || script(g)}
   function fail(e) { $('#over').innerHTML = `<div class="full"><div class="wrap page"><h1>採点できなかった</h1><p>${esc(e ? errText(e) || 'もう一度試す。' : 'AIにつながっていない。')}</p><p class="small" style="margin:8px 0 18px">会話は残っている。</p><div class="row"><button class="go" id="rj">もう一度採点</button><button class="sub" data-quit>閉じる</button></div></div></div>`; $('#rj').onclick = () => judge(g, ext) }
 }
 function report(d, up) {
-  document.body.style.overflow = 'hidden'; const p = d.rep || {}, cop = p.fix?.better;
+  cover(); const p = d.rep || {}, cop = p.fix?.better;
   $('#over').innerHTML = `<div class="full"><div class="close"><button data-quit>閉じる</button></div><div class="res"><div><p>${esc(OUT[d.over]?.[0] || '')}</p><strong>${grade(d.total)}</strong><p style="margin-top:6px"><b>${d.total}点</b> <span class="small">経験値 +${d.xp}</span></p></div><img src="${pic(d.c, d.win ? 1 : d.over === 'walk' ? 3 : d.mood || 0)}" alt=""></div>
   <div class="wrap"><h2 style="margin-top:22px">${esc(p.headline)}</h2>${up ? `<p class="next" style="margin-top:14px">昇格。今日から「${up}」。</p>` : ''}
   <h3>5つの力</h3>${axes(d.axes)}
@@ -356,21 +397,21 @@ function report(d, up) {
 let tick;
 const nextLesson = () => { const ok = new Set(logs().filter(l => l.t === 'l' && l.ok).map(l => l.lid)), left = LESSONS.filter(l => !ok.has(l.id)), pool = left.length ? left : LESSONS, x = Object.fromEntries(SKILLS.map(s => [s.id, xpOf(s.id)])); return [...pool].sort((a, b) => x[a.s] - x[b.s] || LESSONS.indexOf(a) - LESSONS.indexOf(b))[0] };
 function lesson(l) {
-  document.body.style.overflow = 'hidden';
-  $('#over').innerHTML = `<div class="full"><div class="close"><button data-quit>閉じる</button></div><div class="wrap page"><p class="small">${skill(l.s).n}</p><h1>${esc(l.t)}</h1><p style="font-size:18px">${esc(l.p)}</p><div class="vs"><p class="ng"><b>惜しい</b>「${esc(l.ng)}」</p><p class="ok"><b>効く</b>「${esc(l.ok)}」</p></div><button class="go" id="qz">即答に挑む</button></div></div>`;
-  $('#qz').onclick = () => quiz(l);
+  cover(); const [c, i] = LP[l.id];
+  $('#over').innerHTML = `<div class="full les"><div class="close"><button data-quit>閉じる</button></div>${shot(c, i, { cap: `<b>${esc(CAST[c].n)}</b><small>${esc(CAST[c].r)}</small>` })}<div class="sc"><div class="wrap"><p class="small">${skill(l.s).n}</p><h1>${esc(l.t)}</h1><p>${esc(l.p)}</p><div class="vs"><p class="ng"><b>惜しい</b>「${esc(l.ng)}」</p><p class="ok"><b>効く</b>「${esc(l.ok)}」</p></div><div class="row"><button class="go" id="qz">即答に挑む</button><button class="sub hr" data-model="${l.id}">${SPK}<span>お手本を聞く</span></button></div></div></div></div>`;
+  $('#qz').onclick = () => { Vox.stop(); quiz(l) };
 }
 function quiz(l) {
-  const ord = l.o.map((t, i) => ({ t, i })).sort(() => Math.random() - .5), t0 = Date.now();
-  $('#over').innerHTML = `<div class="full"><div class="close"><button data-quit>閉じる</button></div><div class="wrap page"><p class="small" style="margin-bottom:10px">15秒以内の正解で加点</p><div class="timer"><i id="ti" style="width:100%"></i></div><h2 style="margin-top:24px">${esc(l.q)}</h2><div class="opt">${ord.map(o => `<button data-o="${o.i}">${esc(o.t)}</button>`).join('')}</div><div id="qa"></div></div></div>`;
+  const [c, i] = LP[l.id], ord = l.o.map((t, i) => ({ t, i })).sort(() => Math.random() - .5), t0 = Date.now();
+  $('#over').innerHTML = `<div class="full les"><div class="close"><button data-quit>閉じる</button></div>${shot(c, i, { cap: `<b>${esc(CAST[c].n)}</b>` })}<div class="timer"><i id="ti" style="width:100%"></i></div><div class="sc"><div class="wrap"><p class="small">15秒以内の正解で加点</p><h2>${esc(l.q)}</h2><div class="opt">${ord.map(o => `<button data-o="${o.i}">${esc(o.t)}</button>`).join('')}</div><div id="qa"></div></div></div></div>`;
   clearInterval(tick); tick = setInterval(() => { const e = $('#ti'); if (!e) return clearInterval(tick); const p = 100 - (Date.now() - t0) / 150; e.style.width = Math.max(0, p) + '%'; if (p <= 0) clearInterval(tick) }, 100);
   $$('.opt button').forEach(b => b.onclick = () => {
     clearInterval(tick); const ok = +b.dataset.o === l.a, fast = Date.now() - t0 < 15000, xp = ok ? 20 + (fast ? 10 : 0) : 5, before = rank().name;
-    $$('.opt button').forEach(x => { x.disabled = true; if (+x.dataset.o === l.a) x.className = 'hit' }); if (!ok) b.className = 'miss';
+    $$('.opt button').forEach(x => { x.disabled = true; if (+x.dataset.o === l.a) x.className = 'hit' }); if (!ok) b.className = 'miss'; const f = $('.les .shot img'); f.src = pic(c, ok ? 1 : c === 'kumagai' || c === 'kujo' || c === 'kuroda' ? 3 : 2);
     save({ id: newId('l'), t: 'l', at: Date.now(), lid: l.id, s: l.s, ok, xp });
     const m = order().find(m => m.s === l.s), n = nextLesson();
     $('#qa').innerHTML = `<h2>${ok ? (fast ? '即答で正解' : '正解') : '惜しい'}</h2><p style="margin:8px 0">${esc(l.w)}</p><p class="small">経験値 +${xp}${before !== rank().name ? `。「${rank().name}」に昇格` : ''}</p><div class="row" style="margin-top:18px"><button class="go" data-start="${m.id}">この技で対戦</button><button class="sub" data-lesson="${ok ? n.id : l.id}">${ok ? '次の1本' : 'もう一度'}</button></div>`;
-    $('#qa').scrollIntoView({ block: 'nearest' });
+    $('#qa').scrollIntoView({ block: 'end', behavior: 'smooth' });
   });
 }
 
@@ -395,15 +436,22 @@ document.addEventListener('click', e => {
   if (d.v) return go(d.v);
   if ('x' in d) return sheet.close();
   if ('next' in d) { pickN++; draw(); return scrollTo(0, 0) }
-  if (d.skill) { curSkill = d.skill; $$('.chips button').forEach(x => x.setAttribute('aria-pressed', x.dataset.skill === d.skill)); $('#mlist').innerHTML = MISSIONS.filter(x => x.s === d.skill).map(mRow).join(''); return }
+  if (d.skill) { curSkill = d.skill; $$('.chips button').forEach(x => x.setAttribute('aria-pressed', x.dataset.skill === d.skill)); $('#mlist').innerHTML = bySkill(d.skill); return }
+  if (d.more) return $('#mlist').innerHTML = bySkill(d.more, true);
+  if (d.pick) return pickList(d.pick);
+  if (d.hear) { const m = asM(findM(d.hear)), c = m?.c || d.hear; return hearOn(b, m ? m.open : HELLO[c], c, m ? m.f || 0 : CAST[c].face ?? 1) }
+  if (d.say) return hearOn(b, G.msgs[+d.say]?.t || G.m.open, G.m.c, G.mood);
+  if ('model' in d) return hearOn(b, LESSONS.find(l => l.id === d.model).ok, 'shiraishi', 0);
+  if ('secrets' in d) return secrets();
+  if ('usehint' in d) { sheet.close(); return hint() }
   if (d.cast) return castSheet(d.cast);
   if (d.brief) return brief(asM(findM(d.brief)));
   if (d.start) { const m = asM(findM(d.start)); clearInterval(tick); if (m && window.PWA && !PWA.key()) return PWA.setup(() => begin(m)); return m && begin(m) }
-  if (d.voice) { $('#over').innerHTML = ''; document.body.style.overflow = ''; return voiceSheet(asM(findM(d.voice))) }
+  if (d.voice) { $('#over').innerHTML = ''; uncover(); return voiceSheet(asM(findM(d.voice))) }
   if (d.del) { drop(d.del); sheet.close(); draw(); return toast('消した。') }
   if ('resume' in d) return playView();
   if ('leave' in d) { if (!busy && !G.msgs.some(x => x.me)) { G = null; saveG(); return quit() } if (G.msgs.filter(x => x.me).length < 2 || busy) { return quit('途中の対戦は、ホームから続けられる。') } G.over = 'quit'; saveG(); return composer() }
-  if ('info' in d) return open(`<div class="in"><h2>${esc(G.m.goal)}</h2><dl><dt>場面</dt><dd>${esc(G.m.scene)}</dd><dt>あなた</dt><dd>${esc(G.m.me)}</dd><dt>勝ち方</dt><dd>信頼を60以上にして、目標を相手の口から言わせる</dd><dt>負け</dt><dd>信頼が0になると、席を立たれる</dd><dt>本音</dt><dd>${G.truths.length ? G.truths.map(i => esc(G.m.truths[i])).join('<br>') : 'まだ引き出していない'}</dd></dl><div class="row"><button class="sub" data-coach>耳打ち ${prefs.coach ? '入' : '切'}</button><button class="go" data-x>戻る</button></div></div>`);
+  if ('info' in d) return open(`<div class="in"><p class="small">目標</p><h2>${esc(G.m.goal)}</h2><dl><dt>場面</dt><dd>${esc(G.m.scene)}</dd><dt>あなた</dt><dd>${esc(G.m.me)}</dd><dt>勝ち方</dt><dd>信頼を60以上にして、目標を相手の口から言わせる</dd><dt>負け</dt><dd>信頼が0になると、席を立たれる</dd><dt>本音</dt><dd>${G.truths.length ? G.truths.map(i => esc(G.m.truths[i])).join('<br>') : 'まだない'}</dd></dl><div class="row"><button class="sub" data-coach>耳打ち ${prefs.coach ? '入' : '切'}</button>${window.PWA ? '<button class="sub" data-pwa="vcheck">声の点検</button>' : ''}</div></div>`, '', '<button class="go" data-x>戻る</button>');
   if ('coach' in d) { prefs.coach = !prefs.coach; ls.set('prefs', prefs); b.textContent = '耳打ち ' + (prefs.coach ? '入' : '切'); return }
   if ('speak' in d) { prefs.voice = !prefs.voice; prefs.voiceSet = true; ls.set('prefs', prefs); voiceBtn(); Vox.unlock(); if (prefs.voice) Ear.hold?.(true, true); return prefs.voice ? speak(G.msgs.filter(x => !x.me).at(-1).t, G.m.c) : Vox.stop() }
   if (d.mode) { const keepText = (buf + live).trim(); if (d.mode === 'type') { Ear.stop(); if (keepText) G.draft = keepText; clearBuf() } else if (!prefs.voiceSet) { prefs.voiceSet = prefs.voice = true; voiceBtn() } Vox.unlock(); prefs.mode = d.mode; ls.set('prefs', prefs); composer(); return $('#tx')?.focus() }
@@ -422,8 +470,16 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'sf') { Vox.unlock(); say($('#tx').value) }; if (e.target.id === 'mk') make() });
 document.addEventListener('input', e => { const t = e.target, k = t.name || t.id; if (/^f-/.test(k)) { draft[k] = t.value; ls.set('draft', draft) } });
-function vh() { const h = visualViewport?.height || innerHeight; document.documentElement.style.setProperty('--h', h + 'px'); document.body.classList.toggle('kb', h < 520 && innerWidth < 860); const l = $('#log'); if (l) l.scrollTop = l.scrollHeight }
-visualViewport?.addEventListener('resize', vh); addEventListener('resize', vh); vh();
+/* キーボードが出ると、見えている範囲(visualViewport)だけが縮んでずれる。その範囲に画面を合わせ直す */
+let full = 0, wide = 0;
+function vh() {
+  const v = visualViewport, h = v?.height || innerHeight; if (wide !== innerWidth) { wide = innerWidth; full = 0 } full = Math.max(full, innerHeight, h);
+  const kb = innerWidth < 860 && (full - h > 150 || h < 430), was = document.body.classList.contains('kb'), st = document.documentElement.style; st.setProperty('--h', h + 'px'); st.setProperty('--vt', (v?.offsetTop || 0) + 'px'); document.body.classList.toggle('kb', kb);
+  const l = $('#log'); if (l && (kb !== was || kb)) l.scrollTop = l.scrollHeight;
+}
+visualViewport?.addEventListener('resize', vh); visualViewport?.addEventListener('scroll', vh); addEventListener('resize', vh); vh();
+document.addEventListener('focusin', e => { if (e.target.id === 'tx') for (const t of [0, 120, 350]) setTimeout(() => { scrollTo(0, 0); vh() }, t) });
+document.addEventListener('focusout', e => { if (e.target.id === 'tx') setTimeout(vh, 120) });
 
 /* ---------- 起動。新しい版に替わっても、対戦と下書きを戻す ---------- */
 const start = s => { if (s?.G) { G = s.G; saveG() } if (s?.draft) draft = s.draft; if (V[s?.view]) view = s.view; draw(); if ((s?.playing || wasIn()) && G) playView() };
