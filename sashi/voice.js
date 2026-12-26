@@ -34,7 +34,7 @@ const Ear = (() => {
 })();
 
 const Vox = (() => {
-  const syn = window.speechSynthesis, V = { talking: false, quietAt: 0, speak, stop, unlock, human: null, u: null, warm: who => V.human?.ready?.(who), sleep: () => V.human?.sleep?.() }; // human: iPhoneアプリ版が入れるGeminiの声。約束は「最後まで話せば true、話し始められなければ false」
+  const syn = window.speechSynthesis, V = { talking: false, failed: false, quietAt: 0, speak, stop, unlock, human: null, u: null, warm: who => V.human?.ready?.(who), sleep: () => V.human?.sleep?.() }; // human: iPhoneアプリ版が入れるGeminiの声。約束は「最後まで話せば true、話し始められなければ false」
   let tts = null, run = 0, open = false, done = null;
   (async () => { try { tts = await window.claude?.use?.('tts') || null } catch { } })();
   syn?.getVoices();
@@ -51,21 +51,21 @@ const Vox = (() => {
   });
   // phase: 'load'=声を用意している / 'play'=鳴り始めた
   function speak(text, male, tone = [1, 1.08], who, mood, phase = () => { }) {
-    stop(); const me = ++run, t = text.replace(/[\s　]*…+/g, '、').replace(/(^|[?!？！。])、/g, '$1');
+    stop(); V.failed = false; const me = ++run; let t = text.replace(/[\s　]*…+/g, '、').replace(/(^|[?!？！。])、/g, '$1');
     V.talking = true; V.human?.loud?.(true); phase('load');
     return new Promise(res => {
       let began = false, timer; done = () => { clearTimeout(timer); if (!done) return; done = null; V.talking = false; V.quietAt = Date.now() + 500; V.human?.loud?.(false); res() };
       const end = () => { if (me === run) done?.() };
-      if (!/[\p{L}\p{N}]/u.test(text)) { phase('play'); timer = setTimeout(end, 900); return } // 「……。」だけの沈黙は、間を置くだけにする
+      if (!/[\p{L}\p{N}]/u.test(text)) t = 'うーん。'; // 「……。」だけの沈黙も、声にする
       const human = V.human ? V.human.speak : tts ? claude : null;
       if (human) human(text, { male, who, mood, rate: tone[1], start: () => me === run && phase('play') }).then(ok => { if (me === run) ok ? end() : phone() }, () => me === run && phone()); else phone();
       // Safariは、読み上げを止めた直後の言葉を落とすことがある。少し間を空け、始まらなければ一度だけやり直す
       function phone(again) {
-        if (!syn) return end(); const gap = Math.max(0, 140 - (Date.now() - cutAt)); if (gap) { timer = setTimeout(() => me === run && phone(again), gap); return }
+        if (!syn) { V.failed = true; return end() } const gap = Math.max(0, 140 - (Date.now() - cutAt)); if (gap) { timer = setTimeout(() => me === run && phone(again), gap); return }
         const vs = syn.getVoices().filter(v => /^ja/i.test(v.lang)), v = vs.find(v => (male ? /otoya|hattori|keita|ichiro|daichi/i : /kyoko|o-?ren|nanami|haruka|ayumi|sayaka/i).test(v.name));
         const u = V.u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; if (v || vs[0]) u.voice = v || vs[0]; u.pitch = tone[0] * (male && !v ? .65 : 1); u.rate = tone[1];
         u.onstart = () => { if (me !== run || V.u !== u) return; began = true; phase('play'); clearTimeout(timer); timer = setTimeout(end, t.length * 260 + 3500) }; u.onend = u.onerror = () => V.u === u && end();
-        try { syn.resume?.() } catch { } syn.speak(u); timer = setTimeout(() => { if (began || me !== run) return; if (again) return end(); V.u = null; try { syn.cancel() } catch { } cutAt = Date.now(); phone(true) }, 1800);
+        try { syn.resume?.() } catch { } syn.speak(u); timer = setTimeout(() => { if (began || me !== run) return; if (again) { V.failed = true; return end() } V.u = null; try { syn.cancel() } catch { } cutAt = Date.now(); phone(true) }, 1800);
       }
     });
   }
