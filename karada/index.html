@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>からだ修行伝</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="ジョグ・スピンバイク・自宅筋トレの記録と、オリジナルの修行ゲーム。記録と写真は端末の中だけに保存します。">
+<meta name="theme-color" content="#1c5558">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="からだ修行伝">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-s180.png"><link rel="icon" href="icon-s192.png">
+<link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script><script>window.KMEDIA={"g":["b1","b2","b3","b4","b5","b6","b7","b8","boku","gon","hero","hero2","k1","k2","k3","k4","k5","k6","k7","k8","kon","koro","mio","sui"],"x":{"bulg":1,"climb":1,"crunch":1,"curl":1,"floor":1,"legr":1,"narrow":1,"plank":1,"press":1,"push":1,"rdl":1,"roller":1,"row":1,"side":1,"squat":1},"xv":["bulg","climb","crunch","curl","floor","legr","narrow","plank","press","push","rdl","roller","row","side","squat"],"au":{"m":{"bell":["m-bell-69bd534b.mp3",0.3,33.52],"ink":["m-ink-b57af12d.mp3",0.3,63.2],"calm":["m-calm-e839530a.mp3",0.3,82.29]},"bell1":"a-bell1-5a34f1aa.bin","bell2":"a-bell2-d7924954.bin","bell0":"a-bell0-974ac142.bin","ink1":"a-ink1-2c8a44f8.bin","ink2":"a-ink2-9bf6c9b3.bin","ink0":"a-ink0-6bac6fd1.bin","ix":"a-ix-cb89570c.json"}}</script><script src="store.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17100e);--ink:light-dark(#1c1412,#f7efec);--sub:light-dark(#6a5853,#bda9a2);--soft:light-dark(#f6efec,#261a17);--line:light-dark(#e2d5d0,#43302a);--track:light-dark(#b2371f,#9a2f1a);--deep:light-dark(#932a15,#7a2413);--red:light-dark(#b2371f,#ff8468);--tape:#ffd02e;--num:'Barlow Condensed','Zen Kaku Gothic New','Hiragino Sans',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Zen Kaku Gothic New','Hiragino Sans','Noto Sans CJK JP',sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}h2{font-size:21px;font-weight:900;line-height:1.3}h3{font-size:17px;font-weight:700;line-height:1.35}
+small,.s{font-size:14px;color:var(--sub)}b.n,.n{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.w{width:100%;max-width:760px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;background:var(--soft);padding:8px 14px;font-weight:700;cursor:pointer;touch-action:manipulation}
+button.p{background:var(--track);color:#fff}button.y{background:var(--tape);color:#1c1412}button.q{background:none;text-decoration:underline;text-underline-offset:3px;padding:8px 4px}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:46px;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+claude-header{display:flex;align-items:center;gap:8px;min-height:48px;--claude-color:#fff;--claude-background:transparent}
+.top{background:var(--track);color:#fff;padding-top:env(safe-area-inset-top,0px);position:sticky;top:0;z-index:5}
+.top h1{font-size:17px;font-weight:900;flex:1}.top button{background:none;color:#fff;padding:8px;display:flex}
+#msg{background:var(--tape);color:#1c1412;font-size:14px;font-weight:700;padding:8px 0}
+main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+</style>
+<div class="top"><claude-header class="w"><h1>からだ修行伝</h1><button id="snd" aria-label="音"></button><button id="gear" aria-label="設定"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></claude-header></div>
+<div id="msg" hidden><div class="w"></div></div>
+<style>
+#inst{background:var(--tape);color:#1c1412;padding:14px 0}#inst ol{font-size:15px}
+#gmap{height:300px;background:var(--soft);z-index:0}.gw{position:relative}#center{position:absolute;right:12px;bottom:28px;z-index:2;background:var(--tape);color:#1c1412}
+#lock{position:fixed;inset:0;background:#000;color:#fff;z-index:20;display:grid;place-content:center;text-align:center;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none}#lock b{font:700 clamp(84px,27vw,130px)/1 var(--num)}#lock span{font:700 44px/1.15 var(--num)}#lock p{margin-top:40px;padding:14px 26px;border:2px solid #777;border-radius:8px}#lock.h p{background:var(--tape);color:#1c1412;border-color:var(--tape)}
+#hmap{height:56vh;border-radius:8px;margin:10px 0;z-index:0}
+</style>
+<div id="inst" hidden><div class="w"><b>先にホーム画面へ追加しましょう</b><ol><li>Safariの共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面のアイコンから開く</li></ol><p style="font-size:14px;margin-top:6px">前のアプリの記録は、追加したアプリを開いて「前の記録を復元する」から移せます。</p></div></div>
+<main>
+
+<!-- 今日 -->
+<section id="v-today">
+<style>
+.hero{background:var(--track);color:#fff;padding:4px 0 22px}
+.hero .d{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:500}
+.hero h2{font-size:34px;line-height:1.1;margin:6px 0 2px}
+#track{display:block;width:100%;max-width:560px;margin:10px auto 4px}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px;margin:0 auto 16px;text-align:center;font-size:14px;line-height:1.3}
+.lanes b{display:block;font:700 24px/1.1 var(--num)}
+.act{display:grid;gap:10px;max-width:560px;margin:auto}.act button:only-child{grid-column:1/-1}.act button{min-height:54px;font-size:17px}
+.act .line{background:var(--deep);color:#fff}
+.blk{padding-top:26px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.week div{background:var(--soft);border-radius:8px;text-align:center;padding:7px 0 8px;font-size:13px;line-height:1.35}
+.week .t{outline:2.5px solid var(--ink)}.week .ok{background:var(--track);color:#fff}.week .half{background:var(--tape);color:#1c1412}
+.week b{display:block;font:700 19px/1.2 var(--num)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chk{display:grid;gap:8px;margin-top:10px}.chk button{display:flex;align-items:center;gap:12px;text-align:left;font-weight:500;width:100%}
+.chk i{flex:none;width:24px;height:24px;border:2px solid var(--sub);border-radius:6px;display:grid;place-items:center}
+.chk [aria-pressed=true] i{background:var(--track);border-color:var(--track)}.chk [aria-pressed=true] i::after{content:"";width:11px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}.row>button{flex:none}
+.cph{position:relative;overflow:hidden}.cph img{display:block;width:100%;height:100%;object-fit:cover}
+.pp{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#e9e0d6;--d:3.6s}.pp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pp img+img{animation:xf var(--d) ease-in-out infinite}
+@keyframes xf{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+.pp em{position:absolute;left:10px;top:10px;font-style:normal;font-weight:700;font-size:14px;color:#fff;background:#1c1412c7;border-radius:6px;padding:4px 10px}.pp em.b{animation:xf var(--d) ease-in-out infinite}.pp em.a{animation:xo var(--d) ease-in-out infinite}@keyframes xo{0%,38%{opacity:1}50%,88%{opacity:0}100%{opacity:1}}
+.pp.one img{animation:kb 7s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+.say{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 12px;min-height:36px}
+.ml{display:grid;gap:8px;margin-top:10px}.ml div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:var(--soft);border-radius:8px;padding:10px 12px}
+.ml b{font-size:16px}.ml span{font-size:14px;color:var(--sub);grid-column:1}.ml em{font:700 18px/1 var(--num);font-style:normal;grid-row:1/3;grid-column:2}.ml .ok em{color:var(--red)}
+.wsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center}.wsum div{background:var(--soft);border-radius:8px;padding:8px 2px;font-size:12px;line-height:1.3}.wsum b{display:block;font:700 20px/1.15 var(--num)}
+.ck{display:flex!important;gap:10px;align-items:center;font-weight:500!important}.ck input{width:22px;height:22px;flex:none}.cnt{width:100%;margin-top:8px;min-height:48px;background:var(--soft);border:2px solid var(--track)}
+.wg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}.wg .f,.wg button{grid-column:1/-1}
+
+</style>
+<div id="gBan"></div>
+<div class="hero"><div class="w">
+ <div class="d"><span id="hDate"></span><span id="hLeft"></span></div>
+ <h2 id="hPlan"></h2><p id="hSub"></p>
+ <svg id="track" viewBox="0 0 360 196" role="img"></svg>
+ <div class="lanes" id="lanes"></div>
+ <div class="act"><button class="y" id="go"></button><button class="line" id="mini"></button></div>
+</div></div>
+<div class="w blk" id="tMenu"><h2 id="mT">今日の修行</h2><div class="ml" id="mList"></div></div>
+<div class="w blk" id="stre" hidden><h2>今日のストレッチ(各30秒を2回)</h2><ol><li><b>股関節</b>: 足を大きく開いて腰を落とし、両手で膝を外へ押す</li><li><b>もも裏</b>: 床に座って片脚を伸ばし、背中を丸めずに前へ倒れる</li><li><b>胸と肩</b>: 壁に手のひらをつけ、体を反対側へひねる</li></ol><button type="button" class="p" id="stOk" style="width:100%;margin-top:12px">ストレッチを終えた</button></div>
+<div class="w blk"><h2>今週の作戦</h2><div class="week" id="week"></div><p class="s" id="weekNote" style="margin-top:8px"></p></div>
+<div class="w blk"><h2>食事と睡眠</h2><p class="s">体をしぼる土台。できたものだけ押します。</p><div class="chk" id="checks"></div></div>
+<div class="w blk"><h2>からだの数字</h2><div class="wsum" id="tBody" role="button" tabindex="0" style="cursor:pointer"></div><button class="line" id="tBodyGo" style="width:100%;margin-top:10px">体重・ウエストを記録する</button></div>
+</section>
+
+<!-- 冒険 -->
+<section id="v-quest" hidden>
+<style>
+@font-face{font-family:KD;src:url(media/f-bell.woff2) format('woff2');font-display:swap}
+@font-face{font-family:KB;src:url(media/f-ink.woff2) format('woff2');font-display:swap}
+:root{--disp:KD,'Hiragino Sans','Noto Sans CJK JP',sans-serif}
+:root:not([data-w=ink]){--track:light-dark(#1c5558,#174b4e);--deep:light-dark(#123e41,#103639);--red:light-dark(#17686b,#7fd3cf);--tape:#f0b63c;--soft:light-dark(#eef4f2,#16282a);--line:light-dark(#cfdedb,#2c4547);--bg:light-dark(#fff,#0d1a1b);--sub:light-dark(#50666a,#a3babb)}
+:root[data-w=ink]{--disp:KB,'Hiragino Mincho ProN','Noto Serif CJK JP',serif;--track:light-dark(#26221f,#2e2925);--deep:light-dark(#403831,#1b1816);--red:light-dark(#b02e1a,#ff8f73);--tape:#f07a52;--soft:light-dark(#f1e7d3,#2a2420);--line:light-dark(#dccdb1,#463c34);--bg:light-dark(#fbf6ea,#171311);--sub:light-dark(#675a4b,#c0b09c)}
+.gpk{display:block;width:100%;padding:0;position:relative;overflow:hidden;border-radius:14px;text-align:left;margin-bottom:12px;background:#111;color:#fff;aspect-ratio:16/11}
+.gpk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+.gpk span{position:absolute;inset:auto 0 0;padding:64px 16px 14px;background:linear-gradient(transparent,#000000d9 46%);display:block}
+.gpk small{color:#fff;font-size:14px;font-weight:700;display:block}.gpk b{display:block;font-size:34px;line-height:1.2;font-weight:400}.gpk[data-w=bell] b{font-family:KD,'Hiragino Sans',sans-serif}.gpk[data-w=ink] b{font-family:KB,'Hiragino Mincho ProN',serif;font-size:38px}
+.gpk em{font-style:normal;font-weight:500;font-size:14px;line-height:1.5;display:block;margin-top:4px}
+.gb{position:relative;overflow:hidden;background:#111;color:#fff;cursor:pointer;aspect-ratio:16/12;max-height:420px;width:100%}.gb>img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;animation:br 6s ease-in-out infinite;transform-origin:50% 70%}
+.gbt{position:absolute;inset:auto 0 0;padding:70px max(16px,calc(50% - 364px)) 12px;background:linear-gradient(transparent,#000000db 52%)}.gbt small{color:#fff;font-size:14px;font-weight:700}.gbt>b{display:block;font:400 28px/1.25 var(--disp)}.gbt p{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-top:4px}
+.hpb{height:12px;border-radius:6px;background:#ffffff40;overflow:hidden;margin-top:6px}.hpb i{display:block;height:100%;background:#ff5a3c;border-radius:6px;transition:width .35s ease-out}
+.gst{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding-top:14px;padding-bottom:4px}.gst>div>b{font-size:17px;line-height:1.3;display:block}.gst small{display:block;font-size:13px;line-height:1.3}
+.lvr{width:62px;height:62px;border-radius:50%;background:var(--track);color:#fff;display:grid;place-content:center;text-align:center}.lvr b{font:700 28px/1 var(--num)!important}.lvr small{color:#fff;font-size:11px!important}
+.ki{text-align:center;min-width:52px}.ki b{font:700 34px/1 var(--num)!important;color:var(--red)}
+.xpb{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin:5px 0 4px}.xpb i{display:block;height:100%;background:var(--red);border-radius:5px;transition:width .4s ease-out}
+.gsay{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;padding-top:12px}.gsay img{width:60px;height:60px;border-radius:12px;object-fit:cover;display:block}.gsay b{display:block;font-size:14px;color:var(--red)}.gsay p{font-size:15px;line-height:1.55;font-weight:500}.gsay .say{min-height:44px;min-width:44px;justify-content:center;padding:0}
+.gfight{width:100%;margin-top:14px;min-height:54px;font-size:17px;background:var(--ink);color:var(--bg)}#gBan+.hero{margin-top:20px}
+#qPick{padding-top:18px}
+#qSc,#hSc{position:relative;overflow:hidden;background:#111;color:#fff;height:min(40vh,430px);min-height:270px}
+#qImg,#hImg{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block;animation:br 5s ease-in-out infinite;transform-origin:50% 75%}
+#hFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.qtop{position:absolute;inset:0 0 auto;padding:10px max(16px,calc(50% - 364px)) 34px;background:linear-gradient(#000000c9 50%,transparent);z-index:3}.qtop small{color:#fff;font-size:13px;font-weight:700;display:block}.qtop h2{font:400 25px/1.25 var(--disp)}.qtop p{font:700 15px/1 var(--num);text-align:right;margin-top:4px}
+.qin{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;background:#000000c9;border-radius:10px;padding:7px 14px;font-size:14px;line-height:1.35;text-align:center;white-space:nowrap}.qin b{display:block;font-size:17px}.qin.big{background:#a3210fe8}.qin.def{background:#24466fe8}.qin.open{background:#f0b63c;color:#1c1412}
+.dmg{position:absolute;z-index:4;font:700 46px/1 var(--num);color:#fff;-webkit-text-stroke:5px #1c1412;paint-order:stroke fill;animation:dm 1.1s ease-out forwards;pointer-events:none}.dmg.cr{font-size:68px;color:#ffd02e}.dmg.al{font-size:36px;color:#a9f0e4}.dmg.me{color:#ff8d78;top:auto!important;bottom:24%}.dmg.sm{font-size:32px}
+@keyframes dm{0%{transform:translateY(12px) scale(.5);opacity:0}18%{transform:translateY(-8px) scale(1.18);opacity:1}65%{opacity:1}100%{transform:translateY(-54px) scale(1);opacity:0}}
+#hImg.hit{animation:ht .36s}@keyframes ht{0%{transform:scale(1.04);filter:brightness(2.3) contrast(1.1)}30%{transform:scale(1.07) translate(-9px,3px);filter:brightness(1.4)}60%{transform:scale(1.05) translate(8px,-2px)}100%{transform:scale(1.03)}}
+#hSc.quake{animation:jo .6s}@keyframes jo{20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}}
+#hImg.down{animation:dn 1.6s forwards}@keyframes dn{0%{filter:brightness(2.6)}30%{filter:grayscale(.4)}100%{filter:grayscale(1) brightness(.45);transform:scale(.97)}}
+#hCut{position:absolute;left:-6%;right:-6%;top:30%;height:40%;z-index:5;background:var(--track);display:flex;align-items:center;justify-content:center;transform:rotate(-5deg);overflow:hidden;border-block:5px solid var(--tape)}#hCut.on{animation:cu .95s both}@keyframes cu{0%{transform:rotate(-5deg) scaleY(0)}14%,82%{transform:rotate(-5deg) scaleY(1)}100%{transform:rotate(-5deg) scaleY(0)}}
+#hCut img{position:absolute;left:0;top:0;height:100%;width:46%;object-fit:cover;object-position:50% 22%;-webkit-mask:linear-gradient(90deg,#000 65%,transparent);mask:linear-gradient(90deg,#000 65%,transparent)}#hCut b{position:relative;font:400 clamp(28px,9.4vw,44px)/1.15 var(--disp);color:#fff;padding:0 24px;animation:cb .5s ease-out both}#hCut img+b{margin-left:38%;padding-left:0;font-size:clamp(24px,7.6vw,40px)}@keyframes cb{from{transform:translateX(70px);opacity:0}}
+#hSeal{position:absolute;left:50%;top:52%;z-index:5;font:400 clamp(40px,13vw,64px)/1.1 var(--disp);color:#fff;border:6px solid #fff;background:#a3210fe0;border-radius:12px;padding:10px 20px;white-space:nowrap;animation:se .45s cubic-bezier(.2,1.6,.4,1) both}@keyframes se{from{transform:translate(-50%,-50%) rotate(-9deg) scale(2.8);opacity:0}to{transform:translate(-50%,-50%) rotate(-9deg) scale(1);opacity:1}}
+.qa{margin-top:8px}.qa button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:8px 4px;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);text-align:left}.qa b{display:block;font-size:16px;line-height:1.35}.qa small{display:block;font-size:13px;color:var(--sub);font-weight:500}.qa em{font:700 27px/1 var(--num);color:var(--red)}
+.gsp .hpb{display:block;height:8px;margin:3px 0;background:var(--line)}#qMsg{font-size:15px;line-height:1.5;margin-top:10px}#qGo{width:100%;min-height:54px;margin-top:10px;font-size:17px}
+.qal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}.qal div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 10px;align-content:center}.qal img{width:64px;height:64px;border-radius:12px;object-fit:cover;grid-row:1/3}.qal b{font-size:15px;align-self:end}.qal small{font-size:13px;line-height:1.35}.qal .no{opacity:.6}
+.qm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:8px 0}.qm span{font:700 18px/1.4 var(--num)}.qm u{grid-column:1/-1;height:14px;border-radius:7px;background:var(--soft);overflow:hidden}.qm i{display:block;height:100%;background:var(--red)}
+.qmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;margin-top:10px}.qmap img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}.qmap b{display:block;font-size:13px;line-height:1.3;margin-top:5px}.qmap small{font-size:12px;display:block;line-height:1.3}.qmap .now img{outline:3px solid var(--red);outline-offset:2px}.qmap .ok img{filter:grayscale(.85) brightness(.8)}.qmap .no{opacity:.62}
+.gsp{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;background:var(--soft)}.gsp img{width:52px;height:52px;border-radius:10px;object-fit:cover}.gsp b{display:block;font-size:15px;line-height:1.4}.gsp span{display:block;font-size:13px;line-height:1.4;color:var(--sub)}.gsp button{background:var(--ink);color:var(--bg);line-height:1.2;padding:8px 12px}.gsp button small{display:block;font-size:12px;color:var(--bg)}
+.must.wk{background:var(--track);color:#fff}
+#qAmb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}#qSc{cursor:pointer}
+.bub{position:absolute;left:16px;right:16px;bottom:78px;z-index:4;background:#fff;color:#14100d;border-radius:16px;padding:10px 16px;font-size:16px;line-height:1.5;font-weight:700;width:fit-content;max-width:440px;margin:0 auto;box-shadow:0 6px 22px #0008;animation:bb .28s cubic-bezier(.2,1.6,.4,1)}.bub::before{content:"";position:absolute;top:-11px;left:50%;border:6px solid transparent;border-bottom-color:#fff}:root[data-w=ink] .bub{background:#f6edd9;border-radius:4px;border:2px solid #26221f}:root[data-w=ink] .bub::before{border-bottom-color:#26221f}@keyframes bb{from{transform:scale(.6) translateY(-14px);opacity:0}}
+#qImg.say,#hImg.say{animation:sy .7s ease-in-out 2}@keyframes sy{30%{transform:scale(1.07) rotate(-.7deg)}65%{transform:scale(1.04) rotate(.7deg)}}
+#gHit .bub{bottom:14px}
+</style>
+<div class="w" id="qPick" hidden></div>
+<div id="qMain" hidden>
+ <div id="qSc"><img id="qImg" alt=""><div class="qtop"><small id="qCh"></small><h2 id="qBoss"></h2><div class="hpb"><i id="qHp"></i></div><p id="qHpN"></p></div><canvas id="qAmb" aria-hidden="true"></canvas><p class="bub" id="qSay" hidden></p><div class="qin" id="qIn"></div></div>
+ <div class="w"><div class="gst" id="qHero"></div><p id="qMsg" role="status"></p><button type="button" class="p" id="qGo"></button></div>
+ <div class="w blk"><h2>攻撃のしかた</h2><p class="s">運動を記録した瞬間に、敵へダメージが入ります。押すと記録の画面へ移ります。</p><div class="qa" id="qAct"></div></div>
+ <div class="w blk"><h2>この章の修行</h2><div id="qTr"></div></div>
+ <div class="w blk"><h2>仲間</h2><div class="qal" id="qAl"></div></div>
+ <div class="w blk"><h2>強敵の道のり</h2><div class="qmap" id="qMap"></div></div>
+ <div class="w blk"><h2>強くなる仕組み</h2><ul><li><b>攻撃</b>は、筋トレ・ジョグ・バイク・ストレッチを記録したときだけ起きます。回数や距離が多いほど強くなります。</li><li><b>レベル</b>は経験値で上がります。体重や生活の記録は、経験値だけになります。</li><li><b>弱点</b>の部位を今日きたえると、1セットごとに威力+10%(最大50%)。</li><li><b>継続</b>1日ごとに威力+1%(最大30%)。</li></ul>
+ <div class="two" style="margin-top:16px"><button type="button" id="qRe">この章の話を読む</button><button type="button" id="qSw"></button></div></div>
+</div>
+</section>
+
+
+<!-- ジョグ -->
+<section id="v-jog" hidden>
+<div class="gsp" data-k="r" hidden></div>
+<style>
+.jt{background:var(--track);color:#fff;padding:14px 0 24px;text-align:center}
+#clock{font:700 clamp(76px,24vw,120px)/1 var(--num);font-variant-numeric:tabular-nums;margin:8px 0 2px}
+.jt .lanes{margin-bottom:14px}.jt .act{grid-template-columns:repeat(2,minmax(0,1fr))}
+.imp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.file{display:flex;flex-direction:column;justify-content:center;background:var(--soft);border-radius:8px;padding:12px;min-height:76px;cursor:pointer;font-size:16px;line-height:1.35;position:relative}
+.file small{font-weight:500}.file input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--tape)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.grid .f{grid-column:1/-1}
+.seg{display:flex;gap:6px;margin-top:4px}.seg button{flex:1;padding:8px 4px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.run{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.run .big{font:700 27px/1.1 var(--num)}.run svg{grid-column:1/-1;width:100%;height:150px;background:var(--soft);border-radius:8px;margin-top:6px}
+.run .s{grid-column:1/-1}
+</style>
+<div class="jt"><div class="w"><p id="jPlan" style="font-weight:700"></p><div id="clock" role="timer">0:00</div>
+ <div class="lanes" id="jStat"></div>
+ <div class="act"><button class="y" id="jStart">スタート</button><button class="line" id="jLock" hidden>画面ロック</button><button id="jLap" hidden></button><button class="line" id="jEnd" hidden style="grid-column:1/-1">終了して記録へ</button></div>
+ <p style="font-size:14px;margin-top:12px" id="gpsN" role="status"></p></div></div><div class="gw"><div id="gmap" hidden></div><button id="center" hidden>現在地へ</button></div>
+<div class="w blk"><h2>ほかのアプリの記録を取り込む</h2><p class="s" style="margin-top:4px">GPXファイルを選ぶと、距離・時間・コースを読み込みます。</p>
+ <div class="imp"><label class="file" id="shotL" hidden>結果画面のスクショ<small>距離と時間を自動入力</small><input type="file" id="shot" accept="image/*"></label><label class="file">GPXファイル<small>コースの形も残る</small><input type="file" id="gpx"></label></div>
+ <p class="s" id="impNote" role="status" style="margin-top:8px"></p></div>
+<div class="w blk"><h2 id="jfT">ジョグを記録</h2>
+ <form id="jForm" class="grid">
+ <label class="f">日付<input type="date" id="jDate"></label>
+ <label>距離(km)<input id="jKm" inputmode="decimal" autocomplete="off" placeholder="3.0"></label>
+ <label>時間(分:秒)<input id="jTime" inputmode="numeric" autocomplete="off" placeholder="24:30"></label>
+ <div class="f"><label>きつさ</label><div class="seg" id="jFeel"></div></div>
+ <label class="f">メモ(任意)<input id="jMemo" autocomplete="off"></label>
+ <p class="f s" id="jCalc"></p>
+ <button class="p">保存</button><button type="button" id="jClear">クリア</button>
+ </form></div>
+<div class="w blk"><h2>ジョグの履歴</h2><div id="runs"></div></div>
+</section>
+
+<!-- バイク -->
+<section id="v-bike" hidden>
+<div class="gsp" data-k="b" hidden></div>
+<style>
+.bt{background:var(--track);color:#fff;padding:10px 0 22px;text-align:center}.bt .seg button{background:var(--deep);color:#fff;font-size:14px;padding:8px 2px;line-height:1.25}.bt .seg [aria-pressed=true]{background:#fff;color:#1c1412}
+#bCv{display:block;width:100%;max-width:420px;aspect-ratio:4/3;margin:10px auto 0;border-radius:12px;background:linear-gradient(#f3ece5,#d8c8b9)}
+#bPh{font-size:26px;font-weight:900;margin-top:10px;line-height:1.2}#bPh small{display:block;font-size:15px;font-weight:500;color:#fff;opacity:.92;margin-top:4px}
+#bClock{font:700 clamp(72px,22vw,112px)/1 var(--num);font-variant-numeric:tabular-nums;margin:6px 0 4px}
+.bbar{display:flex;gap:2px;height:12px;margin:4px 0 6px}.bbar i{flex:var(--g);border-radius:3px;background:var(--deep);position:relative;overflow:hidden}.bbar i.h{background:#7a2414}.bbar i u{position:absolute;inset:0;width:var(--p);background:var(--tape)}
+#bNext{font-size:15px;min-height:22px;margin-bottom:12px}.bt .lanes{margin-bottom:12px}.bt .act{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pr{font-size:14px;line-height:1.6;margin-top:8px}.pr b{font-size:15px}
+</style>
+<div class="bt"><div class="w">
+ <div class="seg" id="bProg"></div>
+ <canvas id="bCv" aria-hidden="true" hidden></canvas>
+ <p id="bPh"></p><div id="bClock" role="timer">0:00</div>
+ <div class="bbar" id="bBar"></div><p id="bNext"></p>
+ <div class="lanes" id="bStat"></div>
+ <div class="act"><button class="y" id="bStart">スタート</button><button class="line" id="bEnd" hidden>終了して記録へ</button></div>
+ <p style="font-size:14px;margin-top:12px">漕いでいる間は画面をつけたままにします。区切りごとに仲間が声で知らせます。</p></div></div>
+<div class="w blk" id="bDemo" hidden><h2>こぎ方のお手本</h2><div class="pp"><video class="dv" id="bVid" muted loop autoplay playsinline preload="auto" aria-label="スピンバイクのこぎ方" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video></div></div>
+<div class="w blk"><h2>メニューの中身</h2><div class="pr" id="bAbout"></div><p class="s" style="margin-top:8px">負荷はバイクのつまみの目安(10段階)。脂肪燃焼は「会話できるきつさ」を長めに、インターバルは短い全力と休みのくり返しです。胸の痛み・めまいが出たらすぐ中止。</p></div>
+<div class="w blk"><h2 id="bfT">バイクを記録</h2>
+ <form id="bForm" class="grid">
+ <label class="f">日付<input type="date" id="bDate"></label>
+ <label>時間(分)<input id="bMin" inputmode="numeric" autocomplete="off" placeholder="20"></label>
+ <label>距離(km・任意)<input id="bKm" inputmode="decimal" autocomplete="off"></label>
+ <label>消費kcal(任意)<input id="bKcal" inputmode="numeric" autocomplete="off"></label>
+ <label>平均回転数(任意)<input id="bRpm" inputmode="numeric" autocomplete="off"></label>
+ <div class="f"><label>きつさ</label><div class="seg" id="bFeel"></div></div>
+ <label class="f">メモ(任意)<input id="bMemo" autocomplete="off"></label>
+ <button class="p">保存</button><button type="button" id="bClear">クリア</button>
+ </form><p class="s" id="bCalc" style="margin-top:8px"></p></div>
+<div class="w blk"><h2>バイクの履歴</h2><div id="bikes"></div></div>
+</section>
+
+<!-- 筋トレ -->
+<section id="v-gym" hidden>
+<style>
+.gh{background:var(--track);color:#fff;padding:8px 0 18px}.gh .seg button{background:var(--deep);color:#fff}.gh .seg [aria-pressed=true]{background:#fff;color:#1c1412}
+.gh .bar{height:12px;background:var(--deep);border-radius:6px;margin-top:14px;overflow:hidden}.gh .bar i{display:block;height:100%;background:var(--tape)}
+.gh .m{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}.gh input{width:auto;background:var(--deep);color:#fff;border-color:transparent;color-scheme:dark}
+.ex{padding:18px 0;border-bottom:1px solid var(--line)}
+.how{background:var(--soft);border-radius:8px;padding:12px 14px;margin-top:14px;font-size:15px;line-height:1.55}.how b{color:var(--red)}
+.rx{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--track);color:#fff;border-radius:10px;padding:10px 12px;margin-top:12px}
+.rx div{text-align:center;flex:1}.rx small{display:block;font-size:12px;color:#fff;opacity:.9}.rx b{font:700 30px/1.05 var(--num)}.rx b span{font-size:15px;font-family:inherit;margin-left:2px}.rx i{font:700 26px/1 var(--num);font-style:normal;opacity:.8}
+.tile{aspect-ratio:104/74;border-radius:8px;background:var(--track);color:#fff;display:grid;place-content:center;text-align:center;line-height:1.1}.tile b{font-size:30px;font-weight:900}.tile small{font-size:12px;color:#fff;opacity:.9;margin-top:4px}
+.img3{display:block;width:100%;aspect-ratio:104/74;object-fit:cover;border-radius:8px;background:var(--soft)}
+canvas.fig3{display:block;width:100%;aspect-ratio:4/3;border-radius:8px;background:linear-gradient(#f3ece5,#ddd0c3);touch-action:pan-y}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin:12px 0 10px}.sets>*{height:58px;border-radius:8px;display:grid;place-items:center;align-content:center;font:700 22px/1.05 var(--num);padding:0}
+.sets small{display:block;font-size:12px;font-weight:600;line-height:1.25;font-family:inherit;opacity:.9;white-space:nowrap}.sets button small{color:#fff}.sets .now{border:2.5px solid var(--red);color:var(--ink)}
+.goal{font-size:15px;font-weight:700;margin-bottom:6px}.goal b{color:var(--red);font:700 20px var(--num)}
+.ex .h{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center}
+.fig{display:block;width:100%;background:var(--soft);border-radius:8px}
+.must{display:inline-block;background:var(--tape);color:#1c1412;font-size:13px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.sets button{background:var(--track);color:#fff}.sets span{border:2px dashed var(--line);color:var(--sub)}
+.ctl{display:grid;grid-template-columns:48px 64px 48px minmax(0,1fr);gap:6px;align-items:center}.ctl output{text-align:center;font:700 28px/1 var(--num)}.ctl output small{font-size:14px}
+details{margin-top:8px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;font-size:15px}summary::after{content:"＋";margin-left:auto}details[open]>summary::after{content:"−"}
+ol,ul{margin:8px 0 0;padding-left:1.3em}li{margin:4px 0}
+.up{background:var(--tape);color:#1c1412;border-radius:8px;padding:12px;margin-top:10px;font-size:15px}.up button{background:#1c1412;color:#fff;margin-top:8px}
+#rest{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));background:var(--tape);color:#1c1412;z-index:6}
+#rest .w{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:64px;padding-top:6px;padding-bottom:6px}#rest b{font:700 32px/1 var(--num)}#rest button{background:#1c1412;color:#fff;padding:8px 10px}
+#rest canvas,#rest .cph{width:52px;height:52px;border-radius:50%;background:#f3e7d6;display:block}#rest canvas[hidden],#rest .cph[hidden]{display:none}#rest .cph i{display:none!important}#rLine{font-size:13px;font-weight:700;line-height:1.35;display:block}
+</style>
+<div class="gsp" data-k="s" hidden></div><div class="gh"><div class="w"><div class="seg" id="gMode"></div><div class="bar"><i id="gBar"></i></div><div class="m"><b id="gCount"></b><input type="date" id="gDate" aria-label="記録する日"></div></div></div>
+<div class="w"><div class="how"><b>見方</b>　「<b>1セット 10回 × 3セット</b>」は、10回を休まず続ける → 休憩 → これを3回、という意味です。セットが終わるたびに「完了」を押すと、敵にダメージが入り、休憩タイマーが始まります。</div><div id="cards"></div>
+ <div style="padding:18px 0"><label>種目を追加<select id="addEx"></select></label></div>
+ <p class="s">鋭い痛みやしびれが出たら中止。腹筋ローラーは膝つきで、腰が反る手前で戻します。持病や腰・肩の不安がある場合は、始める前に医師へ相談を。</p></div>
+</section>
+
+<!-- 推移 -->
+<section id="v-prog" hidden>
+<style>
+.ph{background:var(--track);color:#fff;padding:10px 0 20px}.ph .pb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.ph .pb b{display:block;font:700 36px/1.05 var(--num)}.ph .pb span{font-size:14px}
+.ch{width:100%;height:180px;display:block;margin-top:8px}.ch text{font:600 14px var(--num);fill:var(--sub)}.ch .v{fill:var(--ink);font-size:16px}
+.mus{display:grid;gap:9px;margin-top:12px}.mus div{display:grid;grid-template-columns:44px minmax(0,1fr) 72px;gap:8px;align-items:center;font-size:15px}.mus u{height:16px;background:var(--soft);border-radius:4px;overflow:hidden;display:block}.mus u i{display:block;height:100%;background:var(--track)}.mus b{font:700 18px/1 var(--num);text-align:right;white-space:nowrap}#miles div{grid-template-columns:52px minmax(0,1fr) 108px}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:12px}.heat i{aspect-ratio:1;border-radius:4px;background:var(--soft)}.heat .a1{background:var(--tape)}.heat .a2{background:var(--track)}.heat .x{visibility:hidden}
+.empty{background:var(--soft);border-radius:8px;padding:18px;margin-top:10px;color:var(--sub);font-size:15px}
+</style>
+<div class="ph"><div class="w"><div class="pb" id="pbs"></div></div></div>
+<div class="w blk"><h2>次の節目</h2><div class="mus" id="miles"></div></div>
+<div class="w blk"><h2>続いた日</h2><div class="heat" id="heat" role="img" aria-label="直近12週の記録"></div><p class="s" style="margin-top:8px">直近12週。赤はメニュー完了、黄は一部または最低ライン。</p></div>
+<div class="w blk"><h2>今週の部位別セット数</h2><p class="s">筋肉をつける目安は、1部位あたり週10セットほど(ACSM 2026年指針)。</p><div class="mus" id="mus"></div></div>
+<div class="w blk"><div class="seg" id="span"></div></div>
+<div class="w blk"><h2>ジョグの週間距離</h2><div id="c1"></div></div>
+<div class="w blk"><h2>ペース(上ほど速い)</h2><div id="c2"></div></div>
+<div class="w blk"><h2>体重(太線は7日平均)</h2><div id="c3"></div></div>
+<div class="w blk"><h2>腕立ての週間合計</h2><div id="c4"></div></div>
+<div class="w blk"><h2>バイクの週間時間(分)</h2><div id="c5"></div></div>
+</section>
+
+<!-- 写真 -->
+<section id="v-photo" hidden>
+<div class="w blk"><h2>体重・ウエストを記録</h2><p class="s">毎朝、起きてトイレの後に測ります。ウエストは、おへその高さで息を吐いたときに測ります。</p>
+ <form id="wForm" class="wg" style="margin-top:8px"><label class="f">日付<input type="date" id="wDate"></label><label>体重(kg)<input id="wKg" inputmode="decimal" autocomplete="off"></label><label>ウエスト(cm)<input id="wWaist" inputmode="decimal" autocomplete="off" placeholder="週1回でOK"></label><label>体脂肪率(%)<input id="wFat" inputmode="decimal" autocomplete="off" placeholder="任意"></label><button class="p">記録</button></form></div>
+<div class="w blk"><h2>体重</h2>
+ <div class="wsum" id="wSum"></div>
+ <div class="seg" id="wSpan" style="margin-top:12px"></div><div id="wChart"></div>
+ <p class="s" id="wNote" style="margin-top:8px"></p></div>
+<div class="w blk"><h2>ウエスト</h2><div class="wsum" id="waSum"></div><div id="waChart"></div><p class="s" id="waNote" style="margin-top:8px"></p></div>
+<div class="w blk"><h2>体脂肪率</h2><div id="fChart"></div></div>
+<style>
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--track)}.cmp figure{margin:0;color:#fff}.cmp .im{aspect-ratio:3/4;background:var(--deep);display:grid;place-items:center;overflow:hidden}.cmp img{width:100%;height:100%;object-fit:cover}.cmp figcaption{padding:8px 10px;font-size:14px;line-height:1.35}.cmp b{font:700 22px/1.1 var(--num);display:block}
+.cmp svg{width:46%;opacity:.5}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.pics button{padding:0;overflow:hidden;background:var(--soft);font-size:13px;font-weight:500;line-height:1.3;padding-bottom:6px}.pics img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;margin-bottom:5px}
+</style>
+<div class="cmp" id="cmp"></div>
+<div class="w blk"><div class="seg" id="pose"></div>
+ <p class="s" id="poseTip" style="margin-top:10px">同じ場所・同じ時間・同じ姿勢で、週1回。変化が一番よく見えます。</p>
+ <div class="row" style="margin-top:10px"><label>撮影日<input type="date" id="pDate"></label></div>
+ <label class="file" style="margin-top:10px;background:var(--track);color:#fff;text-align:center;font-size:17px">写真を追加<input type="file" id="pFile" accept="image/*"></label>
+ <p class="s" id="pNote" role="status" style="margin-top:8px"></p></div>
+<div class="w blk"><h2>アルバム</h2><div class="pics" id="pics"></div></div>
+</section>
+</main>
+
+<div id="rest" hidden><div class="w"><canvas id="rCv" aria-hidden="true" hidden></canvas><span class="cph" id="rPh" hidden aria-hidden="true"><img id="rImg" alt=""></span><div><span id="rLine" data-cl>休憩</span><b id="restN"></b></div><button id="restAdd">+30秒</button><button id="restX">終了</button></div></div>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:7}
+nav .w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 2px}nav button{background:none;border-radius:0;padding:7px 0 5px;min-height:63px;font-size:12px;line-height:1.3;color:var(--sub)}nav svg{display:block;margin:0 auto 2px}
+nav [aria-current=page]{color:var(--red);box-shadow:inset 0 3px var(--red)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(132px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:9;font-weight:700;min-height:52px}#toast span{flex:1}#toast button{background:var(--tape);color:#1c1412}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:86vh;padding:20px 16px;overflow:auto}dialog::backdrop{background:#1c1412b3}
+dialog .grid{margin-top:14px}dialog img{width:100%;border-radius:8px;display:block}
+.days{display:grid;gap:8px}.days label{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;font-size:16px}
+</style>
+<nav><div class="w" id="nav"></div></nav>
+<style>
+body.gl{overflow:hidden}
+#gStory{position:fixed;inset:0;z-index:12;background:#0c0b0a;color:#fff;display:flex;flex-direction:column;cursor:pointer;user-select:none;-webkit-user-select:none}
+#gStory .im{flex:1;min-height:0;overflow:hidden;position:relative}#gsI{width:100%;height:100%;object-fit:cover;object-position:50% 35%;animation:gz .5s ease-out,br 7s ease-in-out .5s infinite;display:block}#gsI.emb{object-fit:contain;background:#eadfc8}#gsI.dim{filter:brightness(.42)}@keyframes gz{from{transform:scale(1.12);opacity:.2}}
+#gStory .im::after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,#0c0b0a)}
+#gsJ{position:absolute;inset:auto 16px 10%;z-index:2;text-align:center}#gsJ small{color:#fff;font-size:17px;font-weight:700;display:block}#gsJ b{display:block;font:400 clamp(34px,10.5vw,54px)/1.25 KD,sans-serif;text-shadow:0 3px 14px #000}#gStory[data-w=ink] #gsJ b{font-family:KB,serif}#gsJ p{font-size:16px;margin-top:8px}
+#gsB{padding:0 max(20px,calc(50% - 320px));min-height:150px}#gsB b{display:inline-block;font-size:15px;background:#fff;color:#0c0b0a;border-radius:6px;padding:2px 12px;margin-bottom:8px}#gsT{font-size:19px;line-height:1.7;font-weight:500}#gStory.sp #gsB{display:none}
+#gStory .ft{display:flex;justify-content:space-between;align-items:center;padding:6px 20px calc(18px + env(safe-area-inset-bottom,0px));font-size:14px}#gsS{background:none;color:#fff;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+#gGain{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:11;background:var(--ink);color:var(--bg);border-radius:22px;padding:8px 18px;font-weight:700;font-size:16px;white-space:nowrap;animation:gg 2.6s both;pointer-events:none}#gGain b{color:var(--tape);margin-left:12px}
+@media (prefers-color-scheme:dark){#gGain b{color:#a3210f}}
+@keyframes gg{0%{transform:translate(-50%,-22px);opacity:0}10%,80%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-12px);opacity:0}}
+#gLv{position:fixed;inset:0;z-index:13;background:#000000b8;display:grid;place-items:center;color:#fff;text-align:center}#gLv div{animation:se2 .5s cubic-bezier(.2,1.5,.4,1) both}@keyframes se2{from{transform:scale(.4);opacity:0}}#gLv small{color:#fff;font:400 26px/1.3 var(--disp)}#gLv b{display:block;font:700 150px/.95 var(--num);color:var(--tape)}#gLv p{font-size:17px;font-weight:700;margin-top:10px}
+#gHit{position:fixed;inset:0;z-index:11;background:#000000b0;display:flex;flex-direction:column;cursor:pointer;animation:hin .22s ease-out}#gHit #hSc{height:min(56vh,520px);padding-top:env(safe-area-inset-top,0px);flex:none}#gHit .qtop{padding-top:calc(12px + env(safe-area-inset-top,0px))}#hB{background:#0c0b0a;color:#fff;padding:14px 20px 18px;text-align:center}#hMsg{font-size:18px;line-height:1.5;min-height:27px}#hMsg b{color:#ffd45e}#hWin{display:grid;gap:10px;margin:14px auto 0;max-width:420px}#hGo{background:#f0b63c;color:#1c1412;min-height:54px;font-size:17px}#hNo{background:#ffffff26;color:#fff;min-height:48px}@keyframes hin{from{transform:translateY(-40px);opacity:0}}
+#gCnt{position:fixed;inset:0;z-index:10;background:#0b0a09;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));overflow:hidden}
+#cB{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34}#cB.hit{animation:cb2 .3s}@keyframes cb2{40%{transform:scale(1.06);opacity:.6}}#gCnt>*:not(#cB){position:relative}#cE{font:400 26px/1.3 var(--disp);text-shadow:0 2px 10px #000}
+.crg{position:relative;width:min(70vw,36vh);aspect-ratio:1;display:grid;place-items:center}.crg svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}#cR{transition:stroke-dashoffset .25s ease-out}#cN{position:relative;z-index:1;font:700 min(32vw,17vh)/1 var(--num);text-shadow:0 4px 20px #000;animation:cn .26s cubic-bezier(.2,1.7,.4,1)}@keyframes cn{from{transform:scale(1.45)}}#cOf{font-size:17px;font-weight:700}
+.csy{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:center;width:100%;max-width:440px;min-height:64px}.csy img{width:60px;height:60px;border-radius:12px;object-fit:cover}.csy p{font-size:17px;font-weight:700;line-height:1.45}
+.cbt{display:grid;gap:10px;width:100%;max-width:440px}.cbt button{min-height:52px;background:#ffffff2b;color:#fff;font-size:16px}.cbt #cOk{min-height:62px;font-size:18px;background:var(--track);border:2px solid #ffffff55}.cbt #cOk.go{background:#f0b63c;color:#1c1412;border-color:#f0b63c;animation:pl .8s infinite alternate}@keyframes pl{to{transform:scale(1.03)}}.cbt .rw{display:grid;grid-template-columns:1fr 1fr;gap:10px}#cSp{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;text-align:center;font-size:15px;font-weight:700}#cSp[hidden]{display:none}
+</style>
+<div id="gStory" hidden role="dialog" aria-label="物語"><div class="im"><img id="gsI" alt=""><div id="gsJ" hidden></div></div><div id="gsB"><b id="gsN"></b><p id="gsT" aria-live="polite"></p></div><div class="ft"><span id="gsP"></span><button type="button" id="gsS">とばす</button><span>押すと次へ</span></div></div>
+<div id="gGain" hidden role="status"></div><div id="gLv" hidden></div>
+<div id="gHit" hidden><div id="hSc"><img id="hImg" alt=""><canvas id="hFx" aria-hidden="true"></canvas><div class="qtop"><h2 id="hBoss"></h2><div class="hpb"><i id="hHp"></i></div><p id="hHpN"></p></div><p class="bub" id="hSay" hidden></p><div id="hCut" hidden></div><div id="hSeal" hidden></div></div><div id="hB"><p id="hMsg" role="status"></p><div id="hWin" hidden><button type="button" id="hGo">物語の続きを見る</button><button type="button" id="hNo">トレーニングを続ける</button></div></div></div>
+<div id="gCnt" hidden role="dialog" aria-label="かけ声カウンター"><img id="cB" alt=""><h2 id="cE"></h2><div class="crg"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#0007" stroke="#fff3" stroke-width="6"/><circle id="cR" cx="50" cy="50" r="45" fill="none" stroke="var(--tape)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><b id="cN">0</b></div><p id="cOf"></p><div class="csy"><img id="cW" alt=""><p id="cT"></p></div><div class="cbt"><div id="cSp"><button type="button" data-d="-0.2" aria-label="速くする">−</button><span id="cTp"></span><button type="button" data-d="0.2" aria-label="ゆっくりにする">＋</button></div><button type="button" id="cOk"></button><div class="rw"><button type="button" id="cP"></button><button type="button" id="cX">やめる</button></div></div></div>
+
+<div id="toast" role="status" hidden><span></span><button hidden>元に戻す</button></div>
+
+<dialog id="set"><h2>設定</h2><form id="sForm" class="grid">
+ <label class="f">いつやるか(先に決めると続きます)<input id="sWhen" autocomplete="off" placeholder="例: 帰宅して着替えたらすぐ"></label>
+ <label>週のジョグ目標(km)<input id="sKm" inputmode="decimal"></label><label>目標体重(kg)<input id="sW" inputmode="decimal"></label><label>目標ウエスト(cm)<input id="sWa" inputmode="decimal"></label>
+ <label class="f">セット間の休憩(秒)<input id="sRest" inputmode="numeric"></label>
+ <div class="f"><h3 style="margin-bottom:8px">物語と声</h3><p class="s" style="margin-bottom:8px">物語は、冒険の画面のいちばん下で切り替えられます。進み具合は物語ごとに残ります。</p>
+  <div class="grid" style="margin-top:4px"><label>呼び名(任意)<input id="sCall" autocomplete="off" placeholder="例: たろう"></label><label>数字を読む速さ<select id="sRate"><option value="0.9">ゆっくり</option><option value="1">ふつう</option><option value="1.12">はやめ</option></select></label>
+  <label class="f ck"><input type="checkbox" id="sBgm">音楽を鳴らす</label>
+  <label class="f ck"><input type="checkbox" id="sMix">音楽アプリの曲を止めずに重ねる</label>
+  <label class="f ck"><input type="checkbox" id="sMute">音をすべて消す(文字だけ)</label>
+  <label class="f">ジョグ中の数字を読む声(iPhoneの声)<select id="sVoice"></select></label>
+  <button type="button" class="f" id="sTest">声を試す</button><p class="f s" id="sVoiceN"></p></div></div>
+ <div class="f"><h3 style="margin-bottom:8px">曜日ごとのメニュー</h3><div class="days" id="sDays"></div></div>
+ <button class="p">保存</button><button type="button" id="sX">閉じる</button></form>
+ <p class="s" style="margin-top:14px"><b>音声</b> VOICEVOX:麒ヶ島宗麟 / 波音リツ / ナースロボ＿タイプＴ / 剣崎雌雄 / 白上虎太郎 / 冥鳴ひまり / ちび式じい / 玄野武宏 / 九州そら / 青山龍星 / †聖騎士 紅桜† / 雀松朱司 / ずんだもん / 四国めたん<br><b>絵と音楽</b> Geminiで制作。物語とキャラクターはこのアプリのオリジナルです。</p>
+ <div style="margin-top:22px"><h3>バックアップ</h3><p class="s">記録と写真は、このiPhoneの中だけにあります。アプリを消すと記録も消えるため、月1回の書き出しがおすすめです。</p><p class="s" id="bkN"></p><div class="two" style="margin-top:8px"><button id="bkS">書き出す</button><label class="file" style="min-height:44px;padding:8px;text-align:center">復元する<input type="file" id="bkR" accept=".json,application/json"></label></div><p style="margin-top:10px"><button id="csv">全記録をCSVで書き出す</button></p></div></dialog>
+<dialog id="mapD"><h3 id="mapT"></h3><div id="hmap"></div><button class="p" id="mapX">閉じる</button></dialog>
+<div id="lock" hidden role="dialog" aria-label="画面ロック中"><b id="lkC">0:00</b><span id="lkD"></span><span id="lkP"></span><p>長押しで解除</p></div>
+<dialog id="pic"><img id="picI" alt=""><p id="picT" style="margin:10px 0;font-weight:700"></p><div class="two"><button id="picDel">この写真を削除</button><button class="p" id="picX">閉じる</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'),ymd=(d=new Date())=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return ymd(d)};
+const WD='日月火水木金土',md=s=>{const d=dt(s);return (d.getMonth()+1)+'/'+d.getDate()},mdw=s=>md(s)+'('+WD[dt(s).getDay()]+')';
+const mon=s=>add(s,-((dt(s).getDay()+6)%7));
+const num=v=>{const n=parseFloat(String(v).replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(',','.'));return isFinite(n)?n:null};
+const hms=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+p2(m):m)+':'+p2(s%60)};
+const pace=s=>isFinite(s)&&s>0?Math.floor(Math.round(s)/60)+"'"+p2(Math.round(s)%60)+'"':'--';
+const r1=n=>Math.round(n*10)/10;
+
+/* ---- 種目 ---- m=主に効く部位(1セット=1) s=補助(0.5) f=[始め,終わり] */
+const A1=[84,38,70,50,72,32],mir=a=>a.map((v,i)=>i%2?v:200-v),front=a=>({h:[100,22],l:[[84,38,116,38],[100,38,100,72],[100,72,91,96,89,120],[100,72,109,96,111,120],a,mir(a)],d:[a.slice(-2),mir(a).slice(-2)]});
+const EX={
+push:{n:'腕立て伏せ',m:['胸'],s:['腕','肩'],lo:8,hi:15,must:1,lv:['膝つき','通常','3秒かけて下ろす','足を椅子に乗せる'],st:1,
+ c:['手は肩幅より少し広く。頭からかかとまで一直線','肘は体の斜め後ろへ曲げ、胸を床の近くまで下ろす','床を押し切って戻る。腰が落ちたらそのセットは終了'],
+ f:[{h:[139,76],l:[[124,84,88,96,64,105,40,115],[124,84,125,101,124,119]]},{h:[141,103],l:[[126,108,90,111,65,113,40,116],[126,108,111,100,122,119]]}]},
+narrow:{n:'ナロー腕立て',m:['胸','腕'],s:['肩'],lo:6,hi:12,lv:['膝つき','通常','3秒かけて下ろす'],st:0,
+ c:['手は肩の真下、肩幅で置く','脇を締め、肘を真後ろへ曲げる','二の腕の裏で押す感覚。きつければ膝をつく'],
+ f:[{h:[139,76],l:[[124,84,88,96,64,105,40,115],[124,84,122,101,124,119]]},{h:[141,101],l:[[126,106,90,110,65,113,40,116],[126,106,109,104,122,119]]}]},
+press:{n:'ダンベル肩プレス',m:['肩'],s:['腕'],lo:10,hi:20,w:'7kg×2',lv:['両手','3秒かけて下ろす','片手ずつ・上で2秒止める'],st:0,
+ c:['足は腰幅。ダンベルを耳の横に構える','腹に力を入れ、頭上へまっすぐ押し上げる','腰を反らせない。ゆっくり耳の横へ戻す'],
+ f:[front(A1),front([84,38,80,23,85,10])]},
+roller:{n:'腹筋ローラー',m:['腹'],s:['肩'],lo:5,hi:12,must:1,lv:['膝つき・半分まで','膝つき・床すれすれまで','最後に2秒止める'],st:0,
+ c:['膝をつき、ローラーを肩の真下に置く。おへそをのぞくように背中を丸める','丸めたまま、腰が反る手前まで前へ転がす','腹で引き戻す。壁の前でやると転がりすぎを防げる'],
+ f:[{h:[106,68],l:[[95,77,62,93,54,118,30,119],[95,77,96,93,98,110]],r:[98,113]},{h:[123,97],l:[[111,100,76,101,54,118,30,119],[111,100,127,106,143,112]],r:[145,113]}]},
+crunch:{n:'クランチ',m:['腹'],s:[],lo:12,hi:25,must:1,lv:['基本','上で2秒止める','ダンベルを胸に抱える'],st:0,
+ c:['仰向けで膝を立て、手は耳の横に添える','息を吐きながら、肩甲骨が浮くまで丸める','首を手で引っぱらない。ゆっくり戻す'],
+ f:[{h:[38,108],l:[[52,113,90,115,107,95,117,119],[52,113,56,98,42,101]]},{h:[50,87],l:[[58,97,90,115,107,95,117,119],[58,97,67,84,54,80]]}]},
+legr:{n:'レッグレイズ',m:['腹'],s:[],lo:8,hi:15,must:1,lv:['膝を曲げて','脚を伸ばして','3秒かけて下ろす'],st:0,
+ c:['仰向けで手は体の横。腰を床に押しつける','脚をそろえて真上まで上げる','腰が浮く手前まで、ゆっくり下ろす'],
+ f:[{h:[34,110],l:[[48,115,86,115,111,112,135,109],[48,115,62,118,78,118]]},{h:[34,110],l:[[48,115,86,115,91,90,95,66],[48,115,62,118,78,118]]}]},
+plank:{n:'プランク',m:['腹'],s:[],lo:30,hi:60,u:'秒',must:1,lv:['膝つき','通常','片足を浮かせて左右'],st:1,
+ c:['肘は肩の真下。頭からかかとまで一直線','お尻を締め、腹を薄く固める','呼吸は止めない。腰が落ちたら終了'],
+ f:[{h:[139,92],l:[[124,99,88,105,64,111,40,117],[124,99,124,118,142,119]]},{h:[139,90],l:[[124,97,88,103,64,110,40,117],[124,97,124,118,142,119]]}]},
+squat:{n:'ゴブレットスクワット',m:['脚'],s:[],lo:12,hi:20,must:1,w:'7kg×1',lv:['ダンベル1つを胸の前','両手に2つ','下で2秒止める'],st:0,
+ c:['足は肩幅、つま先は少し外。ダンベルを胸の前で抱える','椅子に座るようにお尻を後ろへ。ももが床と平行まで','かかとで床を押して立つ。膝はつま先と同じ向き'],
+ f:[{h:[100,20],l:[[100,35,100,71,101,96,99,120,110,120],[100,35,106,50,115,41]],d:[[118,40]]},{h:[110,56],l:[[104,70,82,99,108,97,99,120,110,120],[104,70,110,86,120,77]],d:[[123,76]]}]},
+bulg:{n:'ブルガリアンスクワット',m:['脚'],s:[],lo:8,hi:12,side:1,w:'7kg×2',lv:['ダンベルなし','7kgを2つ持つ','3秒かけて下ろす'],st:0,
+ c:['後ろ足の甲を椅子に乗せ、前足は大きく一歩前','真下へ沈む。前の膝が90度になるまで','前足のかかとで押して戻る。椅子は動かない場所に'],
+ chair:[48,95],f:[{h:[107,21],l:[[106,36,104,72,114,96,112,120,122,120],[104,72,92,97,70,92],[106,36,107,52,107,68]],d:[[107,71]]},{h:[101,44],l:[[99,59,93,95,118,97,112,120,122,120],[93,95,86,117,66,92],[99,59,100,75,100,91]],d:[[100,94]]}]},
+rdl:{n:'ルーマニアンデッドリフト',m:['脚'],s:['背中'],lo:12,hi:20,w:'7kg×2',lv:['両脚','3秒かけて下ろす','片脚ずつ'],st:0,
+ c:['ダンベルをももの前に。膝は軽くゆるめる','背中を伸ばしたまま、お尻を真後ろへ引く','もも裏が張ったら、お尻を締めて立つ'],
+ f:[{h:[100,20],l:[[100,35,100,71,101,96,99,120,110,120],[100,35,104,51,107,67]],d:[[108,70]]},{h:[136,56],l:[[122,62,86,74,103,97,99,120,110,120],[122,62,121,78,119,94]],d:[[119,97]]}]},
+row:{n:'ダンベルローイング',m:['背中'],s:['腕'],lo:12,hi:20,w:'7kg×2',lv:['両手','引いて2秒止める','3秒かけて下ろす'],st:0,
+ c:['お尻を引いて上体を倒し、背中をまっすぐ保つ','肘を後ろへ引き、肩甲骨を寄せる','肩をすくめない。ゆっくり下ろす'],
+ f:[{h:[133,54],l:[[119,61,84,76,102,98,97,120,108,120],[119,61,119,77,119,93]],d:[[119,96]]},{h:[133,54],l:[[119,61,84,76,102,98,97,120,108,120],[119,61,103,62,107,78]],d:[[107,81]]}]},
+curl:{n:'アームカール',m:['腕'],s:[],lo:10,hi:20,w:'7kg×2',lv:['両手','3秒かけて下ろす'],st:0,
+ c:['肘を脇腹に固定する','反動を使わず、ダンベルを肩の前まで','ゆっくり下ろす。腕は伸ばし切る手前まで'],
+ f:[front([84,38,79,54,77,70]),front([84,38,79,54,74,39])]},
+side:{n:'サイドレイズ',m:['肩'],s:[],lo:8,hi:15,w:'7kg×2',lv:['片手ずつ','両手','上で1秒止める'],st:0,
+ c:['肘を軽く曲げ、体の横に構える','肩の高さまで、肘から横へ上げる','肩をすくめない。重ければ片手ずつ'],
+ f:[front([84,38,78,53,76,68]),front([84,38,68,40,52,42])]},
+floor:{n:'ダンベルフロアプレス',m:['胸'],s:['腕'],lo:15,hi:25,w:'7kg×2',lv:['両手','胸の近くで2秒止める'],st:0,
+ c:['仰向けで膝を立て、肘を床につけて構える','胸を寄せるように天井へ押す','肘が床に触れる手前まで下ろす'],
+ f:[{h:[36,110],l:[[50,115,88,115,104,95,114,119],[50,115,64,117,62,101]],d:[[62,99]]},{h:[36,110],l:[[50,115,88,115,104,95,114,119],[50,115,52,99,52,83]],d:[[52,81]]}]},
+climb:{n:'マウンテンクライマー',m:['腹'],s:['脚'],lo:20,hi:40,u:'秒',lv:['ゆっくり交互に','テンポよく'],st:0,
+ c:['腕立ての姿勢をとる','片膝ずつ胸へ引きつける','お尻が上がりすぎないように続ける'],
+ f:[{h:[139,74],l:[[124,83,88,92,64,104,40,116],[88,92,108,106,86,116],[124,83,125,101,124,119]]},{h:[139,74],l:[[124,83,88,92,108,106,86,116],[88,92,64,104,40,116],[124,83,125,101,124,119]]}]}
+};
+const MENU={A:[['squat',3],['push',4],['row',3],['roller',3],['legr',3],['plank',1]],B:[['bulg',3],['press',3],['rdl',3],['narrow',3],['crunch',3],['climb',3]]};
+const PLAN2=['rest','A','bike','B','jog','A','bike'];
+const PL={A:'筋トレA',B:'筋トレB',jog:'ジョグ',bike:'スピンバイク',rest:'整える日'},PS={A:'全身+腹筋を約30分',B:'全身+腹筋を約30分',rest:'ストレッチ3つを約5分',bike:'脂肪燃焼30分 か インターバル24分'};
+const DEF={plan:PLAN2,planV:2,km:6,rest:60,lv:{},lvAt:{},rate:1,wSpan:30,goalWa:85};
+const CK=[['p','毎食、手のひら1枚分のたんぱく質'],['s','夕食後の間食をしない'],['d','甘い飲み物・お酒なし'],['k','8,000歩以上歩いた'],['z','7時間眠った']];
+
+/* ---- 保存 ---- */
+const D={train:{},runs:{},body:{},photos:{},settings:{}},pend={},loaded={};let db=null,assets=null,sample=null,dl=null,mode='wait';
+const S=()=>({...DEF,...(D.settings.main||{})});
+const say=t=>{$('msg').hidden=!t;$('msg').firstElementChild.textContent=t||''};
+let tT;const toast=(t,undo)=>{const e=$('toast'),b=e.lastElementChild;e.hidden=false;e.firstElementChild.textContent=t;b.hidden=!undo;b.onclick=()=>{undo();e.hidden=true};clearTimeout(tT);tT=setTimeout(()=>e.hidden=true,undo?6000:2800)};
+const ready=()=>{if(mode==='local'||mode==='db')return true;toast('記録を読み込み中です。数秒後にもう一度押してください');return false};
+const flush=async k=>{const q=pend[k];if(q.busy)return;q.busy=1;
+ while(q.next!==undefined){const v=q.next;q.next=undefined;for(let i=0;;i++)try{v===null?await db.doc(k).delete():await db.doc(k).set(v);break}catch(e){if(e.code==='unavailable'&&!i){await new Promise(r=>setTimeout(r,900+Math.random()*900));continue}
+  say(e.code==='quota_exceeded'?'保存できる量の上限です。古い写真の記録を減らしてください。':'保存できませんでした。通信を確認して、もう一度記録してください。');delete pend[k];return}}
+ delete pend[k]};
+const put=(c,id,v)=>{if(!ready())return false;v=v&&JSON.parse(JSON.stringify(v));if(v)D[c][id]=v;else delete D[c][id];
+ if(mode==='local'){try{localStorage.setItem('karada',JSON.stringify(D))}catch(e){say('この端末に保存できませんでした。')}}
+ else{const k=c+'/'+id;(pend[k]??={}).next=v||null;flush(k)}return true};
+const local=t=>{mode='local';try{const o=JSON.parse(localStorage.getItem('karada')||'{}');for(const c in D)Object.assign(D[c],o[c]||{})}catch(e){}say(t);all()};
+const boot=async()=>{if(!window.claude?.use)return local('プレビュー表示です。記録はこの端末だけに残ります。');
+ claude.use('assets').then(a=>assets=a);claude.use('sample').then(async s=>{sample=s;const l=await s?.limits().catch(()=>null);$('shotL').hidden=!l?.images});claude.use('downloads').then(d=>{dl=d;$('csv').hidden=!d});
+ const t=setTimeout(()=>mode==='wait'&&say('記録につながりにくい状態です。つながると自動で表示します。'),10000);
+ db=await claude.use('db');if(!db){clearTimeout(t);return local('クラウド保存が使えないため、記録はこの端末だけに残ります。')}
+ for(const c in D)db.collection(c).onSnapshot(q=>{const o={};for(const d of q.docs)o[d.id]=d.data();for(const k in pend)if(k.startsWith(c+'/')){const id=k.slice(c.length+1);if(D[c][id])o[id]=D[c][id];else delete o[id]}D[c]=o;
+   if(!q.metadata.fromCache){loaded[c]=1;if(mode==='wait'&&Object.keys(loaded).length===5){mode='db';clearTimeout(t);say('')}}all()},
+  ()=>{clearTimeout(t);mode='wait';say('記録との接続が切れました。画面を開き直してください。')})};
+
+/* ---- 集計 ---- */
+const tr=d=>D.train[d]||{},runsOf=d=>Object.values(D.runs).filter(r=>r.date===d),runs=()=>Object.entries(D.runs).map(([id,r])=>({id,...r})).sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0));
+const planOf=d=>S().plan[dt(d).getDay()];
+const setN=d=>Object.values(tr(d).sets||{}).reduce((a,s)=>a+s.length,0);
+const menuDone=(d,m)=>{const t=MENU[m].reduce((a,[,n])=>a+n,0),x=MENU[m].reduce((a,[e,n])=>a+Math.min(n,(tr(d).sets?.[e]||[]).length),0);return[x,t]};
+const bikesOf=d=>tr(d).bike||[],bMin=d=>bikesOf(d).reduce((a,b)=>a+(b.min||0),0),cardio=d=>runsOf(d).length>0||bMin(d)>=10;
+const active=d=>setN(d)>0||tr(d).mini||tr(d).stretch||runsOf(d).length>0||bikesOf(d).length>0;
+const full=d=>{const p=planOf(d);return cardio(d)||(tr(d).stretch&&p==='rest')||['A','B'].some(m=>{const[a,b]=menuDone(d,m);return a/b>=.8})};
+const ratio=d=>{const p=planOf(d);if(p==='jog'||p==='bike')return cardio(d)?1:Math.min(.9,bMin(d)/20);if(p==='rest')return active(d)?1:0;const[a,b]=menuDone(d,p);return a/b};
+const streak=()=>{const t=ymd();let c=0,g=0;for(let i=0;i<3000;i++){if(active(add(t,-i))){c++;g=0}else if(i&&++g>1)break}return c};
+const weekD=(s=ymd())=>Array.from({length:7},(_,i)=>add(mon(s),i));
+const weekKm=s=>weekD(s).reduce((a,d)=>a+runsOf(d).reduce((x,r)=>x+r.km,0),0);
+const exDays=(e,before)=>Object.keys(D.train).filter(d=>(tr(d).sets?.[e]||[]).length&&(!before||d<before)&&d>=(S().lvAt[e]||'')).sort().reverse();
+const weights=()=>Object.entries(D.body).filter(([,b])=>b.weight).map(([d,b])=>({d,v:b.weight})).sort((a,b)=>a.d.localeCompare(b.d));
+const jogPlan=()=>{const n=runs().length;return n<4?['20分','3分走る+2分歩く を4回']:n<8?['25分','4分走る+1分歩く を5回']:['30分','会話できる速さで通しで']};
+
+/* ---- 修行の物語(オリジナル) ---- */
+const GN={ // 仲間と語り手。g=声の性別 p=高さ r=速さ
+ gon:{n:'ゴンロク',t:'熊の鍛冶屋',k:'熊',e:'追いうち',ed:'攻撃のたびに追撃する',at:0},
+ sui:{n:'スイナ',t:'風読みの飛行士',k:'風',e:'追い風',ed:'ジョグ・バイク・ストレッチの威力を3割上げる',at:1},
+ koro:{n:'コロガネ',t:'石の自動人形',k:'石',e:'いやしの鐘',ed:'継続日数による威力アップを2倍にする',at:2},
+ kuro:{n:'クロバネ',t:'嵐の主',k:'翼',im:'b4',e:'雷の目',ed:'会心の一撃が出やすくなる',at:4},
+ kon:{n:'あぶらげ丸',t:'灯り持ちの狐',k:'狐',e:'きつね火',ed:'攻撃のたびに追撃する',at:0},
+ mio:{n:'ミオリ',t:'紙漉きの職人',k:'紙',e:'折り鶴の盾',ed:'ジョグ・バイク・ストレッチの威力を3割上げる',at:1},
+ boku:{n:'墨斎',t:'絵巻の老絵師',k:'墨',e:'描き直し',ed:'継続日数による威力アップを2倍にする',at:2},
+ tsu:{n:'ツムジ',t:'竹渡りの風',k:'鎌',im:'k2',e:'かまいたち',ed:'会心の一撃が出やすくなる',at:4}};
+const GW={
+bell:{n:'天鐘の拳',s:'熱血バトル編',ko:'鐘',key:'hero',al:['gon','sui','koro','kuro'],hero:'鐘拳の継承者',
+ lead:'空の島を支える大鐘が奪われた。鍛えた体の重さが、そのまま拳の響きになる。',
+ rk:['見習い','鐘つき','響き手','拳士','轟きの拳士','鐘拳師範','天鐘の継承者'],at:'響拳',sp:'三連共鳴',rn:'疾風連拳',bk:'轟輪撃',sr:'静息の構え',seal:'鐘、奪還',
+ pro:[['','空に浮かぶ島々。それを支えるのは、七つの大鐘の音。'],['','ある夜、鐘は奪われた。音を失った島が、ひとつ、またひとつと沈んでいく。'],['gon','おまえさん、その腕……鐘の音を拳に宿す一族の、最後のひとりか。'],['gon','わしはゴンロク。籠手を打つ鍛冶屋だ。道具は貸す。だが、強くなるのは自分の体だけだぞ。'],['gon','腕立て一回、腹筋一回が、そのまま拳の重さになる。さあ、修行だ!']],
+ ch:[
+ {t:'岩の島の暴れん坊',b:'鉄皮のガンザ',k:'猪',w:'脚',m:['sets',6],o:'鐘割り蹴り',i:[['gon','見ろ、岩の島だ。最初の鐘を抱えこんでいるのは、鉄皮のガンザ。'],['*','ブモォ! この鐘は、おれの昼寝の枕だ。どかせるものなら、どかしてみな!'],['gon','固いのは皮だけだ。脚で踏んばって、下から打て!']],v:[['*','……いい音だったぜ。枕にするには、もったいねえ。'],['gon','一つ目の鐘、奪還だ! 聞こえるか。島が浮きはじめた音だ。'],['sui','今の響き、上空まで届いたよ。私はスイナ、風を読む飛行士。次の島まで乗せてあげる。']]},
+ {t:'砂に沈む島',b:'砂牢のザルガ',k:'蠍',w:'腹',m:['腹',6],o:'砂払い旋風拳',i:[['sui','砂嵐の中に、鐘の影が見える。でも近づいた船は、みんな砂に沈んだ。'],['*','もがけ、もがけ。あわてるほど、深く沈むのさ。'],['gon','体の芯がぶれなきゃ、沈みはせん。腹を鍛えてきた者の勝ちだ。']],v:[['*','芯が……折れない、だと……。'],['gon','二つ目だ。ん? 砂の下に、何か埋まっとるぞ。'],['koro','ピ。五百年ぶりの、朝です。わたしはコロガネ。鐘の番人でした。']]},
+ {t:'凍りついた谷',b:'氷冠のシラツノ',k:'角',w:'背中',m:['背中',3],o:'氷砕掌',i:[['koro','この谷の鐘は、凍って鳴れません。凍らせたのは、谷の主シラツノです。'],['*','音は春を呼ぶ。春が来れば、私は溶ける。だから、鳴らさせはしない。'],['sui','引く力がいるね。綱を引くみたいに、背中で氷をはがして!']],v:[['*','……溶けても、水になって谷をめぐるだけか。悪くない。'],['gon','三つ目。谷に花が咲くのを見るなんて、何年ぶりだ。']]},
+ {t:'嵐の頂',b:'雷翼のクロバネ',k:'翼',w:'有酸素',m:['cardio',40],o:'雷返し',i:[['sui','雲の上の嵐。私の船を一度落とした相手だよ。名前は、クロバネ。'],['*','息を切らした者から落ちていく。おまえは、どこまで飛べる?'],['gon','走った距離、こいだ時間は裏切らん。肺ごとぶつけてやれ!']],v:[['*','息ひとつ乱さないか。……気に入った。この翼、貸してやる。'],['sui','まさか、あの嵐の主が仲間になるなんてね。']]},
+ {t:'火を噴く炉',b:'熔岩のドロガマ',k:'炉',w:'胸',m:['胸',8],o:'地鳴り正拳',i:[['gon','ここは昔、わしの師匠の炉だった。怒りで煮えたぎって、岩の巨人になっちまった。'],['*','熱イ……熱イ……全部、溶カス……!'],['kuro','正面から押し返せ。胸の厚みが、そのまま盾になる。']],v:[['*','……ゴンロク、か。大きく、なったな。'],['gon','師匠……。五つ目の鐘は、いちばん温かい音だ。']]},
+ {t:'雲の海の底',b:'雲海のミドロ',k:'蛇',w:'腹',m:['腹',12],o:'雲割り踵',i:[['koro','雲の下に、長さ千歩の影。ミドロは、鐘を丸のみにしました。'],['*','ごくり。おまえたちも、鐘といっしょに眠るがいい。'],['sui','巻きつかれても、腹に力が入っていれば息はできる。行こう!']],v:[['*','おえっ。腹の中で鳴らすのは、反則だ……。'],['koro','六つ目、確認。残る鐘は、あと一つです。']]},
+ {t:'月夜の塔',b:'割れ鐘の騎士オトナシ',k:'騎',w:'脚',m:['脚',12],o:'無音崩し',i:[['*','私も昔、鐘の一族だった。守れなかった日から、この割れ鐘をかぶっている。'],['gon','あの構え……おまえさんと同じ流派だ。'],['*','来い。最後まで立っていた方が、本物だ。']],v:[['*','見事だ。その足腰、毎日積み上げてきたな。'],['*','七つ目の鐘を持っていけ。奥に、音を憎む王がいる。']]},
+ {t:'音のない玉座',b:'沈黙王シジマ',k:'王',w:'腹',m:['days',5],o:'天鐘鳴動',i:[['*','鐘がうるさくて、誰も私の声を聞かなかった。だから、世界ごと黙らせる。'],['gon','七つの鐘が、おまえさんの体の中で鳴っとる。聞こえるか。'],['sui','ここまで来た道のりを、全部ぶつけて!']],v:[['*','……聞こえる。これが、続けた者の音か。'],['','大鐘の音が空に広がり、沈んだ島々がゆっくりと浮かび上がった。'],['gon','よくやった。だが、体づくりに終わりはない。もう一周、もっと強い連中が待っとるぞ!']]}]},
+ink:{n:'墨斬り絵巻',s:'和風剣戟編',ko:'墨',key:'k1',al:['kon','mio','boku','tsu'],hero:'筆太刀の使い手',
+ lead:'破られた絵巻から、墨の妖が夜の町へ逃げた。身の丈の筆太刀で斬り、絵へ描き戻せ。',
+ rk:['墨すり','筆持ち','払い手','筆太刀使い','墨斬り','絵巻守','天下一筆'],at:'払い斬り',sp:'墨流し三段',rn:'韋駄天払い',bk:'車輪斬り',sr:'整えの一筆',seal:'封',
+ pro:[['','百の妖を封じた、一巻の絵巻があった。'],['','ある晩、絵巻は真ん中から破られ、墨の妖たちが夜の町へ逃げ出した。'],['kon','おい、そこの旅人。その背中の大筆、ただの筆じゃないな。「筆太刀」だろ。'],['kon','おいらは灯り持ちの狐、あぶらげ丸。妖は斬れば墨に戻る。その墨で、絵巻に描き戻すんだ。'],['kon','でも筆太刀は重いぞ。腕も腹も脚も、鍛えたやつにしか振れない。さあ、稽古だ!']],
+ ch:[
+ {t:'灯りを喰う口',b:'大口提灯',k:'灯',w:'腹',m:['腹',4],o:'大はらい',i:[['kon','街道の灯りが、端から消えてる。……食われてるんだ。'],['*','あかり、あかり。もっとくれ。おまえの目玉も、よく光る。'],['kon','炎を吐くぞ。腹に力を入れて、踏みとどまれ!']],v:[['*','げふ。……ああ、まぶしい。'],['kon','一枚目、封印! 絵巻に提灯の絵が戻ったぞ。'],['mio','破れた紙は、私が継ぎます。紙漉きのミオリと申します。折り鶴を、お供に。']]},
+ {t:'竹林の風',b:'竹渡りのツムジ',k:'鎌',w:'脚',m:['脚',6],o:'竹葉散らし',i:[['mio','竹が、音もなく切れています。かまいたちの通り道です。'],['*','遅い、遅い。おまえが一歩踏むあいだに、おれは竹を百本渡る。'],['kon','目で追うな。脚を据えて、来たところを払え!']],v:[['*','……根っこみたいな脚だな。参った。'],['boku','ほう、筋のよい一筆。わしは墨斎。この絵巻を描いた老いぼれじゃ。手伝わせてくれ。']]},
+ {t:'沼の主',b:'沼入道',k:'蛙',w:'胸',m:['胸',7],o:'水鏡止め',i:[['boku','沼入道は、わしが描いた中でもいちばん重い。押し負ければ、沼の底じゃ。'],['*','ゲェ……ロ。どっこいしょ。ここは、おれの座布団だ。'],['mio','腕と胸で、押し切ってください!']],v:[['*','ひっくり返されたのは、生まれて初めてだ……ゲロ。'],['kon','三枚目、封印! 沼の水が澄んできたな。']]},
+ {t:'山を巻くもの',b:'山巻き大百足',k:'百',w:'背中',m:['背中',6],o:'百足断ち',i:[['kon','山が、動いてないか? ……違う、巻きつかれてるんだ!'],['*','キシキシキシ。百の足で、百の道をふさいだ。'],['boku','引きはがすのじゃ。背の力で、一節ずつな。']],v:[['*','キシ……背中で、負けた……。'],['tsu','よう、旅人。絵巻の中から見てたぜ。おれの風、貸してやるよ。']]},
+ {t:'つららの空',b:'氷柱鷹',k:'鷹',w:'有酸素',m:['cardio',50],o:'雪解けの一筆',i:[['mio','雪山の上を、氷の羽音が回っています。'],['*','息が白いうちは、生きている。さて、いつまで白いかな。'],['tsu','走って体を燃やせ。息の続くやつには、氷は刺さらねえ。']],v:[['*','春の匂いがする……。'],['boku','五枚目。雪解けの水で、よい墨がすれるわい。']]},
+ {t:'黒雲の声',b:'黒雲の鵺',k:'鵺',w:'腹',m:['腹',14],o:'黒雲破り',i:[['kon','屋根の上から、いろんな声がする。猿か、虎か、鳥か……?'],['*','ヒョウ、ヒョウ。おまえの恐れる声で、鳴いてやろう。'],['boku','声にゆさぶられるな。へその下に、力を集めるのじゃ。']],v:[['*','ヒョウ……腹の据わった、やつめ……。'],['mio','六枚目。夜が、ようやく静かになりました。']]},
+ {t:'枯れ野の骨',b:'墨髑髏',k:'骨',w:'脚',m:['脚',12],o:'骨抜きの払い',i:[['mio','枯れ野が、足音のたびに揺れています。'],['*','歩け。歩け。止まった者は、皆わしの一部になった。'],['tsu','でかいのは上だけだ。足元から崩せ!']],v:[['*','まだ、立っているのか。……ならば、行け。'],['kon','七枚目! 残りは、絵巻を破った本人だけだ。']]},
+ {t:'白紙の間',b:'筆なしのウツロ',k:'虚',w:'腹',m:['days',5],o:'万象一文字',i:[['boku','あれは……わしの弟子じゃ。描けなくなって、影だけが残った。'],['*','一日休んだ。次の日も休んだ。気づけば、筆の持ち方を忘れていた。'],['kon','旅人。毎日続けてきたおまえの一筆を、見せてやれ!']],v:[['*','……そうか。今日、一本引けばよかったのか。'],['','破れた絵巻は一枚につながり、町に静かな朝が戻った。'],['boku','見事じゃ。じゃが、墨はまた騒ぐ。次は、もっと手ごわい写しが出るぞ。']]}]}};
+
+/* ---- セリフの台本(すべてオリジナル) ---- t=挑発 h=痛がる l=追いつめられた d=倒れる */
+const GB={
+ b1:{t:['ブモォ! 今日もおれの昼寝を、じゃましに来たのか。','その細腕で、この鉄の皮が破れるかよ。','一発も当てずに帰るのか? 鼻息で飛ばしてやろうか!'],h:['ブモッ! い、今のは、くすぐったいだけだ!','ぐおっ、皮がへこんだ!','ふごっ! やるじゃねえか!'],l:'ま、待て。鐘なら半分やる。半分!',d:'ブモォォォ! おれの、枕がぁ!'},
+ b2:{t:['ようこそ、砂の底へ。帰り道は、もう消えたよ。','立ち止まった者から、沈む。それが砂の決まりさ。','おやおや。腹の力が、抜けているねえ。'],h:['ちいっ、砂が、割れた!','ぐう! 芯に、響く!','馬鹿な。沈まない、だと。'],l:'なぜだ。なぜ、おまえは沈まない!',d:'砂が、砂が、崩れるぅ!'},
+ b3:{t:['静かに。この谷は、もう何百年も眠っている。','帰りなさい。熱い息は、ここでは毒だ。','引く力のない者に、氷ははがせぬ。'],h:['角に、ひびが。','くっ、熱い。なんという熱だ。','氷が、鳴いている。'],l:'春の足音か。まさか、おまえの足音が。',d:'ああ、溶けていく。なんと、あたたかい。'},
+ b4:{t:['遅い。風は、待ってはくれないぞ。','息が上がっているな。空は、まだ上だ。','雷に追いつけるか。やってみろ!'],h:['ぬうっ、翼に当てるとは!','今のは、見えなかった。','いいぞ。もっと速く来い!'],l:'この嵐を、息ひとつで越える気か!',d:'見事だ。嵐が、晴れていく。'},
+ b5:{t:['熱イ。近ヅク者ハ、全部、溶カス。','炉ハ、消エナイ。怒リモ、消エナイ。','押シ返セルカ。コノ、熱ヲ。'],h:['ガアァ! 胸ガ、割レル!','グオォ、火ガ、散ル!','重イ。コノ拳、重イ!'],l:'知ッテイル。コノ、槌ノ音ヲ、知ッテイル!',d:'アア。火ガ、静カニ、ナッテイク。'},
+ b6:{t:['ごくり。鐘は、うまかったぞ。次は、おまえだ。','巻いて、しめて、ごくり。いつも同じさ。','腹のやわらかい獲物は、大好物だ。'],h:['うげっ! 腹の中で、鳴った!','げふっ、しめても、しめても、折れん!','やめろ、腹をたたくな!'],l:'うぷっ。もう、もう腹がいっぱいだ!',d:'おええぇっ! か、返す! 鐘は返す!'},
+ b7:{t:['構えろ。言葉は、とうに捨てた。','足だ。立ち続ける足だけが、拳を支える。','昔の私なら、おまえと肩を並べただろうな。'],h:['ぐっ、いい踏みこみだ。','兜が、鳴った。','まだだ。私は、まだ立っている!'],l:'その音。昔、私が守れなかった音だ。',d:'見事。ようやく、膝をつける。'},
+ b8:{t:['静かにしろ。おまえの心臓すら、うるさい。','続ければ変わる? 音のない世界に、続きなどない。','おまえも、どうせ三日で黙る。皆、そうだった。'],h:['うるさい。うるさい!','なぜ止まらない。なぜ、鳴り続ける!','耳が、耳が、戻ってくる。'],l:'やめろ。思い出してしまう。歌っていた頃を!',d:'ああ。私の声だ。私にも、声があった。'},
+ k1:{t:['あかり、あかり。おまえの目玉、よこせえ。','けけけ! 腹がすいた。腹がすいたぞう。','暗いのは好きか。もっと暗くしてやろうか。'],h:['あちちち! 火が、裏返った!','けふっ、べろを踏むな!','破れる、紙が破れるう!'],l:'消える、消える! まだ食い足りない!',d:'ひゅるるる。まぶしいのも、悪くないなあ。'},
+ k2:{t:['後ろだよ、後ろ。あ、もう前だ。','そんな足じゃ、影も踏めないぜ。','竹が切れたら、次はおまえの笠だ。'],h:['うわっと! 当ててきやがった!','いってえ! 根っこが生えてやがる!','ちっ、読まれてる!'],l:'おいおい、おれより速いのか!',d:'参った、参った! おまえの勝ちだ!'},
+ k3:{t:['ゲロ。押すなよ。絶対に、押すなよ。','よっこいしょ。動くのは、百年に一度でいい。','ここは泥の座敷だ。ゆっくり、沈んでいけ。'],h:['ゲロォ! 腹が波うつ!','お、押された。このおれが!','ぶよん、とはね返せない!'],l:'ひっくり返る、ひっくり返るゲロ!',d:'どっぼーん! 空が、ひろいゲロォ。'},
+ k4:{t:['キシキシ。道は、すべて、ふさいだ。','足が百本。おまえは二本。勝てるか、キシシ。','背中を見せろ。這いあがってやる。'],h:['キシャア! 節が、はずれた!','五本、折れた。まだ九十五本!','引くな、引くなあ!'],l:'足が、足りない。足が、足りない!',d:'キシャアア! 山から、はがれるう!'},
+ k5:{t:['しずかに。凍る音が、聞こえるでしょう。','あなたの息、とても白い。もうすぐ、止まる。','走らない者から、冷えていくのです。'],h:['ああっ、つららが、落ちる。','あつい。血が、めぐっている。','羽が、しずくに。'],l:'いやだ。溶けたくない。まだ、溶けたくない!',d:'春。これが、春の匂い。'},
+ k6:{t:['ヒョウ、ヒョウ。おまえの弱音を、まねてやろう。','今日はやめておけ。明日でいい。そう聞こえるだろう?','どの声が本物か。おまえにも、わかるまい。'],h:['ヒョッ! 声が、裏返る!','腹に、響く。声が、出ぬ!','猿が、虎が、ばらばらに!'],l:'黙れ。おまえの声が、いちばん大きい!',d:'ヒョウ。もう、まねる声が、ない。'},
+ k7:{t:['歩け。歩け。止まった者は、わしの骨になる。','カタカタ。よい骨だ。わしに、よこせ。','疲れたか。横になれ。楽になるぞ。'],h:['カタッ! 肋が、三本!','足元を、払いおったな。','骨が、骨がそろわぬ!'],l:'なぜ、倒れぬ。なぜ、歩ける!',d:'崩れる。ああ、これでやっと、眠れる。'},
+ k8:{t:['筆は、重いだろう。置いてしまえば、楽なのに。','今日も、描けなかった。明日も、きっと描けない。','白紙はいい。失敗が、ないからな。'],h:['線が。まっすぐな、線が。','やめてくれ。描きたく、なってしまう。','この一筆、昔の、私の。'],l:'まだ間に合うのか。こんなに、休んだのに。',d:'ありがとう。明日は、一本だけ、引いてみるよ。'}};
+const GL={
+bell:{c:'gon',nar:'',
+ hello:{m:['おう、早いな! 朝の一発は、鐘もよく響くぞ。','朝めし前にひと打ちか。いい心がけだ!'],d:['おう、来たか。籠手は磨いておいたぞ。','待っとったぞ。炉も、わしも、あったまっとる。'],n:['遅くまでご苦労だな。短くていい、一発だけ鳴らしていけ。','夜の鐘は、遠くまで届く。さあ、行くぞ。']},
+ skip:['昨日は鐘が鳴らなかったな。いいさ、今日鳴らせば、音はつながる。','一日休んだくらいで、鐘はさびん。だが、二日は休ませるな!'],
+ set:['ドン! 今のは芯に入ったぞ!','いい音だ! 腹の底まで響いた!','よし! 敵がよろめいたぞ!','そうだ、その重さだ!','わっはっは! 島が揺れたわ!','効いとる、効いとる! たたみかけろ!','籠手が熱くなってきたな。もう一丁!','今の一打、師匠に見せたかったなあ。'],
+ pb:['なんと、過去いちばんの響きだ! 記録を塗りかえたぞ!','自分を超えたな! 今日のおまえさんは、昨日より強い!'],
+ half:['半分だ! ここからが、本当の修行だぞ!','折り返し! 顔を上げろ、息を吐け!','半分来たぞ! 敵の顔色が変わった!'],
+ last:['あと三回! しぼり出せ!','残り三つだ! 歯を食いしばれ!','ここだ! ここで伸びるんだ!'],
+ fin1:['よーし、打ちきった! 完了を押せ、敵に響かせろ!','見事だ! さあ、その一発を叩きこめ!'],
+ start:['構えろ。わしが数える。行くぞ!','息を吸って。よし、始めるぞ!'],
+ rest:['休憩、終わり! 立て、次の一発だ!','さあ、息は戻ったな。もう一打、行こう!','炉の火が落ちる前に、次だ!'],
+ menu:['全部、打ちきったか! 今日の鐘は、世界中に聞こえたぞ!','完走だ! 三連共鳴、とどめに持っていけ!'],
+ ex:{squat:'脚は土台だ。かかとで、島ごと踏みぬけ!',push:'胸で空気を押せ。鐘をつく要領だ!',narrow:'脇をしめろ。腕の裏に、火が入るぞ!',row:'綱を引くように、背中で引け!',roller:'ゆっくり転がせ。腰は、落とすなよ!',legr:'足は振るな。へそで持ち上げろ!',plank:'一枚の鉄板になれ。わしの金床みたいにな!',bulg:'片脚で立てるやつは、嵐でも倒れん!',press:'天に向かって、鐘を持ち上げろ!',rdl:'尻を後ろへ引け。背中は、まっすぐだ!',crunch:'へそをのぞけ。そこに、力の源がある!',climb:'山を駆けあがれ! 膝を胸へ、胸へ!',curl:'力こぶは、槌を振る男の勲章だ!',side:'翼を広げろ。肩で上げるんだ!',floor:'床を背負って、真上に押せ!'},
+ jog:['空の島を、一周してこい! 風は追い風だ!','走れ走れ! その足音が、太鼓になる!'],jogf:['走りきったな! 疾風連拳、食らわせてやれ!'],
+ bike:['車輪を回せ! 轟輪撃の準備だ!','こげこげ! 雷雲まで、のぼっていくぞ!'],bikef:['いい汗だ! その勢いのまま、ぶつけろ!'],
+ st:['体をゆるめるのも、修行のうちだ。長く、吐けよ。'],
+ lv:['おまえさん、また一回り大きくなったな!','籠手を打ち直さにゃならん。強くなりおって!'],
+ wd:['体が軽くなったな。拳も、速くなるぞ!'],wu:['数字は毎日ゆれるもんだ。流れを見ろ、流れを。'],wa:['腹まわりは、嘘をつかん。よく測ったな。'],
+ low:['敵はもう、ふらふらだ! 決めちまえ!'],
+ camp:[[['gon','わしが打った最初の籠手はな、鍋のふたにしか、ならんかった。'],['gon','それでも毎日打った。気づいたら、鐘が打てるようになっとった。']],
+  [['sui','ねえ、風ってね、向かい風のほうが高く飛べるの。'],['gon','修行も同じだな。きつい日ほど、高く上がる。']],
+  [['koro','ピ。質問です。なぜ人は、筋肉が痛いのに、笑うのですか。'],['sui','それはね、昨日がんばった証拠だから。'],['koro','記録しました。明日、私も、笑ってみます。']],
+  [['kuro','空の王と呼ばれた頃、私は一度も休まなかった。'],['kuro','だから落ちた。休むことも、飛ぶことの一部だ。水を飲め。']],
+  [['gon','スイナ、おまえさんの操縦は、いつも急だ!'],['sui','ゴンロクさんが重いから、曲がれないんです!'],['gon','これは筋肉だ! ……半分はな。']],
+  [['koro','五百年、一人で鐘を守っていました。'],['koro','今は、にぎやかです。にぎやかは、とても、良いです。']],
+  [['sui','甘い飲み物、やめたんだって? えらいね。'],['gon','わしも蜂蜜をやめ……いや、量を、減らしたぞ。'],['sui','口のまわり、ついてますよ。']],
+  [['kuro','おまえの拳、最初に受けたときより、ずっと重い。'],['gon','そりゃそうだ。毎日の一回が、積もっとるからな。']]],
+ hero:{at:['響けぇ!','はあっ!','そこだっ!'],sp:'三連共鳴!',rn:'疾風連拳!',bk:'轟輪撃!',sr:'静息の構え!'}},
+ink:{c:'kon',nar:'',
+ hello:{m:['おはよう、旅人! 朝露で、墨がよく伸びるぞ!','コン! 早起きだな。妖どもは、まだ寝ぼけてるぜ。'],d:['よう、旅人。提灯の火、ともしておいたぞ。','待ってたぞ! 筆がうずうずしてる!'],n:['夜だ。やつらの時間だぞ。一筆だけでも、振っていこう。','遅くても来たんだな。その一歩が、いちばん効くんだ。']},
+ skip:['昨日のところ、絵巻が白いままだ。今日の一筆で、つなげようぜ。','一日の白紙は、余白ってことにしてやる。二日は、だめだぞ!'],
+ set:['よっしゃ、墨が飛んだ!','いい払いだ! 妖がひるんだぞ!','コンコン! 今の、しびれた!','線が太くなってきたな!','やるなあ、旅人! もう一筆!','見たか、あの顔! 効いてる!','その調子だ。筆が、生きてるぞ!','しっぽの毛が、逆立ったぜ!'],
+ pb:['すげえ! 今までで、いちばん太い線だ!','自分の絵を超えたな! こりゃ掛け軸もんだ!'],
+ half:['半分だ! 墨は、まだ乾いてないぞ!','折り返し! しっぽを振って、応援してるぞ!','半分描けた! 残り半分で、絵になる!'],
+ last:['あと三回! 描ききれ!','残り三つ! 筆を止めるな!','ここが見せ場だ、旅人!'],
+ fin1:['描けた! 完了を押せ、やつに見せつけろ!','決まった! その一筆、叩きつけろ!'],
+ start:['おいらが数えるぞ。せーので、いくぜ!','深呼吸して。よし、筆を構えろ!'],
+ rest:['休憩おしまい! 墨が乾くぞ、次だ!','ほら立って! 妖が起きあがってくる!','次の一枚、いくぞ、旅人!'],
+ menu:['全部描ききった! 今夜の絵巻は、傑作だ!','完走だ! 墨流し三段で、しめるぞ!'],
+ ex:{squat:'腰を落とせ。大きな字は、脚で書くんだ!',push:'畳を押せ! 町ごと、持ち上げる気で!',narrow:'脇をしめて、細い線を引くように!',row:'筆を引く力は、背中から出るんだぞ!',roller:'墨を伸ばすみたいに、すーっと、まっすぐ!',legr:'足を筆だと思え。はねずに、すっと上げろ!',plank:'掛け軸の棒になれ。ぴーんと、まっすぐ!',bulg:'片足立ちは、狐の得意技だ。まねしてみな!',press:'月に向かって、大筆をかかげろ!',rdl:'おじぎじゃないぞ。お尻を、後ろへ引くんだ!',crunch:'へそに朱印を押す気で、のぞきこめ!',climb:'屋根から屋根へ! 駆けろ、駆けろ!',curl:'重い提灯だと思って、ゆっくり上げろ!',side:'大風呂敷を広げるみたいに、腕を横へ!',floor:'寝たまま、天井に字を書くつもりで!'},
+ jog:['夜道をひとっ走りだ! おいらについてこい!','走れ、旅人! 足音で、妖を追いはらえ!'],jogf:['走った、走った! 韋駄天払い、いっけえ!'],
+ bike:['車を回せ! 都の端まで、突っ走るぞ!','こげばこぐほど、筆に力がたまるんだ!'],bikef:['汗が墨になったな! 車輪斬りだ!'],
+ st:['筆も使ったら、洗うだろ。体も同じだ。ゆっくり伸ばせ。'],
+ lv:['おっ、旅人、また強くなったな! 影が濃いぞ!','筆太刀が、軽そうに見えるぜ!'],
+ wd:['おっ、軽くなったな! 屋根も歩けるぞ!'],wu:['一日の数字で、しょげるな。絵は、遠くから見るもんだ。'],wa:['帯の具合は、どうだ? 測るやつは、締まっていくぞ。'],
+ low:['もう消えかけだ! あと一筆!'],
+ camp:[[['kon','おいらな、昔は、火がこわかったんだ。'],['kon','でも毎晩、一歩だけ近づいた。今じゃ、火の番だ。すごいだろ。']],
+  [['mio','紙は、何度も水をくぐって、強くなるのです。'],['kon','人の体と、いっしょだな。旅人は今、二度目の水くらいか?'],['mio','いいえ。もう、よい紙の音がしていますよ。']],
+  [['boku','わしもな、若い頃は、腹が太鼓のようじゃった。'],['kon','今も、けっこう太鼓だぞ、じいさん。'],['boku','ふぉっふぉ。これは、貫禄じゃ。']],
+  [['tsu','なあ旅人。速くなるコツ、教えてやろうか。'],['tsu','昨日のおれを、毎日一回だけ、追い抜くのさ。それだけだ。']],
+  [['kon','油揚げは、たんぱく質だ。だから、おいらは強い。'],['mio','三枚目ですよ、あぶらげ丸。'],['kon','……き、今日は、足の日だから!']],
+  [['boku','続けるコツは、うまく描こうとせんことじゃ。'],['boku','下手でも、一本引く。それが、いちばん強い。']],
+  [['mio','折り鶴を千羽、折ったことがあります。一日、一羽ずつ。'],['tsu','三年近くか! 気の長い話だな。'],['mio','始めてしまえば、あとは、今日の一羽だけですから。']],
+  [['tsu','絵巻の中は、ひまだったぜ。毎日、同じ竹、同じ月。'],['kon','外は、どうだ?'],['tsu','毎日、旅人が変わっていくだろ。見てて、飽きねえよ。']]],
+ hero:{at:['はらえぇ!','せいっ!','斬る!'],sp:'墨流し三段!',rn:'韋駄天払い!',bk:'車輪斬り!',sr:'整えの一筆!'}}};
+Object.assign(GL.bell,{sw:['反対側だ! 同じ数、いくぞ!'],pl:{A:'今日は全身と腹筋の日だ。まずは脚で、土台を鳴らすぞ!',B:'今日も全身と腹筋だ。大きい脚から、叩き起こすぞ!',jog:'今日は走る日だ。話せる速さで、二十分。十分効くぞ!',bike:'今日はバイクだ。車輪を回して、雷雲までのぼれ!',rest:'今日は体を整える日だ。ストレッチ五分で、鐘をみがけ。'},dn:['今日の修行、ここまでだ。よくやった!','いい音だったぞ。明日も鳴らそう。'],
+ bw:['まずは軽く回せ。体の炉に、火を入れるんだ。'],bh:['今だ、全力! ぶん回せぇ!','来たぞ、全力だ! 敵の鼻先まで、突っこめ!'],be:['よし、ゆるめろ。息を整えて、次に備えろ。'],bs:['このペースだ。話せるきつさを、守れ。'],bl:['最後の一本だ! 全部、出しきれ!'],bc:['負荷を落とせ。ゆっくり、長く息を吐け。'],bm:['半分来たぞ! いい回転だ!'],bp:['一息入れよう。水を飲めよ。'],br:['再開だ! 車輪を回せ!'],km:['キロ通過だ! いい足音だぞ!']});
+Object.assign(GL.ink,{sw:['反対側だ! 同じ数、いくぜ!'],pl:{A:'今日は全身と腹筋の日! 腰をすえて、大きい字から行くぞ!',B:'今日も全身と腹筋だ! 脚から墨をすっていくぞ!',jog:'今日は夜道のひとっ走りだ。話せる速さで二十分、十分だぞ!',bike:'今日は車輪の日! 都の端まで、こいでいくぞ!',rest:'今日は筆を洗う日。ストレッチ五分で、体をほぐそうぜ。'},dn:['今日の稽古、おしまい! 油揚げで乾杯だ。','いい線が引けたな。明日もやるぞ!'],
+ bw:['まずは軽く回そうぜ。体の墨を、温めるんだ。'],bh:['今だ、全力! 風より速く!','全力だ! 妖をひき離せ!'],be:['ゆるめていいぞ。ふうっと、息を吐け。'],bs:['そのまま、そのまま。話せるきつさが、ちょうどいい。'],bl:['最後の一本! 尻尾まで燃やせ!'],bc:['車輪をゆるめて。夜風が、気持ちいいな。'],bm:['半分だ! もう都が見えてきたぞ!'],bp:['ひと休み。水、飲めよ!'],br:['再出発だ! いくぞ、旅人!'],km:['キロ通過! 足が笑ってるか? おいらは笑ってるぞ!']});
+
+/* ---- 声 ---- 声はiPhoneの読み上げ機能。最初の1回は画面に触れたときに有効になる */
+const CO={
+ gon:{g:'m',v:/Hattori|Otoya/i,p:.72,r:1,pr:['いい響きだ!','よし、籠手が鳴ったぞ!','その調子だ。','腰が入っとるな。'],fin:['今日の修行、ここまでだ。よくやった!','いい音だったぞ。明日も鳴らそう。','敵も、今の音を聞いて震えとる。']},
+ kon:{g:'m',v:/Otoya|Hattori/i,p:1.35,r:1.08,pr:['いい筆さばき!','やるじゃないか、旅人!','その一本、線がまっすぐだ。','まだまだ振れるぞ!'],fin:['今日の稽古、おしまい! 油揚げで乾杯だ。','いい線が引けたな。明日もやるぞ!','妖どもが、ざわついてるぞ。']},
+ sui:{g:'f',v:/Kyoko|O-?ren/i,p:1.05,r:1.04},koro:{g:'m',v:/Otoya|Hattori/i,p:1.7,r:.92},kuro:{g:'m',v:/Otoya|Hattori/i,p:.6,r:.95},
+ mio:{g:'f',v:/O-?ren|Kyoko/i,p:.98,r:.96},boku:{g:'m',v:/Hattori|Otoya/i,p:.85,r:.86},tsu:{g:'m',v:/Otoya|Hattori/i,p:1.05,r:1.14},
+ _boss:{g:'m',v:/Hattori|Otoya/i,p:.5,r:.88},_me:{g:'m',v:/Otoya|Hattori/i,p:.9,r:1.15}};
+for(const k in GN)CO[k].n=GN[k].n;
+/* 写真(Geminiで生成) */
+const KM=window.KMEDIA||{g:[],x:{},xv:[]},xVid=e=>(KM.xv||[]).includes(e)?'media/xv-'+e+'.mp4':'',xImg=(e,i)=>KM.x[e]>i?'media/x-'+e+'-'+i+'.jpg':'';
+const cid=()=>gW()==='ink'?'kon':'gon',coachOff=()=>false,quiet=()=>!snd(),CC=()=>CO[cid()];
+const pick=a=>a[Math.floor(Math.random()*a.length)],yb=()=>S().call?S().call+'、':'';
+let jaV=[];const loadV=()=>{try{jaV=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang))}catch(e){}};try{loadV();speechSynthesis.addEventListener('voiceschanged',loadV)}catch(e){}
+const GV={f:/Kyoko|O-?ren|Nanami|Haruka|Ayumi|Mizuki|女性|Female/i,m:/Otoya|Hattori|Ichiro|Keita|Daichi|男性|Male/i};
+const voiceOf=(id,name)=>{const c=CO[id]||CO.gon;if(name){const v=jaV.find(v=>v.name===name);if(v)return v}return jaV.find(v=>c.v.test(v.name))||jaV.find(v=>GV[c.g].test(v.name))||jaV[0]||null};
+const voiceFor=()=>voiceOf(cid(),S().voice);
+const tone=(u,id,v)=>{const c=CO[id]||CO.gon,ok=v&&GV[c.g].test(v.name);u.pitch=Math.max(.5,Math.min(2,c.p*(v&&!ok?(c.g==='m'?.8:1.25):1)));u.rate=(+S().rate||1)*c.r};
+let cTalk=0,unl=0;
+const mouth=on=>{for(const e of document.querySelectorAll('.gsay img,#gsI,#rImg,#cW'))e.classList.toggle('talk',on)};
+const speak=(t,id=cid())=>{if(quiet())return;if(vHas(id,t))return voice(id,t);if(id!==cid())return;try{const u=new SpeechSynthesisUtterance(t.replace(/km/g,'キロ').replace(/kg/g,'キロ').replace(/(\d+)'(\d+)"/g,'$1分$2秒'));u.lang='ja-JP';const v=id===cid()?voiceFor():voiceOf(id);if(v)u.voice=v;tone(u,id,v);
+ u.onstart=()=>{mouth(true)};u.onend=u.onerror=()=>{clearTimeout(cTalk);mouth(false)};speechSynthesis.cancel();speechSynthesis.speak(u);clearTimeout(cTalk);cTalk=setTimeout(()=>mouth(false),Math.min(14000,t.length*190))}catch(e){}};
+const talk=(t,v)=>{if(!t)return;for(const e of document.querySelectorAll('[data-cl]'))e.textContent=t;if(v&&vHas(cid(),v))return voice(cid(),v);speak(t)};
+document.addEventListener('pointerdown',()=>{if(unl)return;unl=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{capture:true});
+// 体重の流れ
+const wAvg=(f,t)=>{const v=weights().filter(x=>x.d>=f&&x.d<=t).map(x=>x.v);return v.length?v.reduce((a,b)=>a+b)/v.length:null};
+const wTrend=()=>{const t=ymd(),a=wAvg(add(t,-6),t),b=wAvg(add(t,-13),add(t,-7));return a&&b?r1(a-b):null};
+const lineToday=()=>{const c=streak(),w=wTrend(),me=S().call?S().call+'、':'';
+ const wl=w===null?'':w<=-.2?` 体重は週の平均で${-w}kg減ってきたぞ。`:w>=.3?` 体重は週の平均で${w}kg増。夕食後の間食から見直そう。`:'';
+ return me+gHiSet().v.map(x=>x[1]).join(' ')+(c>1?` 継続${c}日。`:'')+wl};
+const lineSet=(e,s,n,best,pr)=>{const x=EX[e],left=n-s.length,u=x.u||'回';return pr+(best?` 自己ベスト ${s.at(-1)}${u}。`:'')+(left>0?` ${x.n}、あと${left}セット。`:` ${x.n}、全${n}セット完了。`)};
+
+/* ---- 今日 ---- */
+const LN=[[16,0],[34,18],[52,36]];
+const lane=(o)=>{const x1=96,x2=264,yb=184-o,yt=12+o,r=(yb-yt)/2;return `M${x2} ${yb}A${r} ${r} 0 0 0 ${x2} ${yt}H${x1}A${r} ${r} 0 0 0 ${x1} ${yb}H${x2}`};
+const today=()=>{if(D.settings.main&&D.settings.main.planV!==2){if(put('settings','main',{...D.settings.main,plan:PLAN2,planV:2,goalWa:D.settings.main.goalWa||85}))setTimeout(()=>toast('お腹しぼりの緊急プランに切り替えました'),400)}const t=ymd(),p=planOf(t),s=S(),now=new Date(),left=Math.ceil((dt(add(t,1))-now)/60000),c=streak(),wk=weekD(),ad=wk.filter(active).length,km=r1(weekKm()),jp=jogPlan();
+ $('hDate').textContent=(now.getMonth()+1)+'月'+now.getDate()+'日('+WD[now.getDay()]+')';$('hLeft').textContent='今日の残り '+Math.floor(left/60)+'時間'+left%60+'分';
+ $('hPlan').textContent=PL[p]+(p==='jog'?' '+jp[0]:'');$('hSub').textContent=p==='jog'?jp[1]:PS[p];
+ const R=[ratio(t),ad/7,s.km?km/s.km:0].map(v=>Math.min(1,v)),W=17;
+ $('track').innerHTML=LN.map((_,i)=>{const o=i*19+6,q=lane(o),f=R[i];return `<path d="${q}" fill="none" stroke="#fff" stroke-width="${W+2.5}"/><path d="${q}" fill="none" stroke="var(--deep)" stroke-width="${W}"/>`+(f?`<path d="${q}" fill="none" stroke="var(--tape)" stroke-width="${W}" pathLength="100" stroke-dasharray="${f*100} 101"/>`:'')+`<text x="257" y="${184-o+5.5}" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" fill="${f>.97?'#1c1412':'#fff'}">${i+1}</text>`}).join('')+`<path d="M264 ${184-6-9-38}V187" stroke="#fff" stroke-width="3"/><text x="180" y="82" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="Zen Kaku Gothic New,Hiragino Sans,sans-serif">継続</text><text x="180" y="122" text-anchor="middle" fill="#fff" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="42">${c}<tspan font-size="17" font-family="Zen Kaku Gothic New,Hiragino Sans,sans-serif"> 日</tspan></text>`;
+ $('track').setAttribute('aria-label','継続'+c+'日。今日'+Math.round(R[0]*100)+'%');
+ const md2=p==='A'||p==='B'?menuDone(t,p):[ratio(t),1];
+ $('lanes').innerHTML=[[p==='A'||p==='B'?'1 今日のセット':'1 今日',md2[0]+'/'+md2[1]],['2 今週',ad+'/7日'],['3 ジョグ',km+'/'+s.km+'km']].map(([a,b])=>`<div><b>${esc(b)}</b>${a}</div>`).join('');
+ const g=$('go'),done=ratio(t)>=1;g.textContent=done?'今日のメニュー完了!':p==='jog'?'ジョグを始める':p==='bike'?'バイクを始める':p==='rest'?'ストレッチを終えた':'筋トレを始める';g.disabled=done&&p==='rest';
+ const m=$('mini');m.textContent=tr(t).mini?'最低ラインを記録済み':'最低ライン: 腕立て10回+クランチ15回';m.disabled=!!tr(t).mini;m.hidden=active(t)&&!tr(t).mini;$('stre').hidden=p!=='rest';
+ $('week').innerHTML=wk.map(d=>`<div class="${d===t?'t ':''}${active(d)?full(d)?'ok':'half':''}">${WD[dt(d).getDay()]}<b>${dt(d).getDate()}</b>${{A:'筋A',B:'筋B',jog:'走',bike:'漕',rest:'整'}[planOf(d)]}</div>`).join('');
+ const gap=!active(t)&&!active(add(t,-1))&&c>0;
+ $('weekNote').textContent=(gap?'昨日が空白です。今日記録すれば継続は途切れません。':'1日の空白はセーフ。2日続けて空くと継続は0に戻ります。')+(s.when?' 実行の合図: '+s.when:'');
+ const b=D.body[t]||{};$('checks').innerHTML=CK.map(([k,l])=>`<button data-c="${k}" aria-pressed="${!!b.ck?.[k]}"><i></i>${l}</button>`).join('');
+ wUI();gBan();menuList();gSync()};
+const sg=n=>(n>0?'+':n<0?'−':'±')+Math.abs(r1(n));
+const wDay=()=>$('wDate').dataset.e&&$('wDate').value&&$('wDate').value<=ymd()?$('wDate').value:ymd();
+const ser=k=>Object.entries(D.body).filter(([,b])=>b[k]).map(([d,b])=>({d,v:b[k]})).sort((a,b)=>a.d.localeCompare(b.d));
+const sAvg=(k,f,t)=>{const v=ser(k).filter(x=>x.d>=f&&x.d<=t).map(x=>x.v);return v.length?v.reduce((a,b)=>a+b)/v.length:null};
+const sTr=k=>{const t=ymd(),a=sAvg(k,add(t,-6),t),b=sAvg(k,add(t,-13),add(t,-7));return a&&b?r1(a-b):null};
+const box=a=>a.map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('');
+const wUI=()=>{const s=S(),d=wDay(),b=D.body[d]||{},ws=weights(),l=ws.at(-1),wa=ser('waist'),la=wa.at(-1),fa=ser('fat'),lf=fa.at(-1),t=ymd();if(!$('wDate').dataset.e)$('wDate').value=d;$('wDate').max=ymd();
+ for(const[i,k,ph]of[['wKg','weight',l?l.v:'例 70.0'],['wWaist','waist',la?la.v:'週1回でOK'],['wFat','fat',lf?lf.v:'任意']])if(document.activeElement!==$(i)&&!$(i).dataset.e){$(i).value=b[k]||'';$(i).placeholder=ph}
+ const a7=wAvg(add(t,-6),t),tr7=wTrend(),gw=s.goalWa||85;
+ $('wSum').innerHTML=box([[l?l.v:'--',l?(l.d===t?'今日':mdw(l.d)):'最新'],[a7?r1(a7):'--','7日平均'],[tr7===null?'--':sg(tr7),'先週比'],[s.goalW&&l?r1(Math.abs(l.v-s.goalW)):'--','目標まで']]);
+ $('wSpan').innerHTML=[[30,'30日'],[90,'90日'],[365,'1年'],[0,'全部']].map(([n,k])=>`<button type="button" data-n="${n}" aria-pressed="${n===(s.wSpan??30)}">${k}</button>`).join('');
+ wchart('wChart',s.wSpan??30);wchart('waChart',s.wSpan??30,'waist',gw,'cm');wchart('fChart',s.wSpan??30,'fat',0,'%');
+ $('wNote').textContent=!l?'1日1回、同じ条件で記録。7日平均の線で、日々のブレではなく流れを見ます。':ws.length>1?'最初の記録('+md(ws[0].d)+')から '+sg(l.v-ws[0].v)+'kg'+(s.goalW?'。目標は '+s.goalW+'kg':'。設定で目標体重を入れると、点線で表示します'):'あと1日記録すると、線のグラフになります。';
+ $('waSum').innerHTML=box([[la?la.v:'--',la?(la.d===t?'今日':mdw(la.d)):'最新'],[wa.length>1?sg(la.v-wa[0].v):'--','最初から'],[la?Math.max(0,r1(la.v-gw)):'--',gw+'cmまで'],[lf?lf.v+'%':'--','体脂肪率']]);
+ $('waNote').textContent='第1目標は'+gw+'cm未満(男性のメタボ判定の基準線)。腹筋の線が見えてくるのは、さらにその先です。ウエストは週1回、同じ曜日に測れば十分です。';
+ $('tBody').innerHTML=box([[l?l.v:'--','体重kg'],[tr7===null?'--':sg(tr7),'先週比'],[la?la.v:'--','ウエストcm'],[la?Math.max(0,r1(la.v-gw)):'--',gw+'cmまで']])};
+const wchart=(id,days,key='weight',goal=S().goalW||0,u='kg')=>{const e=$(id),from=days?add(ymd(),-days+1):'0',v=ser(key).filter(x=>x.d>=from),nm={weight:'体重',waist:'ウエスト',fat:'体脂肪率'}[key];
+ if(v.length<2)return e.innerHTML=`<p class="empty">${v.length?'いま '+v[0].v+u+'。あと1回記録すると線になります。':'記録すると、ここにグラフが出ます。'}</p>`;
+ e.innerHTML='<svg class="ch" style="height:200px"></svg>';const g=e.lastChild,W=g.clientWidth||320,H=200,last=v.at(-1);
+ const ma=v.map(x=>({d:x.d,v:sAvg(key,add(x.d,-6),x.d)})),vs=v.map(x=>x.v);if(goal&&Math.abs(goal-last.v)<15)vs.push(goal);let lo=Math.min(...vs),hi=Math.max(...vs);const pd=Math.max(.3,(hi-lo)*.12);lo-=pd;hi+=pd;
+ const t0=+dt(v[0].d),t1=+dt(last.d),X=d=>36+(W-86)*((dt(d)-t0)/((t1-t0)||1)),Y=q=>8+(H-36)*(1-(q-lo)/(hi-lo)),st=hi-lo>12?5:hi-lo>6?2:hi-lo>2.5?1:.5;
+ let gl='';for(let k=Math.ceil(lo/st)*st;k<hi;k+=st)gl+=`<path d="M32 ${r1(Y(k))}H${W}" stroke="var(--line)" stroke-width="1"/><text x="0" y="${r1(Y(k)+5)}" style="font-size:12px">${r1(k)}</text>`;
+ const P=v.map(x=>[r1(X(x.d)),r1(Y(x.v))]),M=ma.map(x=>[r1(X(x.d)),r1(Y(x.v))]);
+ g.innerHTML=gl+(goal&&goal>lo&&goal<hi?`<path d="M32 ${r1(Y(goal))}H${W-50}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-48}" y="${r1(Y(goal)+5)}" style="font-size:12px">目標</text>`:'')+
+  `<polyline points="${P.join(' ')}" fill="none" stroke="var(--track)" stroke-width="1.5" opacity=".45"/>`+P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${P.length>60?1.6:3}" fill="var(--track)" opacity=".6"/>`).join('')+
+  `<polyline points="${M.join(' ')}" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${P.at(-1)[0]}" cy="${P.at(-1)[1]}" r="5" fill="var(--red)"/><text class="v" x="${P.at(-1)[0]+8}" y="${P.at(-1)[1]+5}">${last.v}</text>`+
+  `<text x="36" y="${H-4}">${md(v[0].d)}</text><text x="${W-50}" y="${H-4}" text-anchor="end">${md(last.d)}</text>`;
+ g.setAttribute('role','img');g.setAttribute('aria-label',nm+' '+v.map(x=>md(x.d)+' '+x.v+u).join('、'))};
+$('tBodyGo').onclick=$('tBody').onclick=()=>{show('photo');setTimeout(()=>$('wKg').focus(),80)};
+$('wSpan').onclick=e=>{const n=e.target.dataset?.n;if(n===undefined)return;const c=S();if(put('settings','main',{...c,wSpan:+n}))wUI()};
+$('wDate').onchange=()=>{$('wDate').dataset.e=1;for(const i of['wKg','wWaist','wFat'])delete $(i).dataset.e;wUI()};
+let cKey='';
+const menuList=()=>{const t=ymd(),p=planOf(t),jp=jogPlan(),u=x=>x.u||'回';$('mT').textContent='今日の修行('+PL[p]+')';
+ const row=(go,b,sp,em,ok)=>`<div role="button" tabindex="0" data-go="${go}" class="${ok?'ok':''}"><b>${b}</b><span>${sp}</span><em>${em}</em></div>`;
+ $('mList').innerHTML=p==='A'||p==='B'?MENU[p].map(([e,n])=>{const x=EX[e],d=Math.min(n,(tr(t).sets?.[e]||[]).length);return row('gym:'+e,x.n,`1セット ${x.lo}〜${x.hi}${u(x)}${x.side?'(左右それぞれ)':''} × ${n}セット`,d+'/'+n,d>=n)}).join('')
+  :p==='jog'||p==='bike'?[p==='jog'?row('jog','ジョグ '+jp[0],jp[1],runsOf(t).length?'完了':'',runsOf(t).length):'',row('bike','スピンバイク',p==='jog'?'雨の日・夜はこちらでもOK(20分以上)':'脂肪燃焼30分 か インターバル24分',bMin(t)?bMin(t)+'分':'',bMin(t)>=10)].join('')
+  :'';$('mList').innerHTML+=row('st','ストレッチ 5分','股関節・もも裏・胸と肩を各30秒×2',tr(t).stretch?'完了':'',tr(t).stretch);$('stOk').disabled=!!tr(t).stretch;$('stOk').textContent=tr(t).stretch?'今日のストレッチは完了':'ストレッチを終えた'};
+const stOpen=()=>{$('stre').hidden=false;$('stre').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'center'})},stDone=()=>{const t=ymd();if(tr(t).stretch)return;if(put('train',t,{...tr(t),date:t,stretch:true}))all()};$('stOk').onclick=stDone;
+$('mList').onclick=e=>{const r=e.target.closest('[data-go]');if(!r||!r.dataset.go)return;const[t,x]=r.dataset.go.split(':');if(t==='st')return stOpen();show(t);if(x)setTimeout(()=>$('x-'+x)?.scrollIntoView({block:'start'}),60)};
+$('go').onclick=()=>{const p=planOf(ymd());if(p==='rest')stDone();else show(p==='jog'||p==='bike'?p:'gym')};
+$('mini').onclick=()=>{const t=ymd(),o=D.train[t];if(put('train',t,{...tr(t),date:t,mini:true,sets:{...tr(t).sets,push:[10],crunch:[15]}})){all();toast('最低ラインを記録しました!',()=>{put('train',t,o||null);all()})}};
+$('checks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=ymd(),o=D.body[t]||{date:t},k=b.dataset.c;if(put('body',t,{...o,ck:{...o.ck,[k]:!o.ck?.[k]}}))today()};
+for(const i of['wKg','wWaist','wFat'])$(i).oninput=()=>$(i).dataset.e=1;
+$('mList').onkeydown=e=>{if(e.key==='Enter')e.target.click()};
+$('wForm').onsubmit=e=>{e.preventDefault();const v=num($('wKg').value),w=num($('wWaist').value),f=num($('wFat').value),t=wDay();if(v&&(v<25||v>250))return toast('体重を数字で入れてください');if(w&&(w<40||w>200))return toast('ウエストをcmで入れてください');if(f&&(f<3||f>70))return toast('体脂肪率を%で入れてください');if(!v&&!w&&!f)return toast('体重かウエストを入れてください');const pv=weights().filter(x=>x.d<t).at(-1),pw=ser('waist').filter(x=>x.d<t).at(-1);
+ if(put('body',t,{...(D.body[t]||{}),date:t,...(v?{weight:r1(v)}:{}),...(w?{waist:r1(w)}:{}),...(f?{fat:r1(f)}:{})})){for(const i of['wKg','wWaist','wFat','wDate'])delete $(i).dataset.e;document.activeElement.blur();all();toast(t===ymd()?'記録しました':mdw(t)+'の分を記録しました');if(!v){if(w)talk(pw?`ウエスト${r1(w)}センチ。前回より${sg(r1(w-pw.v))}センチ。`:`ウエスト${r1(w)}センチ。ここが出発点だ。`,GLw().wa[0]);return}
+  const tr7=wTrend(),df=pv?r1(v-pv.v):null;talk(`記録しました。${df===null?'ここから流れを見ていきましょう。':df<0?'前回より'+(-df)+'kg減。':df>0?'前回より'+df+'kg増えています。1日の増減は水分なので気にしすぎずに。':'前回と同じです。'}${tr7!==null&&tr7<0?' 1週間平均でも'+(-tr7)+'kg減っています!':''}`,df===null?GLw().wa[0]:df<=0?GLw().wd[0]:GLw().wu[0])}};
+
+/* ---- ジョグ ---- */
+let J=null,feel='',editId=null,route=null,src='manual';try{J=JSON.parse(localStorage.getItem('karada-j')||'null')}catch(e){}
+const keepJ=()=>{try{J?localStorage.setItem('karada-j',JSON.stringify(J)):localStorage.removeItem('karada-j')}catch(e){}};
+const el=()=>J?(J.acc+(J.on?Date.now()-J.on:0))/1000:0;
+let tick=()=>{const s=el(),L=J?.laps||[],a=L.length?L.at(-1)/L.length:0,last=L.length?L.at(-1)-(L.at(-2)||0):0;$('clock').textContent=hms(Math.floor(s));
+ $('jStat').innerHTML=[['通過',L.length+'km'],['直近1km',pace(last)],['平均/km',pace(a)]].map(([x,y])=>`<div><b>${y}</b>${x}</div>`).join('');
+ $('jStart').textContent=!J?'スタート':J.on?'一時停止':'再開';$('jLap').disabled=!J?.on;$('jEnd').hidden=!J};
+$('jStart').onclick=()=>{if(!J)J={acc:0,on:Date.now(),laps:[],d:ymd()};else if(J.on){J.acc+=Date.now()-J.on;J.on=0}else J.on=Date.now();keepJ();tick()};
+$('jLap').onclick=()=>{J.laps.push(el());keepJ();tick();toast(J.laps.length+'km通過!',()=>{J?.laps.pop();keepJ();tick()})};
+$('jEnd').onclick=()=>{const s=el();J.acc=s*1000;J.on=0;keepJ();tick();clearJ();fill({date:J.d,sec:s,km:J.laps.length||''});src='timer';$('jForm').scrollIntoView({block:'start'});toast('距離を確認して保存してください')};
+setInterval(()=>{if(J?.on&&!document.hidden)tick()},1000);
+const FE=['楽','ちょうどいい','きつい'],feels=()=>$('jFeel').innerHTML=FE.map(f=>`<button type="button" aria-pressed="${f===feel}">${f}</button>`).join('');
+$('jFeel').onclick=e=>{if(e.target.tagName==='BUTTON'){feel=e.target.textContent;feels()}};
+const secOf=v=>{const a=String(v).replace(/[：]/g,':').replace(/分/,':').replace(/秒/,'').split(':').map(num);if(a[0]===null)return null;return a.length>2?a[0]*3600+(a[1]||0)*60+(a[2]||0):a[0]*60+(a[1]||0)};
+const calc=()=>{const k=num($('jKm').value),s=secOf($('jTime').value),w=weights().at(-1)?.v;$('jCalc').textContent=k>0&&s>0?'ペース '+pace(s/k)+'/km、時速 '+r1(k/s*3600)+'km'+(w?'、消費 約'+Math.round(k*w)+'kcal(体重×距離の概算)':''):'距離と時間を入れると、ペースと時速を計算します。'};
+const fill=r=>{$('jDate').value=r.date||ymd();$('jKm').value=r.km??'';$('jTime').value=r.sec?hms(r.sec):'';$('jMemo').value=r.memo||'';feel=r.feel||'';feels();calc()};
+const clearJ=()=>{editId=null;route=null;src='manual';fill({});$('jfT').textContent='ジョグを記録';$('jDate').dataset.a=1};
+$('jDate').onchange=()=>delete $('jDate').dataset.a;$('jClear').onclick=()=>{const o=J;if(src==='timer'&&J){J=null;keepJ();tick();toast('今回の計測を消しました',()=>{J=o;keepJ();tick()})}clearJ();$('impNote').textContent=''};$('jKm').oninput=$('jTime').oninput=calc;
+$('jForm').onsubmit=e=>{e.preventDefault();const km=num($('jKm').value),sec=secOf($('jTime').value),date=$('jDate').value||ymd();if(!(km>0&&km<200))return toast('距離を入れてください');if(!(sec>0))return toast('時間を 24:30 の形で入れてください');if(date>ymd())return toast('未来の日付は記録できません');
+ const id=editId||'r'+Date.now().toString(36),old=D.runs[id];if(!put('runs',id,{...old,date,km:Math.round(km*100)/100,sec:Math.round(sec),feel,memo:$('jMemo').value.trim(),at:old?.at||Date.now(),src:old?.src||src,...(J&&src==='timer'&&J.laps.length?{laps:J.laps.map(Math.round)}:{}),...(route||{})}))return;
+ if(src==='timer'){J=null;keepJ()}const best=!old&&runs().every(r=>r.id===id||r.km<km)&&runs().length>1;clearJ();$('impNote').textContent='';document.activeElement.blur();tick();all();toast(best?'保存しました。自己最長距離です!':'ジョグを保存しました!')};
+const jog=()=>{gStrip();const jp=jogPlan();$('jPlan').textContent='今日の目安 '+jp[0]+': '+jp[1];if($('jDate').dataset.a)$('jDate').value=ymd();tick();
+ const L=runs();$('runs').innerHTML=L.length?L.slice(0,60).map(r=>`<div class="run"><div><small>${mdw(r.date)}</small><div class="big">${r.km}km　${pace(r.sec/r.km)}<small>/km</small></div></div><div>${r.geo?`<button class="q" data-m="${esc(r.id)}">地図</button> `:''}<button class="q" data-e="${esc(r.id)}">編集</button> <button class="q" data-d="${esc(r.id)}">削除</button></div><div class="s">${hms(r.sec)}、時速${r1(r.km/r.sec*3600)}km${r.feel?'、'+esc(r.feel):''}${r.memo?'、'+esc(r.memo):''}${r.laps?'、1kmごと '+r.laps.map((x,i)=>pace(x-(r.laps[i-1]||0))).join(' '):''}</div>${r.path?`<svg viewBox="-6 -6 ${(+r.pw||100)+12} ${(+r.ph||100)+12}" role="img" aria-label="走ったコースの形"><polyline points="${esc(r.path)}" fill="none" stroke="var(--red)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`:''}</div>`).join(''):'<p class="empty">最初の1本を記録すると、ここに並びます。歩き混じりで十分です。</p>'};
+$('runs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.e||b.dataset.d,r=D.runs[i];if(!i)return;if(b.dataset.e){editId=i;route=null;fill(r);delete $('jDate').dataset.a;$('jfT').textContent='ジョグを編集';$('jfT').scrollIntoView()}else if(put('runs',i,null)){all();toast('削除しました',()=>{put('runs',i,r);all()})}};
+const shrink=(f,max)=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(Error()),'image/jpeg',.84)};i.onerror=()=>{URL.revokeObjectURL(u);no(Error())};i.src=u});
+$('shot').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const N=$('impNote');if(!sample)return N.textContent='この表示では自動読み取りが使えません。下の欄に距離と時間を入れてください。';
+ N.textContent='スクショを読み取り中です。10〜60秒ほどかかります。';try{const o=await sample.json('これはランニングアプリの結果画面のスクリーンショットです。走った距離(km。マイルならkmに換算)、運動時間(秒)、日付を読み取ってください。今日は'+ymd()+'です。画面に無い値は null。推測はしない。JSONだけを返す: {"km":3.21,"sec":1530,"date":"2026-01-31"}',{images:[await shrink(f,1600)],cache:false});
+  const km=num(o?.km),sec=num(o?.sec),d=/^\d{4}-\d\d-\d\d$/.test(o?.date)&&o.date<=ymd()?o.date:ymd();if(!km&&!sec)throw{code:'none'};clearJ();fill({km,sec,date:d});delete $('jDate').dataset.a;src='shot';N.textContent='読み取りました。下の数字を確認して保存してください。';$('jfT').scrollIntoView()}
+ catch(x){N.textContent=x.code==='not_granted'?'読み取りが許可されませんでした。下の欄に手で入れてください。':x.code==='rate_limited'?'いま混み合っています。少し待つか、下の欄に手で入れてください。':'数字を読み取れませんでした。距離と時間が写った画面で試すか、下の欄に手で入れてください。'}};
+const hav=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const readGpx=t=>{const P=[...new DOMParser().parseFromString(t,'text/xml').getElementsByTagNameNS('*','trkpt')].map(p=>[+p.getAttribute('lat'),+p.getAttribute('lon'),Date.parse(p.getElementsByTagNameNS('*','time')[0]?.textContent)]).filter(p=>isFinite(p[0])&&isFinite(p[1]));if(P.length<2)return null;
+ let km=0;const laps=[],t0=P[0][2];for(let i=1;i<P.length;i++){km+=hav(P[i-1],P[i]);while(km>=laps.length+1&&isFinite(P[i][2]))laps.push(Math.round((P[i][2]-t0)/1000))}
+ const k=Math.cos(P[0][0]*Math.PI/180),X=P.map(p=>p[1]*k),Y=P.map(p=>-p[0]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0,h=Math.max(...Y)-y0,z=100/(Math.max(w,h)||1),st=Math.max(1,Math.ceil(P.length/300));
+ return{km,sec:(P.at(-1)[2]-t0)/1000,date:isFinite(t0)?ymd(new Date(t0)):ymd(),laps,path:P.map((_,i)=>i%st&&i<P.length-1?'':r1((X[i]-x0)*z)+','+r1((Y[i]-y0)*z)).filter(Boolean).join(' '),pw:r1(w*z),ph:r1(h*z)}};
+$('gpx').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const g=readGpx(await f.text()),N=$('impNote');if(!g)return N.textContent='コースの記録が見つかりません。GPX形式のファイルを選んでください。';clearJ();fill({km:Math.round(g.km*100)/100,sec:g.sec||0,date:g.date});delete $('jDate').dataset.a;route={path:g.path,pw:g.pw,ph:g.ph,...(g.laps.length?{laps:g.laps}:{})};src='gpx';N.textContent='コースを読み込みました。下の数字を確認して保存してください。';$('jfT').scrollIntoView()};
+
+/* ---- バイク ---- 区切り=[秒,名前,声かけ,負荷(10段階),回転数,絵の回転数] */
+const WU=s=>[s,'ウォームアップ','軽い負荷で脚を回して、体を温めます',3,'75〜85',75],CD=s=>[s,'クールダウン','負荷を下げて、ゆっくり呼吸を整えます',2,'60〜70',60];
+const BP={burn:{n:'脂肪燃焼',t:'30分',d:'会話できるきつさで20分こぐ。脂肪をエネルギーに使いやすい強さです。',ph:[WU(300),[1200,'一定ペース','会話できるきつさをキープ。息が上がりすぎたら負荷を1つ下げます',5,'80〜90',88],CD(300)]},
+ hiit:{n:'インターバル',t:'24分',d:'30秒の全力と90秒の回復を8本。短い時間で心肺を強くします。',ph:[WU(300),...Array.from({length:8},(_,i)=>[[30,'全力'+(i+1)+'/8','負荷を上げて、全力でこぎます',7,'100以上',108],[90,'回復','負荷を下げて、息を整えます',3,'70〜80',72]]).flat(),CD(180)]},
+ short:{n:'短時間',t:'12分',d:'時間がない日の最低ライン。1分強め・1分回復を3本。',ph:[WU(120),...Array.from({length:3},()=>[[60,'強め','負荷を上げて、少しきついペースで',6,'95〜105',100],[60,'回復','負荷を下げて、息を整えます',3,'70〜80',72]]).flat(),[120,'一定ペース','会話できるきつさで',5,'85',85],CD(120)]},
+ free:{n:'フリー',t:'自由',d:'区切りなし。好きなだけこいで、終わったら「終了して記録へ」。',ph:[]}};
+let B=null,bp='burn',bfeel='',bwl=null,brv=null;try{B=JSON.parse(localStorage.getItem('karada-b')||'null')}catch(e){}
+const keepB=()=>{try{B?localStorage.setItem('karada-b',JSON.stringify(B)):localStorage.removeItem('karada-b')}catch(e){}};
+const bel=()=>B?(B.acc+(B.on?Date.now()-B.on:0))/1000:0,bTot=p=>BP[p].ph.reduce((a,x)=>a+x[0],0);
+const bAt=(p,t)=>{let c=0;for(let i=0;i<BP[p].ph.length;i++){const x=BP[p].ph[i];if(t<c+x[0])return{i,x,left:c+x[0]-t,in:t-c};c+=x[0]}return null};
+const bWake=async()=>{if(!B?.on||document.hidden||bwl)return;try{bwl=await navigator.wakeLock.request('screen');bwl.onrelease=()=>bwl=null}catch(e){bwl=null}},bSleep=()=>{bwl?.release().catch(()=>{});bwl=null};
+let bac=null;const beep=(f=880,d=.18)=>{try{bac??=new(window.AudioContext||window.webkitAudioContext)();bac.resume();const o=bac.createOscillator(),g=bac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(bac.destination);o.start();o.stop(bac.currentTime+d)}catch(e){}};
+const bTick=()=>{const p=B?.p||bp,P=BP[p],t=bel(),tot=bTot(p),a=B&&tot?bAt(p,t):null;
+ if(B?.on&&tot&&t>=tot){B.acc=tot*1000;B.on=0;keepB();bSleep();talk(`${P.n}、完了! お疲れさまでした。${Math.round(tot/60)}分、しっかりこぎ切りました!`,GLw().bikef[0]);beep(660,.25);setTimeout(()=>beep(990,.35),280)}
+ if(B?.on&&a&&a.i!==B.pi){B.pi=a.i;B.half=0;keepB();const x=a.x,last=P.ph.slice(a.i+1).every(z=>z[3]<=3);talk(`${x[1]}。${x[2]}。負荷${x[3]}、${x[4]}回転。${x[1].startsWith('全力8')?'ラスト1本!':''}`,x[1].startsWith('全力8')?GLw().bl[0]:x[3]>=6?pick(GLw().bh):x[1]==='回復'?GLw().be[0]:x[1]==='クールダウン'?GLw().bc[0]:x[1]==='ウォームアップ'?GLw().bw[0]:GLw().bs[0]);if(x[3]>=6)beep(990,.3)}
+ if(B?.on&&a&&!B.half&&a.x[0]>=600&&a.in>=a.x[0]/2){B.half=1;keepB();talk(pick(['半分きました! いいペースです。','折り返しです。このまま会話できるきつさで!','いい流れです。あと半分!']),GLw().bm[0])}
+ if(B?.on&&a&&a.x[3]>=6&&a.left<=3.2&&Math.ceil(a.left)!==B.cd){B.cd=Math.ceil(a.left);beep(B.cd>1?700:1000,.12)}
+ const x=a?.x;$('bPh').innerHTML=!B?`${P.n} ${P.t}<small>${P.d}</small>`:x?`${esc(x[1])}<small>${esc(x[2])}</small>`:tot&&t>=tot?'完了!<small>下で記録して保存しましょう</small>':'フリー走行<small>終わったら「終了して記録へ」</small>';
+ $('bClock').textContent=hms(x?Math.ceil(a.left):t);
+ $('bStat').innerHTML=[[hms(t),tot?'経過 / 全'+hms(tot):'経過'],[x?x[3]+'/10':'--','負荷の目安'],[x?x[4]:'--','回転数/分']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('');
+ $('bBar').innerHTML=P.ph.map((z,i)=>`<i class="${z[3]>=6?'h':''}" style="--g:${z[0]};--p:${!B?0:i<(a?a.i:P.ph.length)?100:a&&i===a.i?Math.round(a.in/z[0]*100):0}%"><u></u></i>`).join('');$('bBar').hidden=!tot;
+ const nx=a&&P.ph[a.i+1];$('bNext').textContent=nx?'次: '+nx[1]+'(負荷'+nx[3]+')':'';
+ $('bStart').textContent=!B?'スタート':B.on?'一時停止':tot&&t>=tot?'もう一度':'再開';$('bEnd').hidden=!B;$('bStart').style.gridColumn=B?'':'1/-1';
+ for(const b of $('bProg').children)b.disabled=!!B;};
+$('bStart').onclick=()=>{const tot=bTot(B?.p||bp);if(B&&tot&&bel()>=tot){B=null}
+ if(!B){B={p:bp,acc:0,on:Date.now(),d:ymd(),pi:-1};talk(BP[bp].ph.length?`スタート! ${BP[bp].n}${BP[bp].t}。最初はウォームアップから。`:'スタート! 自分のペースでいきましょう。',pick(GLw().bike))}else if(B.on){B.acc+=Date.now()-B.on;B.on=0;bSleep();talk('一時停止。水分をとりましょう。',GLw().bp[0])}else{B.on=Date.now();talk('再開します!',GLw().br[0])}
+ keepB();if(B.on)bWake();bTick()};
+$('bEnd').onclick=()=>{const t=bel(),p=B.p;B=null;keepB();bSleep();bFill({date:ymd(),min:Math.max(1,Math.round(t/60)),prog:p});bTick();$('bForm').scrollIntoView({block:'start'});toast('数字を確認して保存してください')};
+let bprog='';const bFill=r=>{$('bDate').value=r.date||ymd();$('bMin').value=r.min??'';$('bKm').value=r.km??'';$('bKcal').value=r.kcal??'';$('bRpm').value=r.rpm??'';$('bMemo').value=r.memo||'';bfeel=r.feel||'';bprog=r.prog||'';bFeels();bCalc()};
+const bFeels=()=>$('bFeel').innerHTML=FE.map(f=>`<button type="button" aria-pressed="${f===bfeel}">${f}</button>`).join('');
+$('bFeel').onclick=e=>{if(e.target.tagName==='BUTTON'){bfeel=e.target.textContent;bFeels()}};
+const MET={burn:6.8,hiit:8.8,short:7.5,free:6.8},bKc=(min,p)=>{const w=weights().at(-1)?.v;return w&&min?Math.round((MET[p]||6.8)*w*min/60):0};
+const bCalc=()=>{const m=num($('bMin').value),k=bKc(m,bprog);$('bCalc').textContent=k&&!num($('bKcal').value)?'消費の目安 約'+k+'kcal(体重×運動の強さの概算)。バイクの表示があれば、そちらを入れてください。':''};
+$('bMin').oninput=$('bKcal').oninput=bCalc;$('bClear').onclick=()=>bFill({});
+$('bForm').onsubmit=e=>{e.preventDefault();const min=num($('bMin').value),d=$('bDate').value||ymd();if(!(min>0&&min<600))return toast('時間を分で入れてください');if(d>ymd())return toast('未来の日付は記録できません');
+ const o=tr(d),en={id:'b'+Date.now().toString(36),min:Math.round(min),...(num($('bKm').value)>0?{km:r1(num($('bKm').value))}:{}),...(num($('bKcal').value)>0?{kcal:Math.round(num($('bKcal').value))}:{}),...(num($('bRpm').value)>0?{rpm:Math.round(num($('bRpm').value))}:{}),feel:bfeel,memo:$('bMemo').value.trim(),prog:bprog||'free',at:Date.now()};
+ if(!put('train',d,{...o,date:d,bike:[...bikesOf(d),en]}))return;bFill({});document.activeElement.blur();all();toast('バイクを保存しました!');
+ const wk=weekD().reduce((a,x)=>a+bMin(x),0);gAfter(GLw().bikef[0])};
+const bikeList=()=>Object.keys(D.train).flatMap(d=>bikesOf(d).map(b=>({...b,date:d}))).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+const bike=()=>{gStrip();$('bProg').innerHTML=Object.entries(BP).map(([k,v])=>`<button type="button" data-p="${k}" aria-pressed="${k===(B?.p||bp)}">${v.n}<br>${v.t}</button>`).join('');
+ $('bAbout').innerHTML=Object.values(BP).filter(v=>v.ph.length).map(v=>`<p><b>${v.n} ${v.t}</b>: ${v.d}</p>`).join('');
+ if(!$('bDate').value)bFill({});$('bDate').max=ymd();bTick();const L=bikeList();
+ $('bikes').innerHTML=L.length?L.slice(0,60).map(b=>`<div class="run"><div><small>${mdw(b.date)} ${esc(BP[b.prog]?.n||'')}</small><div class="big">${b.min}分${b.km?'　'+b.km+'km':''}</div></div><div><button class="q" data-d="${esc(b.date)}|${esc(b.id)}">削除</button></div><div class="s">${[b.kcal?b.kcal+'kcal':(bKc(b.min,b.prog)?'約'+bKc(b.min,b.prog)+'kcal':''),b.rpm?'平均'+b.rpm+'回転':'',esc(b.feel||''),esc(b.memo||'')].filter(Boolean).join('、')}</div></div>`).join(''):'<p class="empty">最初の1回を記録すると、ここに並びます。12分の短時間メニューから始めても十分です。</p>'};
+$('bProg').onclick=e=>{const b=e.target.closest('button');if(!b||B)return;bp=b.dataset.p;bike()};
+$('bikes').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;const[d,id]=b.dataset.d.split('|'),o=D.train[d];if(put('train',d,{...o,bike:bikesOf(d).filter(x=>x.id!==id)})){all();toast('削除しました',()=>{put('train',d,o);all()})}};
+setInterval(()=>{if(B?.on&&!document.hidden)bTick()},250);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&B?.on)bWake()});
+
+/* ---- GPSジョグ ---- J.pts=[緯度,経度,経過秒] / [0]は区切り */
+let wid=null,wl=null,map=null,lineL=null,dot=null,acc=null,gErr='',lastP=null,fol=true;
+const say1=t=>{const m=/^(\d+)キロ。(.*)/.exec(t);if(!m)return talk(t==='スタート'?'スタート!':t,pick(GLw().jog));for(const e of document.querySelectorAll('[data-cl]'))e.textContent=t;const id=cid(),rest=()=>{try{const u=new SpeechSynthesisUtterance(m[2]);u.lang='ja-JP';u.rate=+S().rate||1;const v=voiceFor();if(v)u.voice=v;if(snd())speechSynthesis.speak(u)}catch(e){}};if(vHas(id,m[1]+'\u200b'))(async()=>{await voice(id,m[1]+'\u200b');await voice(id,GLw().km[0]);rest()})();else speak(t)};
+const cur30=()=>{const P=J?.pts||[];if(!J?.on||!P.length)return 0;const z=P.at(-1),now=el();if(!z||z.length<3||now-z[2]>20)return 0;let d=0,i=P.length-1;while(i>0&&P[i-1].length>2&&z[2]-P[i-1][2]<=30){d+=hav(P[i-1],P[i])*1000;i--}const t=z[2]-P[i][2];return t>=8&&d>15?t/(d/1000):0};
+const segs=()=>{const o=[[]];for(const p of J?.pts||[])p.length<3?o.push([]):o.at(-1).push([p[0],p[1]]);return o.filter(x=>x.length)};
+const tiles=m=>L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,minZoom:5,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'}).addTo(m);
+const mapOn=()=>{$('gmap').hidden=false;if(map){lineL.setLatLngs(segs());return map.invalidateSize()}map=L.map('gmap',{zoomControl:false,attributionControl:true}).setView([35.681,139.767],16);map.attributionControl.setPrefix('');tiles(map);lineL=L.polyline(segs(),{color:'#b2371f',weight:6}).addTo(map);dot=L.circleMarker([35.681,139.767],{radius:9,color:'#fff',weight:3,fillColor:'#b2371f',fillOpacity:1});map.on('dragstart',()=>{fol=false;$('center').hidden=false})};
+$('center').onclick=()=>{fol=true;$('center').hidden=true;if(lastP)map.setView(lastP,16)};
+const fix=g=>{const{latitude:a,longitude:b,accuracy:c}=g.coords;acc=c;gErr='';if(c>60)return tick();lastP=[a,b];if(map){dot.setLatLng(lastP).addTo(map);if(fol)map.setView(lastP,Math.max(15,map.getZoom()),{animate:false})}
+ if(!J?.on||c>35)return tick();const t=r1(el()),P=J.pts,z=P.at(-1),p=[+a.toFixed(6),+b.toFixed(6),t];
+ if(!z||z.length<3)P.push(p);else{const d=hav(z,p)*1000,s=t-z[2];if(d<Math.max(5,Math.min(12,c*.4)))return tick();if(s<=0||d/s>7.5){if(s>20)P.push([0],p);return tick()}
+  const k0=J.km;J.km+=d/1000;P.push(p);if(s>25)J.gap=(J.gap||0)+1;while(J.km>=J.laps.length+1){const n=J.laps.length+1;J.laps.push(r1(z[2]+s*(n-k0)/(J.km-k0)));const q=Math.round(J.laps.at(-1)-(J.laps.at(-2)||0));say1(n+'キロ。この1キロ、'+Math.floor(q/60)+'分'+q%60+'秒。')}}
+ if(P.length%5===0)keepJ();lineL?.setLatLngs(segs());tick()};
+const gpsOn=()=>{if(wid!==null||!navigator.geolocation)return;gErr='GPSを探しています';wid=navigator.geolocation.watchPosition(fix,e=>{gErr=e.code===1?'位置情報が許可されていません':'GPSの電波が弱い状態です';if(e.code===1)gpsOff();tick()},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})};
+const gpsOff=()=>{if(wid!==null)navigator.geolocation.clearWatch(wid);wid=null};
+const awake=async()=>{if(!J?.on||document.hidden||wl)return;try{wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}catch(e){wl=null}},sleepy=()=>{wl?.release().catch(()=>{});wl=null};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)keepJ();else if(J?.on){gpsOff();gpsOn();awake()}});
+tick=()=>{const s=el(),km=J?.km||0,L1=J?.laps||[],now=cur30(),lp=L1.length?L1.at(-1)-(L1.at(-2)||0):0,ck=hms(Math.floor(s));$('clock').textContent=ck;
+ $('jStat').innerHTML=[['距離km',km.toFixed(2)],['今のペース/km',pace(now)],['今の時速km',now?r1(3600/now).toFixed(1):'--'],['平均ペース/km',km>.05?pace(s/km):'--'],['直近の1km',pace(lp)],['GPS誤差',acc?'±'+Math.round(acc)+'m':'--']].map(([x,y])=>`<div><b>${y}</b>${x}</div>`).join('');
+ $('jStart').textContent=!J?'スタート':J.on?'一時停止':'再開';$('jLock').hidden=!J?.on;$('jStart').style.gridColumn=J?.on?'':'1/-1';$('inst').hidden=karada.standalone||!!J;if(!J){$('gmap').hidden=$('center').hidden=true}$('jEnd').hidden=!J;$('gpsN').textContent=gErr==='位置情報が許可されていません'?gErr+'。iPhoneの「設定」→「プライバシーとセキュリティ」→「位置情報サービス」→「Safariのサイト」を「使用中のみ許可」にして、アプリを開き直してください。':gErr||(J?'走っている間は画面をつけたままにします。画面が消えている間は距離を測れません。':'押すと位置情報の許可を聞かれます。「許可」を選ぶと計測が始まります。');
+ if(!$('lock').hidden){$('lkC').textContent=ck;$('lkD').textContent=km.toFixed(2)+'km';$('lkP').textContent=pace(now)+'/km'}};
+const go0=$('jStart').onclick;$('jStart').onclick=()=>{const nw=!J;go0();if(nw){Object.assign(J,{km:0,pts:[]});say1('スタート');fol=true}if(J.on){gpsOn();awake();mapOn()}else{J.pts.push([0]);gpsOff();sleepy()}keepJ();tick()};
+const toShape=P=>{const k=Math.cos(P[0][0]*Math.PI/180),X=P.map(p=>p[1]*k),Y=P.map(p=>-p[0]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0,h=Math.max(...Y)-y0,z=100/(Math.max(w,h)||1),n=Math.max(1,Math.ceil(P.length/300)),keep=(_,i)=>!(i%n)||i===P.length-1;return{path:P.map((_,i)=>r1((X[i]-x0)*z)+','+r1((Y[i]-y0)*z)).filter(keep).join(' '),pw:r1(w*z),ph:r1(h*z),geo:P.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).filter(keep).join(' ')}};
+const en0=$('jEnd').onclick;$('jEnd').onclick=()=>{if(J.on)J.pts.push([0]);const km=J.km,P=J.pts.filter(p=>p.length>2),lp=J.laps.map(Math.round),gp=J.gap;gpsOff();sleepy();en0();if(km>.01)$('jKm').value=km.toFixed(2);route=P.length>1?{...toShape(P),...(lp.length?{laps:lp}:{})}:null;calc();$('impNote').textContent=gp?'途中で'+gp+'回、GPSが途切れました。その間は直線で計算しています。':''};
+let hold=0;$('jLock').onclick=()=>{$('lock').hidden=false;tick()};const L0=$('lock'),up=()=>{clearTimeout(hold);L0.classList.remove('h')};L0.onpointerdown=e=>{e.preventDefault();L0.classList.add('h');hold=setTimeout(()=>{up();L0.hidden=true},1200)};L0.onpointerup=L0.onpointercancel=L0.onpointerleave=up;L0.oncontextmenu=e=>e.preventDefault();L0.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+let hm=null;$('runs').addEventListener('click',e=>{const i=e.target.closest('button')?.dataset.m;if(!i)return;const r=D.runs[i],G=String(r.geo).split(' ').map(x=>x.split(',').map(Number));$('mapT').textContent=mdw(r.date)+' '+r.km+'km '+pace(r.sec/r.km)+'/km';$('mapD').showModal();hm?.remove();hm=L.map('hmap',{zoomControl:false});hm.attributionControl.setPrefix('');tiles(hm);const l=L.polyline(G,{color:'#b2371f',weight:5}).addTo(hm);L.circleMarker(G[0],{radius:7,color:'#fff',weight:2,fillColor:'#1c1412',fillOpacity:1}).addTo(hm);hm.fitBounds(l.getBounds(),{padding:[24,24]})});$('mapX').onclick=()=>$('mapD').close();
+/* ---- バックアップ ---- */
+const bk=()=>{let t=0;try{t=+localStorage.getItem('karada-bk')||0}catch(e){}return t};
+const bkN=()=>{const t=bk(),n=Math.floor((Date.now()-t)/864e5);$('bkN').textContent=t?'最後のバックアップ: '+(n?n+'日前':'今日'):'まだバックアップしていません。'};
+$('bkS').onclick=async()=>{$('bkN').textContent='まとめています。';try{const d=await karada.backup();await karada.save({filename:'karada-backup-'+ymd()+'.json',data:d,type:'application/json'});localStorage.setItem('karada-bk',Date.now());bkN();toast('バックアップを書き出しました')}catch(e){bkN();toast('バックアップは完了していません')}};
+$('bkR').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=await karada.restore(await f.text());toast(n+'件を復元しました');setTimeout(()=>location.reload(),1200)}catch(x){toast('このファイルは読み込めませんでした')}};
+$('gear').addEventListener('click',bkN);karada.persist();
+if(!karada.standalone)$('inst').hidden=false;
+setTimeout(()=>{const n=Object.keys(D.train).length+Object.keys(D.runs).length,o=bk();if(mode==='db'&&n>=10&&Date.now()-o>30*864e5)say((o?'30日以上':'まだ')+'バックアップしていません。右上の設定から保存できます。')},2500);
+
+/* ---- 筋トレ ---- */
+const line=(a,c,w)=>`<polyline points="${a.map(r1).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const pose=(f,c,dc)=>f.l.map((a,i)=>line(a,c,i===f.l.length-1||f.l.length>5&&i>3?7:9)).join('')+`<circle cx="${f.h[0]}" cy="${f.h[1]}" r="9.5" fill="${c}"/>`+(f.r?`<circle cx="${f.r[0]}" cy="${f.r[1]}" r="9" fill="${dc}"/><circle cx="${f.r[0]}" cy="${f.r[1]}" r="3" fill="var(--soft)"/>`:'')+(f.d||[]).map(([x,y])=>`<g fill="${dc}"><rect x="${r1(x-11)}" y="${r1(y-2)}" width="22" height="4"/><rect x="${r1(x-13)}" y="${r1(y-6)}" width="7" height="12" rx="2"/><rect x="${r1(x+6)}" y="${r1(y-6)}" width="7" height="12" rx="2"/></g>`).join('');
+const base=x=>`<path d="M14 125H186" stroke="var(--line)" stroke-width="3"/>`+(x.chair?`<path d="M${x.chair[0]} ${x.chair[1]+4}h30M${x.chair[0]+3} 124v-24M${x.chair[0]+27} 124v-24" stroke="var(--sub)" stroke-width="5"/>`:'');
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),lerp=([a,b],t)=>({h:mix(a.h,b.h,t),l:a.l.map((l,i)=>mix(l,b.l[i],t)),d:a.d?.map((l,i)=>mix(l,b.d[i],t)),r:a.r&&mix(a.r,b.r,t)});
+const VB='viewBox="8 0 184 130"',thumb=x=>`<svg class="fig" ${VB} aria-hidden="true">${base(x)}${pose(x.f[0],'var(--line)','var(--line)')}${pose(x.f[1],'var(--ink)','var(--red)')}</svg>`;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+let gm=null,gd=null;const openX=new Set,reps={};const gDate=()=>gd||ymd(),gMode=()=>gm||(planOf(gDate())==='A'||planOf(gDate())==='B'?planOf(gDate()):nextM());
+const nextM=()=>{for(let i=1;i<8;i++){const p=planOf(add(gDate(),i));if(p==='A'||p==='B')return p}return'A'};
+const list=()=>{const m=MENU[gMode()],h=new Set(m.map(x=>x[0])),t=tr(gDate());return[...m,...[...new Set([...(t.extra||[]),...Object.keys(t.sets||{})])].filter(e=>EX[e]&&!h.has(e)).map(e=>[e,2])]};
+const lvl=e=>Math.min(S().lv[e]??EX[e].st,EX[e].lv.length-1);
+const want=e=>{const x=EX[e],k=(tr(gDate()).sets?.[e]||[]).length,l=exDays(e,gDate())[0],p=l&&tr(l).sets[e];return reps[e]??(p?(p[k]??p.at(-1)):x.lo)};
+const ripe=e=>{const x=EX[e],n=MENU.A.concat(MENU.B).filter(m=>m[0]===e).reduce((a,m)=>Math.min(a,m[1]),9),q=n===9?2:n,d=exDays(e).slice(0,2);return lvl(e)<x.lv.length-1&&d.length===2&&d.every(k=>{const s=tr(k).sets[e];return s.length>=q&&s.every(v=>v>=x.hi)})};
+const pic=(e,x)=>xVid(e)?`<video class="img3 dv" src="${xVid(e)}" poster="${xImg(e,0)}" muted loop autoplay playsinline preload="metadata" aria-label="${x.n}の動き"></video>`:xImg(e,0)?`<img class="img3" src="${xImg(e,0)}" alt="" loading="lazy">`:`<div class="tile" aria-hidden="true"><b>${x.m[0]}</b><small>${x.w||'自重'}</small></div>`;
+const STEP={push:['腕を伸ばす','胸を床すれすれまで'],narrow:['脇を締めて構える','肘を真後ろへ曲げる'],press:['耳の横に構える','真上へ押し上げる'],roller:['ローラーを肩の下に','背中を丸めたまま前へ'],crunch:['膝を立てて構える','肩甲骨が浮くまで丸める'],legr:['脚を床すれすれに','真上まで上げる'],plank:['一直線でキープ',''],squat:['胸の前で抱えて立つ','ももが床と平行まで'],bulg:['後ろ足を椅子に','前の膝が90度まで'],rdl:['ももの前で持つ','お尻を引いて倒す'],row:['上体を倒して構える','肘を後ろへ引く'],curl:['腕を伸ばす','肩の前まで上げる'],side:['体の横に構える','肩の高さまで'],floor:['胸の横に構える','天井へ押し上げる'],climb:['右膝を胸へ','左膝を胸へ']};
+const player=(e,x)=>{if(xVid(e))return `<div class="pp"><video class="dv" src="${xVid(e)}" ${xImg(e,0)?`poster="${xImg(e,0)}"`:''} muted loop autoplay playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video></div><div class="seg" style="margin-top:6px"><button type="button" data-a="vspd" data-v="1">ふつう</button><button type="button" data-a="vspd" data-v=".5">ゆっくり</button><button type="button" data-a="voice">声で説明</button></div><p class="s" style="margin-top:4px">お手本はAI(Muse)で生成した動画です。</p>`;const a=xImg(e,0),b=xImg(e,1),L=STEP[e]||['始め','終わり'];return `<div class="pp${b?'':' one'}" role="img" aria-label="${x.n}のお手本写真"><img src="${a}" alt="">${b?`<img src="${b}" alt=""><em class="a">① ${L[0]}</em><em class="b">② ${L[1]}</em>`:`<em>${L[0]||x.n}</em>`}</div><div class="seg" style="margin-top:6px">${b?'<button type="button" data-a="spd" data-v="1">ふつう</button><button type="button" data-a="spd" data-v="2">ゆっくり</button>':''}<button type="button" data-a="voice">声で説明</button></div><p class="s" style="margin-top:4px">写真はGeminiで生成したお手本です。</p>`};
+const card=([e,n])=>{const x=EX[e],u=x.u||'回',s=tr(gDate()).sets?.[e]||[],l=exDays(e,gDate())[0],k=s.length,w=want(e),lr=x.side?'(左右それぞれ)':'';
+ const tiles=Array.from({length:Math.max(n,k)},(_,i)=>i<k?`<button data-a="rm" data-i="${i}" aria-label="${i+1}セット目 ${s[i]}${u}。押すと取り消し"><small>${i+1}セット目 ✓</small>${+s[i]}${u==='秒'?'秒':''}</button>`:`<span class="${i===k?'now':''}"><small>${i+1}セット目</small>${i===k?'今':'—'}</span>`).join('');
+ return `<article class="ex" id="x-${e}"><div class="h">${pic(e,x)}<div><h3>${x.n}${x.must?'<span class="must">マスト</span>':''}${gW()&&x.m.includes(gState().b.w)?'<span class="must wk">弱点に効く</span>':''}</h3><div class="s">段階: ${x.lv[lvl(e)]}${x.w?'、'+x.w:''}</div></div></div>
+<div class="rx" aria-label="1セット${x.lo}から${x.hi}${u}${lr}を${n}セット"><div><small>1セットで</small><b>${x.lo}〜${x.hi}<span>${u==='秒'?'秒キープ':'回'}</span></b><small>${lr||'休まず続ける'}</small></div><i>×</i><div><small>これを</small><b>${n}<span>セット</span></b><small>間に${S().rest||60}秒休憩</small></div></div>
+<div class="sets">${tiles}</div>
+<p class="goal">${k<n?`今やるのは <b>${k+1}</b>セット目(全${n}セット) — 目標 <b>${w}</b>${u}`:`全${n}セット完了! 余力があればもう1セット。`}</p>
+<div class="ctl"><button data-a="-" aria-label="減らす">−</button><output>${w}<small>${u}</small></output><button data-a="+" aria-label="増やす">＋</button><button class="p" data-a="ok">${k>=n?'もう1セット':(k+1)+'セット目 完了'}</button></div><button type="button" class="cnt" data-a="cnt">かけ声で${u==='秒'?'計る':'数える'}</button>
+${l?`<p class="s" style="margin-top:8px">前回 ${mdw(l)}: ${tr(l).sets[e].map(Number).join('・')}${u}</p>`:''}${ripe(e)?`<div class="up"><b>2回続けて上限を達成!</b> 次は「${x.lv[lvl(e)+1]}」に進みましょう。<br><button data-a="up">次の段階へ</button></div>`:''}
+<details${openX.has(e)?' open':''}><summary>${xImg(e,0)||xVid(e)?'動きのお手本を見る':'フォームのポイント'}</summary>${xImg(e,0)||xVid(e)?player(e,x):false?`<canvas class="fig3" data-f="${e}" role="img" aria-label="${x.n}の動き"></canvas><div class="seg" style="margin-top:6px"><button type="button" data-a="spd" data-v="1">ふつう</button><button type="button" data-a="spd" data-v="2">ゆっくり</button><button type="button" data-a="voice">声で説明</button></div>`:''}<ol>${x.c.map(c=>`<li>${c}</li>`).join('')}</ol><p class="s" style="margin-top:8px">段階: ${x.lv.map((v,i)=>i===lvl(e)?'<b>'+v+'(今ここ)</b>':v).join(' → ')}</p>${lvl(e)>0?'<button class="q" data-a="down">1つ前の段階に戻す</button>':''}</details></article>`};
+// 画面に見えている動画だけ動かす(電池と通信の節約)。自動再生が止められたときは、触れば動く
+const dvPlay=v=>{v.muted=true;v.play().catch(()=>{})},dvIO=new IntersectionObserver(L=>{for(const x of L)x.isIntersecting?dvPlay(x.target):x.target.pause()},{threshold:.15}),dvScan=()=>{for(const v of document.querySelectorAll('video.dv'))if(!v._o){v._o=1;v.muted=true;dvIO.observe(v)}};
+new MutationObserver(dvScan).observe($('cards'),{childList:true,subtree:true});$('cards').addEventListener('click',e=>{if(e.target.matches('video.dv'))dvPlay(e.target)});
+// スピンバイク: media/xv-bike.mp4 を置くだけで表示される
+{const v=$('bVid');v.onloadeddata=()=>{$('bDemo').hidden=false;dvScan()};v.onerror=()=>{$('bDemo').hidden=true};v.src='media/xv-bike.mp4';v.load()}
+const head=()=>{const[a,b]=menuDone(gDate(),gMode());$('gMode').innerHTML=['A','B'].map(m=>`<button data-m="${m}" aria-pressed="${m===gMode()}">${m==='A'?'A 全身+腹筋①':'B 全身+腹筋②'}</button>`).join('');$('gBar').style.width=a/b*100+'%';$('gCount').textContent=a>=b?'全'+b+'セット完了!':'残り '+(b-a)+'セット';$('gDate').value=gDate();$('gDate').max=ymd()};
+const gym=()=>{head();gStrip();$('cards').innerHTML=list().map(card).join('');const h=new Set(list().map(x=>x[0]));$('addEx').innerHTML='<option value="">選ぶとメニューの最後に入ります</option>'+Object.entries(EX).filter(([e])=>!h.has(e)).map(([e,x])=>`<option value="${e}">${x.n}(${x.m.join('・')})</option>`).join('')};
+const one=e=>{$('x-'+e).outerHTML=card(list().find(x=>x[0]===e));head()};
+const saveSets=(e,s)=>{const d=gDate(),t={...tr(d),date:d,sets:{...tr(d).sets,[e]:s}};if(!s.length)delete t.sets[e];if(s.length&&!t.extra?.includes(e)&&!MENU[gMode()].some(m=>m[0]===e))t.extra=[...(t.extra||[]),e];return put('train',d,t)};
+$('cards').onclick=ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const e=b.closest('article').id.slice(2),a=b.dataset.a,x=EX[e],s=[...(tr(gDate()).sets?.[e]||[])],st=x.u?5:1;
+ if(a==='+'||a==='-'){reps[e]=Math.max(1,want(e)+(a==='+'?st:-st));b.parentNode.querySelector('output').firstChild.data=reps[e]}
+ else if(a==='cnt')return void cOpen(e);
+ else if(a==='ok'){let pr='';const b4=menuDone(gDate(),gMode()),v=want(e),pb=x.u?0:Math.max(0,...Object.keys(D.train).filter(d=>d!==gDate()).flatMap(d=>tr(d).sets?.[e]||[]));s.push(v);if(!saveSets(e,s))return;delete reps[e];one(e);const c=menuDone(gDate(),gMode()),n=list().find(z=>z[0]===e)[1],best=pb>0&&v>pb;
+  if(c[0]===c[1]&&b4[0]<b4[1]){stopRest();toast('メニュー完了! 継続'+streak()+'日です');pr=pick(GLw().menu)}
+  else{if(gDate()===ymd())startRest();pr=pick(best?GLw().pb:GLw().set)}for(const z of document.querySelectorAll('[data-cl]'))z.textContent=lineSet(e,s,n,best,pr);gStrip();gSync();gAfter(pr)}
+ else if(a==='rm'){const o=[...s];s.splice(+b.dataset.i,1);if(!saveSets(e,s))return;one(e);gStrip();gSync();toast('1セット取り消しました',()=>{saveSets(e,o);gym();gSync()})}
+ else if(a==='spd'){const pp=b.closest('details').querySelector('.pp');if(pp)pp.style.setProperty('--d',b.dataset.v==='2'?'6.5s':'3.6s');for(const z of b.parentNode.children)z.setAttribute('aria-pressed',z===b);return}
+ else if(a==='vspd'){const v=b.closest('details').querySelector('video');if(v)v.playbackRate=+b.dataset.v;for(const z of b.parentNode.children)z.setAttribute('aria-pressed',z===b);return}
+ else if(a==='voice'){talk(x.n+'。'+x.c.join('。')+'。','nod');return}
+ else if(a==='up'||a==='down'){const c=S(),n=lvl(e)+(a==='up'?1:-1);if(put('settings','main',{...c,lv:{...c.lv,[e]:n},lvAt:{...c.lvAt,[e]:add(ymd(),tr(ymd()).sets?.[e]?1:0)}})){one(e);toast(x.lv[n]+' に切り替えました')}}};
+$('cards').addEventListener('toggle',e=>{const i=e.target.closest('article').id.slice(2);e.target.open?openX.add(i):openX.delete(i);anim()},true);
+$('gMode').onclick=e=>{if(e.target.dataset.m){gm=e.target.dataset.m;gym()}};
+$('gDate').onchange=e=>{const v=e.target.value;gd=v&&v<ymd()?v:null;gm=null;gym()};
+$('addEx').onchange=e=>{const v=e.target.value,d=gDate();if(v&&put('train',d,{...tr(d),date:d,extra:[...(tr(d).extra||[]),v]})){gym();$('x-'+v).scrollIntoView()}};
+let af=0;const anim=()=>{cancelAnimationFrame(af);if(still.matches||$('v-gym').hidden||!openX.size)return;const go=t=>{const k=t/1300%2,v=k<1?k:2-k,q=v*v*(3-2*v);for(const g of document.querySelectorAll('#cards details[open] svg[data-f]')){const x=EX[g.dataset.f];g.innerHTML=base(x)+pose(lerp(x.f,q),'var(--ink)','var(--red)')}af=requestAnimationFrame(go)};af=requestAnimationFrame(go)};
+let rEnd=0,ac=null,cT0=0;const startRest=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}rEnd=Date.now()+(S().rest||60)*1000;cmp++;cT0=Date.now();$('rPh').hidden=!gW();if(gW())$('rImg').src=gImg(cid());rest()},stopRest=()=>{rEnd=0;cmp++;$('rest').hidden=true};
+const rest=()=>{if(!rEnd)return;const s=Math.ceil((rEnd-Date.now())/1000);$('rest').hidden=tab!=='gym';$('restN').textContent=hms(s);if(cT0&&s>20&&Date.now()-cT0>8000&&$('gHit').hidden&&!AU.src){cT0=0;camp()}if(s<=0){stopRest();const nx=list().find(([e,n])=>(tr(gDate()).sets?.[e]||[]).length<n);talk(nx?`休憩終わり! 次は${EX[nx[0]].n}、${want(nx[0])}${EX[nx[0]].u||'回'}!`:'休憩終わり! 次のセットへ!',pick(GLw().rest));toast('休憩終了。次のセットへ!');try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.35)}catch(e){}}};
+setInterval(rest,250);$('restX').onclick=stopRest;$('restAdd').onclick=()=>{rEnd+=30000;rest()};
+
+/* ---- 推移 ---- */
+let sp=12;const nx=(v,a)=>a.find(x=>x>v)||a.at(-1);
+const bars=(id,v,unit,goal)=>{const e=$(id);if(!v.some(x=>x.v))return e.innerHTML='<p class="empty">記録がたまると、ここに推移が出ます。</p>';e.innerHTML=(goal?`<p class="s">点線は目標の${goal}${unit}</p>`:'')+'<svg class="ch"></svg>';const g=e.lastChild,W=g.clientWidth||320,H=180,mx=Math.max(goal||0,...v.map(x=>x.v))*1.18,bw=W/v.length,y=q=>H-24-(H-30)*q/mx,ev=Math.ceil(v.length/6),top=v.reduce((m,x)=>Math.max(m,x.v),0);
+ g.innerHTML=(goal?`<path d="M0 ${y(goal)}H${W}" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="4 4"/>`:'')+v.map((x,i)=>`<rect x="${r1(i*bw+bw*.14)}" y="${r1(y(x.v))}" width="${r1(bw*.72)}" height="${r1(H-24-y(x.v))}" rx="2" fill="${i===v.length-1?'var(--red)':'var(--track)'}" opacity="${i===v.length-1?1:.62}"/>`+(x.v&&(i===v.length-1||x.v===top)?`<text class="v" x="${r1(Math.min(W-14,Math.max(14,i*bw+bw/2)))}" y="${r1(y(x.v)-5)}" text-anchor="middle">${r1(x.v)}</text>`:'')+((v.length-1-i)%ev?'':`<text x="${r1(Math.min(W-20,Math.max(20,i*bw+bw/2)))}" y="${H-6}" text-anchor="middle">${x.l}</text>`)).join('');g.setAttribute('role','img');g.setAttribute('aria-label',v.map(x=>x.l+' '+r1(x.v)+unit).join('、'))};
+const lines=(id,v,f,inv,goal)=>{const e=$(id);if(v.length<2)return e.innerHTML=`<p class="empty">${v.length?'いま '+f(v[0].v)+'。あと1回の記録で線になります。':'2回記録すると、推移の線が出ます。'}</p>`;e.innerHTML=`<p class="s">${f(v[0].v)} → ${f(v.at(-1).v)}${goal?'、点線は目標の'+f(goal):''}</p><svg class="ch"></svg>`;const g=e.lastChild,W=g.clientWidth||320,H=180,a=v.map(x=>x.v).concat(goal||[]);let lo=Math.min(...a),hi=Math.max(...a);const pd=(hi-lo||hi*.04)*.2;lo-=pd;hi+=pd;const t0=+dt(v[0].d),t1=+dt(v.at(-1).d)||1,X=(d,i)=>14+(W-88)*(t1>t0?(dt(d)-t0)/(t1-t0):i/(v.length-1)),Y=q=>{const k=(q-lo)/(hi-lo);return 14+(H-46)*(inv?k:1-k)},P=v.map((x,i)=>[r1(X(x.d,i)),r1(Y(x.v))]),z=P.at(-1);
+ g.innerHTML=(goal?`<path d="M0 ${r1(Y(goal))}H${W}" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="4 4"/>`:'')+`<polyline points="${P.join(' ')}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/>`+P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${P.length>30?2:4}" fill="var(--red)"/>`).join('')+`<text class="v" x="${z[0]+9}" y="${z[1]+5}">${f(v.at(-1).v)}</text><text x="8" y="${H-6}">${md(v[0].d)}</text><text x="${z[0]}" y="${H-6}" text-anchor="middle">${md(v.at(-1).d)}</text>`;g.setAttribute('role','img');g.setAttribute('aria-label',v.map(x=>md(x.d)+' '+f(x.v)).join('、'))};
+const prog=()=>{const R=runs(),km=R.reduce((a,r)=>a+r.km,0),pu=Object.values(D.train).flatMap(t=>[...(t.sets?.push||[]),...(t.sets?.narrow||[])]),pt=pu.reduce((a,b)=>a+b,0),ad=new Set([...Object.keys(D.train).filter(active),...R.map(r=>r.date)]).size,bp=R.filter(r=>r.km>=1).map(r=>r.sec/r.km);
+ $('pbs').innerHTML=[[R.length?Math.max(...R.map(r=>r.km))+'km':'--','最長ジョグ'],[bp.length?pace(Math.min(...bp)):'--','最速ペース/km'],[pu.length?Math.max(...pu)+'回':'--','腕立て1セット最多'],[ad+'日','記録した日']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+ $('miles').innerHTML=[['日数',ad,[7,14,30,50,100,200,365,500,1000],'日'],['ジョグ',km,[10,30,50,100,200,300,500,1000],'km'],['腕立て',pt,[100,300,1000,3000,5000,10000,30000],'回']].map(([l,v,a,u])=>{const n=nx(v,a);return `<div>${l}<u><i style="width:${Math.min(100,v/n*100)}%"></i></u><b>あと${Math.max(0,Math.ceil(n-v)).toLocaleString()}${u}</b></div>`}).join('');
+ const s0=add(mon(ymd()),-77);$('heat').innerHTML=Array.from({length:84},(_,i)=>{const d=add(s0,i);return `<i class="${d>ymd()?'x':active(d)?full(d)?'a2':'a1':''}" title="${md(d)}"></i>`}).join('');
+ const M={胸:0,背中:0,肩:0,腕:0,脚:0,腹:0};for(const d of weekD())for(const[e,s]of Object.entries(tr(d).sets||{}))if(EX[e]){for(const m of EX[e].m)M[m]+=s.length;for(const m of EX[e].s)M[m]+=s.length/2}
+ $('mus').innerHTML=Object.entries(M).map(([m,v])=>`<div>${m}<u><i style="width:${Math.min(100,v*10)}%"></i></u><b>${v}/10</b></div>`).join('');
+ $('span').innerHTML=[[4,'4週'],[12,'12週'],[26,'半年'],[52,'1年']].map(([n,l])=>`<button data-n="${n}" aria-pressed="${n===sp}">${l}</button>`).join('');
+ const wk=Array.from({length:sp},(_,i)=>add(mon(ymd()),-7*(sp-1-i))),from=wk[0];
+ bars('c1',wk.map(w=>({l:md(w),v:weekKm(w)})),'km',S().km);lines('c2',R.filter(r=>r.date>=from).reverse().map(r=>({d:r.date,v:r.sec/r.km})),pace,true);wchart('c3',sp*7);
+ bars('c4',wk.map(w=>({l:md(w),v:weekD(w).reduce((a,d)=>a+[...(tr(d).sets?.push||[]),...(tr(d).sets?.narrow||[])].reduce((x,y)=>x+y,0),0)})),'回');
+ bars('c5',wk.map(w=>({l:md(w),v:weekD(w).reduce((a,d)=>a+bMin(d),0)})),'分')};
+$('span').onclick=e=>{if(e.target.dataset.n){sp=+e.target.dataset.n;prog()}};let rw=0;addEventListener('resize',()=>{if(innerWidth!==rw&&!$('v-prog').hidden){rw=innerWidth;prog()}});
+
+/* ---- 写真 ---- */
+const PO=['正面','横','背面','食事'];let po='正面',cur=null;const url=p=>karada.url(p.asset);
+const photo=()=>{if($('pDate').dataset.a!=='0')$('pDate').value=ymd();$('pDate').max=ymd();$('pose').innerHTML=PO.map(p=>`<button aria-pressed="${p===po}">${p}</button>`).join('');
+ const P=Object.entries(D.photos).map(([id,p])=>({id,...p})).filter(p=>p.pose===po).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at),wa=d=>{const w=weights().filter(x=>x.d<=d).at(-1);return w?w.v+'kg':''};
+ const sil='<svg viewBox="0 0 60 100" fill="none" stroke="#fff" stroke-width="3"><circle cx="30" cy="14" r="9"/><path d="M14 32Q30 24 46 32L42 60 38 96H22L18 60Z"/></svg>',slot=(p,t)=>`<figure><div class="im">${p?`<img src="${url(p)}" alt="${t}の写真">`:sil}</div><figcaption><b>${p?md(p.date):'--'}</b>${t}${p?' '+wa(p.date):''}</figcaption></figure>`;
+ $('cmp').hidden=po==='食事';$('poseTip').hidden=po==='食事';$('cmp').innerHTML=slot(P[0],'最初')+slot(P.length>1?P.at(-1):null,'最新');
+ $('pics').innerHTML=P.length?P.slice().reverse().map(p=>`<button data-p="${esc(p.id)}"><img src="${url(p)}" alt="${po}" loading="lazy">${mdw(p.date)}</button>`).join(''):`<p class="empty" style="grid-column:1/-1;margin:0">${po}の写真はまだありません。最初の1枚が、後で一番の励みになります。</p>`};
+$('pose').onclick=e=>{if(e.target.tagName==='BUTTON'){po=e.target.textContent;photo()}};$('pDate').onchange=()=>$('pDate').dataset.a='0';
+$('pFile').onchange=async e=>{const f=e.target.files[0],N=$('pNote'),pp=po,d=$('pDate').value||ymd();e.target.value='';if(!f||!ready())return;if(!assets)return N.textContent='写真を保存できません。アプリを開き直してください。';N.textContent='写真を保存中です。';
+ try{const a=await assets.upload(await shrink(f,1400));put('photos','p'+Date.now().toString(36),{date:d,pose:pp,asset:a.id,at:Date.now()});N.textContent='';photo();toast('写真を保存しました!')}catch(x){N.textContent=x.code==='quota_or_state'?'写真の保存上限です。古い写真を削除してください。':x.code?'写真を保存できませんでした。少し待ってもう一度選んでください。':'この写真は開けませんでした。JPEGかPNGで試してください。'}};
+$('pics').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.p;const p=D.photos[cur];$('picI').src=url(p);$('picT').textContent=mdw(p.date)+' '+p.pose;$('picDel').textContent='この写真を削除';$('picDel').dataset.s='';$('pic').showModal()};
+$('picX').onclick=()=>$('pic').close();$('picDel').onclick=async()=>{const b=$('picDel');if(!b.dataset.s){b.dataset.s=1;b.textContent='元に戻せません。削除する';return}const p=D.photos[cur];if(put('photos',cur,null)){$('pic').close();photo();toast('写真を削除しました');try{await assets?.delete(p.asset)}catch(e){}}};
+
+/* ---- 設定 ---- */
+$('gear').onclick=()=>{const s=S();$('sWhen').value=s.when||'';$('sKm').value=s.km;$('sW').value=s.goalW||'';$('sWa').value=s.goalWa||85;$('sRest').value=s.rest;$('sDays').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label>${WD[i]}<select id="sd${i}">${Object.entries(PL).map(([k,l])=>`<option value="${k}"${s.plan[i]===k?' selected':''}>${l}</option>`).join('')}</select></label>`).join('');$('sCall').value=s.call||'';$('sRate').value=String(s.rate||1);$('sMute').checked=!snd();$('sBgm').checked=(S().snd??2)>1;$('sMix').checked=!!s.mix;loadV();
+ $('sVoice').innerHTML='<option value="">自動</option>'+jaV.map(v=>`<option${v.name===s.voice?' selected':''}>${esc(v.name)}</option>`).join('');
+ $('sVoiceN').textContent=jaV.length?'声の種類を増やすには、iPhoneの「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「日本語」で追加できます。':'この端末では読み上げの声が見つかりません。文字だけで進みます。';
+ $('set').showModal()};
+$('sTest').onclick=()=>{auOn();voice(cid(),pick(GLw().set))};
+$('sX').onclick=()=>$('set').close();
+$('sForm').onsubmit=e=>{e.preventDefault();const o={...S(),when:$('sWhen').value.trim(),km:Math.max(0,num($('sKm').value)??6),goalW:num($('sW').value)||0,goalWa:num($('sWa').value)||85,rest:Math.min(600,Math.max(10,num($('sRest').value)??60)),plan:[0,1,2,3,4,5,6].map(i=>$('sd'+i).value),coach:'',call:$('sCall').value.trim().slice(0,20),rate:+$('sRate').value||1,voice:$('sVoice').value,mute:false,snd:$('sMute').checked?0:$('sBgm').checked?2:1,mix:$('sMix').checked};if(put('settings','main',o)){$('set').close();gm=null;all();auType();sndUI();bgm();toast('設定を保存しました')}};
+$('csv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"',L=[['日付','種類','項目','値','メモ']];for(const[d,t]of Object.entries(D.train)){for(const[e,s]of Object.entries(t.sets||{}))L.push([d,'筋トレ',EX[e]?.n||e,s.join('/'),'']);if(t.stretch)L.push([d,'ストレッチ','','1',''])
+ for(const b of t.bike||[])L.push([d,'バイク',(BP[b.prog]?.n||'')+' '+b.min+'分',[b.km&&b.km+'km',b.kcal&&b.kcal+'kcal',b.rpm&&b.rpm+'rpm'].filter(Boolean).join(' '),b.memo])}for(const r of runs())L.push([r.date,'ジョグ',r.km+'km',hms(r.sec),r.memo]);for(const[d,b]of Object.entries(D.body)){if(b.weight)L.push([d,'体重','kg',b.weight,'']);if(b.waist)L.push([d,'腹囲','cm',b.waist,''])}
+ const h=L.shift();L.sort((a,b)=>a[0].localeCompare(b[0]));try{await dl.save({filename:'karada-log-'+ymd()+'.csv',data:'\ufeff'+[h,...L].map(r=>r.map(q).join(',')).join('\r\n')})}catch(e){toast('書き出しは完了していません')}};
+
+/* ---- 音 ---- 声は収録ずみの音声。無いもの(ジョグの細かい数字など)だけ端末の読み上げを使う */
+const AU={x:null,ix:null,pk:{},bf:new Map(),src:null,g:{},bg:null,bk:''},snd=()=>S().mute?0:S().snd??2,GLw=()=>GL[gW()||'bell'];
+const auIx=KM.au?.ix?fetch('media/'+KM.au.ix).then(r=>r.json()).then(j=>AU.ix=j).catch(()=>{}):Promise.resolve();
+const auType=()=>{try{if(navigator.audioSession)navigator.audioSession.type=S().mix?'ambient':'playback'}catch(e){}};
+const auOn=()=>{const c0=AU.x;if(c0){if(c0.state!=='running')c0.resume().catch(()=>{});return c0}
+ try{auType();const c=AU.x=new(window.AudioContext||window.webkitAudioContext)(),G=(v,to)=>{const g=c.createGain();g.gain.value=v;g.connect(to);return g},lim=c.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=8;lim.connect(c.destination);
+  const L=c.sampleRate*1.7|0,ir=c.createBuffer(2,L,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*(1-i/L)**3.2}const cv=c.createConvolver();cv.buffer=ir;cv.connect(G(.38,lim));
+  AU.g={v:G(1.15,lim),f:G(.95,lim),m:G(.5,lim)};AU.g.f.connect(cv);bac=c;ac=c;c.resume().catch(()=>{})}catch(e){}return AU.x};
+const duck=on=>{const g=AU.g.m?.gain,c=AU.x;if(!g)return;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(on?.17:.5,c.currentTime,on?.06:.35)};
+const clip=async k=>{if(!AU.ix)await auIx;const r=AU.ix?.[k];if(!r||!AU.x)return null;let b=AU.bf.get(k);if(b)return b;
+ const p=AU.pk[r[0]]??=fetch('media/'+KM.au[r[0]]).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).catch(e=>{delete AU.pk[r[0]];throw e});const a=await p;b=await new Promise((o,n)=>AU.x.decodeAudioData(a.slice(r[1],r[1]+r[2]),o,n));AU.bf.set(k,b);if(AU.bf.size>70)AU.bf.delete(AU.bf.keys().next().value);return b};
+let vTok=0;const vStop=()=>{vTok++;try{AU.src?.stop()}catch(e){}AU.src=null;duck(0);mouth(false);try{speechSynthesis.cancel()}catch(e){}};
+const vHas=(id,t)=>!!AU.ix?.[id+'|'+t];
+// 鳴り終わると1、鳴らせない・途中で止めたら0を返す
+const voice=async(id,t)=>{vStop();const my=vTok;if(!snd()||!AU.x||AU.x.state!=='running')return 0;const b=await clip(id+'|'+t).catch(()=>null);if(my!==vTok||!b)return 0;
+ const s=AU.src=AU.x.createBufferSource();s.buffer=b;s.connect(AU.g.v);duck(1);mouth(true);s.start();return new Promise(r=>{let z=0;const f=()=>{if(z)return;z=1;const ok=my===vTok;if(ok){AU.src=null;duck(0);mouth(false)}r(ok?1:0)};s.onended=f;setTimeout(f,b.duration*1000+500)})};
+const vSeq=async L=>{for(const[i,t]of L){if(!await voice(i,t))return}};
+/* 音楽 */
+const bgmFor=()=>snd()<2||!gW()?'':!$('gStory').hidden?'calm':['quest','gym','bike','jog'].includes(tab)?gW():'calm';
+let bLoad='';const bgm=async(k=bgmFor())=>{const c=AU.x;if(!c||AU.bk===k)return;AU.bk=k;const o=AU.bg;AU.bg=null;if(o){o.g.gain.setTargetAtTime(0,c.currentTime,.4);setTimeout(()=>{try{o.s.stop()}catch(e){}},1800)}if(!k||!KM.au?.m?.[k])return;
+ try{const[f,a,z]=KM.au.m[k],r=await fetch('media/'+f),d=await r.arrayBuffer();if(AU.bk!==k)return;const b=await new Promise((o,n)=>c.decodeAudioData(d,o,n));if(AU.bk!==k)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=z;g.gain.value=0;g.gain.setTargetAtTime(k==='calm'?.75:.9,c.currentTime,.7);s.connect(g).connect(AU.g.m);s.start(0,a);AU.bg={s,g}}catch(e){AU.bk=''}};
+document.addEventListener('visibilitychange',()=>{const c=AU.x;if(!c)return;if(document.hidden){if(!J?.on&&!B?.on)c.suspend().catch(()=>{})}else{c.resume().catch(()=>{});setTimeout(bgm,200)}});
+/* 仲間のあいさつ(起動して最初に触れたとき) */
+let gHi=null,greeted=0;const gHiSet=()=>{const L=GLw(),t=ymd(),h=new Date().getHours();if(gHi?.k===t+gW()+ratio(t))return gHi;const id=cid(),done=ratio(t)>=1,sk=!active(t)&&!active(add(t,-1))&&streak()>0;
+ const a=done?pick(L.dn):sk?pick(L.skip):pick(L.hello[h<10&&h>3?'m':h<18&&h>3?'d':'n']);return gHi={k:t+gW()+ratio(t),v:done?[[id,a]]:[[id,a],[id,L.pl[planOf(t)]]]}};
+document.addEventListener('pointerdown',e=>{const first=!AU.x;auOn();if(!first)return;setTimeout(()=>{bgm();if(!greeted&&gW()&&tab==='today'&&!gQ&&$('gHit').hidden&&!e.target.closest?.('button,dialog,input')){greeted=1;vSeq(gHiSet().v)}},350)},{capture:true});
+document.addEventListener('click',()=>{if(AU.x&&AU.x.state!=='running')AU.x.resume().catch(()=>{})},{capture:true});
+const sndUI=()=>{const b=$('snd'),n=snd();b.setAttribute('aria-label',['音: なし','音: 声と効果音だけ','音: 音楽と声'][n]);b.innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>${n?'<path d="M16.500 9a4.500 4.500 0 0 1 0 6"/>':'<path d="m16.500 9.500 5 5M21.500 9.500l-5 5"/>'}${n>1?'<path d="M19 6.500a8 8 0 0 1 0 11"/>':''}</svg>`};
+$('snd').onclick=()=>{const n=(snd()+2)%3;if(!put('settings','main',{...S(),snd:n,mute:false}))return;if(!n)vStop();sndUI();bgm();toast(['音をすべて消しました','音楽を消しました。声と効果音は鳴ります','音楽と声を鳴らします'][n])};
+/* かけ声カウンター */
+const TP={squat:3,push:2.6,narrow:2.8,press:3,roller:4,crunch:2.4,legr:3,bulg:3,rdl:3.4,row:2.6,curl:2.8,side:2.8,floor:2.8,climb:1.3};
+let cn=null,cWl=null;const cEnd=()=>{if(!cn)return;clearTimeout(cn.t);cn=null;vStop();$('gCnt').hidden=true;document.body.classList.remove('gl');cWl?.release?.().catch(()=>{});cWl=null};
+const cSay=t=>{$('cT').textContent=t;return voice(cid(),t)};
+const cDraw=()=>{const c=cn;if(!c)return;const sec=c.sec;$('cN').textContent=c.i;$('cOf').textContent=(c.sd?(c.sd===1?'片側 ':'反対側 '):'')+'目標 '+c.n+(sec?'秒':'回');$('cR').style.strokeDashoffset=100-100*Math.min(1,c.i/c.n);$('cOk').textContent=c.fin?'完了! 敵に叩きこむ':c.i||c.sd===2?'ここまでで完了':'まだ始まっていない';$('cOk').disabled=!(c.i||c.sd===2);$('cOk').classList.toggle('go',!!c.fin);$('cP').hidden=!!c.fin;$('cP').textContent=c.run?'一時停止':'再開';$('cSp').hidden=sec;$('cTp').textContent=c.tp.toFixed(1)+'秒に1回'};
+const cStep=()=>{const c=cn;if(!c||!c.run)return;c.i++;cDraw();const L=GLw(),b=$('cN');if(!still.matches){b.style.animation='none';void b.offsetWidth;b.style.animation='';gCls($('cB'),'hit',300)}gSnd('tick');const now=Date.now(),h=Math.ceil(c.n/2);
+ if(c.i>=c.n){if(c.sd===1){c.sd=2;c.run=0;c.i=0;cSay(L.sw[0]);c.t=setTimeout(()=>{if(cn!==c)return;c.run=1;cDraw();c.t=setTimeout(cStep,c.tp*1000)},4200);return}c.run=0;c.fin=1;cDraw();gSnd('lv');cSay(pick(L.fin1));return}
+ if(c.sec){if(c.i%10===0)voice(cid(),c.i+'秒\u200b');else if(c.i===h+3&&c.n>=30)cSay(pick(L.half))}
+ else if(c.n>=8&&c.i===h){c.ch=now+2600;cSay(pick(L.half))}else if(c.n>=8&&c.i===c.n-3){c.ch=now+2300;cSay(pick(L.last))}else if(now>(c.ch||0)&&c.i<=30)voice(cid(),c.i+'\u200b');
+ c.t=setTimeout(cStep,c.sec?1000:c.tp*1000)};
+const cOpen=async e=>{const x=EX[e],s=gState();auOn();cn={e,n:want(e),i:0,sd:x.side?1:0,sec:x.u==='秒',tp:+S().tp?.[e]||TP[e]||3,run:0,fin:0};const c=cn,L=GLw();$('gCnt').hidden=false;document.body.classList.add('gl');$('cE').textContent=x.n;$('cB').src=s.g?gImg(s.b.id):'';$('cB').hidden=!s.g;$('cW').src=gImg(cid());cDraw();try{cWl=await navigator.wakeLock?.request('screen')}catch(z){}
+ const w=async t=>{const a=Date.now();await cSay(t);const z=Math.min(2600,t.length*95)-(Date.now()-a);if(z>0)await new Promise(r=>setTimeout(r,z))};if(cn!==c)return;await w(L.ex[e]||L.start[0]);if(cn!==c)return;await w(pick(L.start));if(cn!==c||c.run)return;c.run=1;cDraw();c.t=setTimeout(cStep,900)};
+$('cX').onclick=cEnd;$('cP').onclick=()=>{const c=cn;c.run=c.run?0:1;clearTimeout(c.t);if(c.run)c.t=setTimeout(cStep,900);cDraw()};
+$('cSp').onclick=e=>{const d=+e.target.closest('button')?.dataset.d;if(!d)return;cn.tp=Math.max(1,Math.min(6,Math.round((cn.tp+d)*10)/10));put('settings','main',{...S(),tp:{...S().tp,[cn.e]:cn.tp}});cDraw()};
+$('cOk').onclick=()=>{const c=cn,n=c.fin||c.sd===2?c.n:c.i;cEnd();reps[c.e]=Math.max(1,n);$('x-'+c.e)?.querySelector('[data-a=ok]').click()};
+/* 休憩中の会話 */
+let cmp=0;const camp=async()=>{const s=gState();if(!s.g)return;const L=GLw(),ok=L.camp.map((c,i)=>[c,i]).filter(([c])=>c.every(([a])=>s.al.includes(a)));if(!ok.length)return;const sn=camp.s??=[];let po=ok.filter(([,i])=>!sn.includes(i));if(!po.length){camp.s=[];po=ok}const[c,i]=pick(po);camp.s.push(i);const my=++cmp,go=()=>my===cmp&&rEnd&&$('gHit').hidden&&$('gCnt').hidden;
+ for(const[a,t]of c){if(!go())return;$('rImg').src=gImg(a);$('rLine').textContent=GN[a].n+'「'+t+'」';if(!await voice(a,t))await new Promise(r=>setTimeout(r,Math.max(1600,t.length*120)));await new Promise(r=>setTimeout(r,250))}
+ if(go())$('rImg').src=gImg(cid())};
+/* 強敵のひとこと */
+const gBub=(id,t,ms)=>{const e=$(id);e.textContent=t;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,ms||Math.max(2600,t.length*170))};
+const gTaunt=()=>{const s=gState();if(!s.g||gQ||tab!=='quest')return;const b=GB[s.b.id],t=s.p.hp<s.b.max*.25?b.l:pick(b.t.filter(x=>x!==gTaunt.l));gTaunt.l=t;gBub('qSay',t);gCls($('qImg'),'say',1400);voice(s.b.id,t)};
+$('qSc').onclick=()=>gTaunt();
+/* 画面にただようもの */
+const AMB={b1:'dust',b2:'sand',b3:'snow',b4:'spark',b5:'ember',b6:'mist',b7:'dust',b8:'ash',k1:'ember',k2:'leaf',k3:'mist',k4:'ink',k5:'snow',k6:'mist',k7:'leaf',k8:'ink'};
+let ambF=0;const amb=()=>{cancelAnimationFrame(ambF);const c=$('qAmb'),s=gState();if(still.matches||!s.g||tab!=='quest')return;const k=AMB[s.b.id],r=$('qSc').getBoundingClientRect(),W=c.width=r.width,H=c.height=r.height,x=c.getContext('2d'),R=Math.random,
+ P={dust:['#e8d9b8',26,.15,-.1,1.6],sand:['#e9c98d',46,2.4,.3,1.5],snow:['#fff',44,.3,.8,2.2],spark:['#cfe6ff',26,.5,1.6,1.5],ember:['#ff9a3c',34,.2,-.9,2],mist:['#dbe9ea',12,.5,0,16],ash:['#b9b9c4',28,-.15,.4,1.8],leaf:['#caa25a',14,1,.7,3],ink:['#1b1614',22,.2,.6,3]}[k],A=Array.from({length:P[1]},()=>({x:R()*W,y:R()*H,s:.4+R(),p:R()*6}));
+ let t0=0;const f=t=>{if(tab!=='quest'||document.hidden)return;ambF=requestAnimationFrame(f);if(t-t0<32)return;t0=t;x.clearRect(0,0,W,H);x.fillStyle=P[0];for(const a of A){a.x+=P[2]*a.s+Math.sin(t/900+a.p)*.3;a.y+=P[3]*a.s;if(a.x>W+20)a.x=-20;if(a.x<-20)a.x=W+20;if(a.y>H+20)a.y=-20;if(a.y<-20)a.y=H+20;x.globalAlpha=k==='mist'?.07:.35+.45*Math.abs(Math.sin(t/700+a.p));x.beginPath();x.arc(a.x,a.y,P[4]*a.s,0,6.29);x.fill()}};ambF=requestAnimationFrame(f)};
+
+/* 電波がない場所でも鳴るように、今の物語の音声と曲を先に端末へ保存する */
+let warm='';const auWarm=async()=>{const w=gW();if(!w||warm===w||!KM.au||!navigator.serviceWorker?.controller)return;warm=w;await auIx;const F=[...[0,1,2].map(n=>KM.au[w+n]),KM.au.m?.[w]?.[0],KM.au.m?.calm?.[0]].filter(Boolean);for(const f of F){try{await(await fetch('media/'+f)).arrayBuffer()}catch(e){warm='';return}}};
+setTimeout(auWarm,4000);setInterval(auWarm,20000);
+
+/* ---- 修行ゲーム ---- 経験値はすべて運動の記録から計算する(過去の記録も入る)。進み具合は settings/game に保存 */
+const gW=()=>D.settings.game?.w,gWd=()=>GW[gW()],gRaw=()=>D.settings.game;
+// 運動の量を種類ごとに合計する。s=セット m=メニュー完走 t=ストレッチ b=バイク r=ジョグ。敵へのダメージもこの増えた分だけで決まる
+const gTp=()=>{const o={s:0,m:0,t:0,b:0,r:0};for(const d of Object.keys(D.train)){const t=tr(d);for(const[e,v]of Object.entries(t.sets||{}))if(EX[e])for(const n of v)o.s+=10*Math.max(.5,Math.min(1.5,n/EX[e].lo));
+  if(['A','B'].some(m=>{const[a,c]=menuDone(d,m);return a>=c}))o.m+=40;if(t.stretch)o.t+=25;o.b+=Math.min(180,bMin(d))*3}
+ for(const r of Object.values(D.runs))o.r+=Math.min(50,r.km)*30;return o};
+const gXp=()=>{let x=Object.values(gTp()).reduce((a,b)=>a+b,0);for(const b of Object.values(D.body))x+=Object.values(b.ck||{}).filter(Boolean).length*5+(b.weight||b.waist?5:0);return Math.round(x)};
+const gNeed=l=>Math.round(45*(l-1)**1.5),gLv=x=>{let l=1;while(gNeed(l+1)<=x)l++;return l};
+const gRank=(l,w=gWd())=>w.rk[[1,5,10,16,24,34,46].filter(n=>l>=n).length-1];
+const gCnt=k=>{const T=Object.entries(D.train);if(k==='cardio')return Math.round(T.reduce((a,[d])=>a+bMin(d),0)+Object.values(D.runs).reduce((a,r)=>a+r.sec/60,0));
+ if(k==='days')return new Set([...T.map(x=>x[0]).filter(active),...Object.values(D.runs).map(r=>r.date)]).size;
+ return T.reduce((a,[,t])=>a+Object.entries(t.sets||{}).reduce((s,[e,v])=>s+(EX[e]&&(k==='sets'||EX[e].m.includes(k))?v.length:0),0),0)};
+const gMl=k=>({sets:'筋トレのセット',cardio:'ジョグかバイク(分)',days:'体を動かした日'}[k]||k+'のセット'),gMu=k=>k==='cardio'?'分':k==='days'?'日':'セット';
+const gToday=w=>{const t=ymd();if(w==='有酸素')return Math.min(5,Math.floor((bMin(t)+runsOf(t).reduce((a,r)=>a+r.sec/60,0))/6));return Math.min(5,Object.entries(tr(t).sets||{}).reduce((a,[e,s])=>a+(EX[e]?.m.includes(w)?s.length:0),0))};
+const gHps=[330,900,1900,3400,5400,8000,11500,16000];
+const gBoss=(p,w)=>({...GW[w].ch[p.ch],id:(w==='bell'?'b':'k')+(p.ch+1),max:Math.round(gHps[p.ch]*(1+.6*(p.lp||0)))});
+const gNew=w=>({ch:0,lp:0,hp:gHps[0],base:Math.max(0,gCnt(GW[w].ch[0].m[0])-gCntDay(GW[w].ch[0].m[0])),si:-1});
+const gCntDay=k=>{const t=ymd();if(k==='cardio')return Math.round(bMin(t));if(k==='days')return active(t)?1:0;return Object.entries(tr(t).sets||{}).reduce((s,[e,v])=>s+(EX[e]&&(k==='sets'||EX[e].m.includes(k))?v.length:0),0)};
+const gState=()=>{const g=gRaw(),x=gXp(),lv=gLv(x),n0=gNeed(lv),n1=gNeed(lv+1);if(!g?.w)return{x,lv};
+ const w=g.w,p=g.p[w],b=gBoss(p,w),done=Math.max(0,Math.min(b.m[1],gCnt(b.m[0])-p.base));
+ return{g,w,W:GW[w],p,b,x,lv,pr:(x-n0)/(n1-n0),left:n1-x,dd:g.dd?.d===ymd()?g.dd.n:0,mi:done,ml:done>=b.m[1],al:GW[w].al.filter(a=>p.lp||GN[a].at<=p.ch)}};
+const gSave=(s,u={},pu={})=>put('settings','game',{...s.g,...u,p:{...s.g.p,[s.w]:{...s.p,...pu}}});
+const gEmb=(k,ink)=>'data:image/svg+xml,'+encodeURIComponent(ink?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#eadfc8"/><path d="M150 52A68 68 0 1 0 168 104" fill="none" stroke="#26221f" stroke-width="15" stroke-linecap="round" opacity=".88"/><path d="M146 44A72 72 0 0 0 44 58" fill="none" stroke="#26221f" stroke-width="4" opacity=".4"/><text x="98" y="128" font-size="82" text-anchor="middle" fill="#26221f" font-family="Hiragino Mincho ProN,Noto Serif CJK JP,serif" font-weight="700">${k}</text><rect x="146" y="146" width="30" height="30" rx="4" fill="#b5301c"/><text x="161" y="169" font-size="22" text-anchor="middle" fill="#eadfc8" font-family="Hiragino Mincho ProN,Noto Serif CJK JP,serif" font-weight="700">封</text></svg>`
+ :`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><radialGradient id="g" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#3f7376"/><stop offset="1" stop-color="#0f2a2c"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0cd83"/><stop offset=".5" stop-color="#a97b34"/><stop offset="1" stop-color="#6b4a1c"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><path d="M100 22c36 0 50 30 52 66 1 28 8 44 20 58H28c12-14 19-30 20-58 2-36 16-66 52-66Z" fill="url(#b)"/><path d="M26 146h148v10H26z" fill="#6b4a1c"/><circle cx="100" cy="166" r="11" fill="#a97b34"/><text x="100" y="124" font-size="64" text-anchor="middle" fill="#2b1c08" font-family="Hiragino Sans,Noto Sans CJK JP,sans-serif" font-weight="900">${k}</text></svg>`);
+const gHas=i=>(KM.g||[]).includes(i),gImg=i=>{const a=GN[i];if(a){const f=a.im||i;return gHas(f)?`media/g-${f}.jpg`:gEmb(a.k,GW.ink.al.includes(i))}if(gHas(i))return`media/g-${i}.jpg`;const w=i[0]==='k'?'ink':'bell';return gEmb(GW[w].ch[+i.slice(1)-1]?.k||'?',w==='ink')};
+/* 音 */
+const gSnd=k=>{if(!snd()||!AU.x)return;try{const c=AU.x,OUT=AU.g.f,t=c.currentTime,o=(f,f2,d,g,ty='sine',at=0)=>{const a=c.createOscillator(),b=c.createGain();a.type=ty;a.frequency.setValueAtTime(f,t+at);a.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+at+d);b.gain.setValueAtTime(g,t+at);b.gain.exponentialRampToValueAtTime(.001,t+at+d);a.connect(b).connect(OUT);a.start(t+at);a.stop(t+at+d)},
+ n=(d,g,f,at=0)=>{const L=Math.floor(c.sampleRate*d),bf=c.createBuffer(1,L,c.sampleRate),q=bf.getChannelData(0);for(let i=0;i<L;i++)q[i]=(Math.random()*2-1)*(1-i/L)**2;const s=c.createBufferSource(),fl=c.createBiquadFilter(),b=c.createGain();s.buffer=bf;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=.8;b.gain.value=g;s.connect(fl).connect(b).connect(OUT);s.start(t+at)};
+ const bell=(f,at=0,g=.16)=>{for(const[m,a,d]of[[1,1,1.8],[2.76,.5,1.1],[5.4,.25,.5],[.5,.5,2.2]])o(f*m,f*m*.998,d,g*a,'sine',at)};
+ if(k==='tick'){o(720,430,.07,.16,'triangle');n(.04,.16,2400)}else if(k==='whoosh'){n(.28,.34,1100);n(.2,.22,2600,.08)}else if(k==='hit'){n(.05,.9,3200);n(.24,.8,520);o(170,38,.3,.75);o(90,30,.42,.5);bell(247,.02,.07)}else if(k==='slash'){n(.07,.8,6200);n(.26,.6,3000,.02);n(.2,.6,700,.08);o(130,36,.3,.55,'sine',.06)}else if(k==='big'){n(.09,1,2600);n(.7,.95,300);o(120,26,.9,.95);o(60,24,1.1,.6,'sine',.04);gW()==='ink'?(n(.5,.6,4200,.05),n(.4,.5,1500,.2)):bell(165,.03,.22)}else if(k==='hurt'){o(190,60,.25,.25,'square');n(.2,.3,300)}else if(k==='guard'){o(1300,1100,.25,.12,'triangle');n(.06,.3,5000)}else if(k==='win'){[0,.18,.36,.6].forEach((a,i)=>bell([262,330,392,523][i],a,.14))}else if(k==='lv'){[523,659,784,1047].forEach((f,i)=>o(f,f,.28,.12,'triangle',i*.09))}}catch(e){}};
+/* 物語の会話 */
+let gQ=null,gTy=0;const gType=t=>{const e=$('gsT');clearInterval(gTy);gTy=0;if(still.matches)return e.textContent=t;let i=0;e.textContent='';const f=()=>{e.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(gTy);gTy=0}};gTy=setInterval(f,42);gType.end=()=>{clearInterval(gTy);gTy=0;e.textContent=t}};
+const gTalk=(L,o={})=>{const s=gState(),w=o.w||s.w,W=GW[w],bi=o.boss||s.b?.id,bn=o.bn||s.b?.b,E=$('gStory');let i=-1;E.dataset.w=w;E.hidden=false;document.body.classList.add('gl');
+ const end=()=>{gQ=null;clearInterval(gTy);gTy=0;E.hidden=true;document.body.classList.remove('gl');vStop();o.done?.();bgm();if(!gQ&&tab==='quest')setTimeout(gTaunt,500)};bgm();
+ const go=()=>{if(++i>=L.length)return end();const[a,t,x]=L[i];E.classList.toggle('sp',a[0]==='!');$('gsJ').hidden=a[0]!=='!';$('gsB').hidden=a[0]==='!';
+  if(a==='!title'){$('gsI').src=gImg(bi);$('gsJ').innerHTML=`<small>${esc(x||'')}</small><b>${esc(t)}</b>`;gSnd('big')}
+  else if(a==='!join'){$('gsI').src=gImg(t);$('gsJ').innerHTML=`<small>仲間になった</small><b>${GN[t].n}</b><p>${GN[t].t}<br>${GN[t].e}: ${GN[t].ed}</p>`;gSnd('win')}
+  else{const b=a==='*',c=GN[a];$('gsI').src=b?gImg(bi):c?gImg(a):gImg(W.key);$('gsI').classList.toggle('dim',!a);$('gsN').textContent=b?bn:c?c.n:'';$('gsN').hidden=!a;gType(t);voice(b?bi:a,t)}
+  if(a[0]==='!')$('gsI').classList.remove('dim');const im=$('gsI');im.classList.toggle('emb',im.src.startsWith('data:')&&w==='ink');im.style.animation='none';void im.offsetWidth;im.style.animation='';$('gsP').textContent=(i+1)+'/'+L.length};
+ gQ={go,end};go()};
+$('gStory').onclick=e=>{if(!gQ)return;if(e.target.closest('#gsS'))return gQ.end();gTy?gType.end():gQ.go()};
+const gIntro=(s=gState())=>{const n=s.p.ch+1;gTalk([['!title',s.b.t,(s.p.lp?'極'+s.p.lp+' ':'')+'第'+n+'章'],...s.b.i],{done:()=>{const z=gState();gSave(z,{},{si:z.p.ch});quest()}})};
+/* 物語をえらぶ */
+const gPick=w=>{const x=gXp(),o=gRaw(),nw=!o?.p?.[w];if(!put('settings','game',{lx:x,lvs:gLv(x),tc:gTp(),...(o||{}),v:1,w,p:{...(o?.p||{}),[w]:o?.p?.[w]||gNew(w)}}))return;gTheme();cKey='';
+ if(nw)gTalk(GW[w].pro,{w,done:()=>{show('quest');gIntro()}});else show('quest')};
+const gTheme=()=>{const w=gW();if(w)document.documentElement.dataset.w=w;else delete document.documentElement.dataset.w;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=w==='ink'?'#26221f':'#1c5558'};
+const gCards=()=>{const s=gState();return Object.entries(GW).map(([k,w])=>`<button type="button" class="gpk" data-w="${k}"><img src="${gImg(w.key)}" alt=""><span><small>${w.s}${s.g?.p?.[k]?'　第'+(s.g.p[k].ch+1)+'章まで進行中':''}</small><b>${w.n}</b><em>${w.lead}</em></span></button>`).join('')};
+/* 今日の画面の見出し */
+const gBan=()=>{const e=$('gBan'),s=gState();if(!s.g){e.innerHTML=`<div class="w" style="padding-top:18px"><h2>修行の物語をえらぶ</h2><p class="s" style="margin:4px 0 12px">運動の記録が、そのまま強さになります。これまでの記録から <b>レベル${s.lv}</b> で始まります。敵を倒せるのは、体を動かした分だけです。</p>${gCards()}${s.x?'':'<label class="file" style="margin-top:4px">前の記録を復元する<small>前のアプリの設定で書き出したファイルを選ぶ</small><input type="file" id="gRes" accept=".json,application/json"></label>'}</div>`;return}
+ const c=CC(),b=s.b;e.innerHTML=`<div class="gb" data-go="quest" role="button" tabindex="0"><img src="${gImg(b.id)}" alt="${b.b}"><div class="gbt"><small>${s.W.n}　${s.p.lp?'極'+s.p.lp+' ':''}第${s.p.ch+1}章</small><b>${b.b}</b><div class="hpb"><i style="width:${s.p.hp/b.max*100}%"></i></div><p><span>敵の体力 ${s.p.hp.toLocaleString()} / ${b.max.toLocaleString()}</span><span>弱点 ${b.w}</span></p></div></div>
+ <div class="gst w"><div class="lvr"><b>${s.lv}</b><small>レベル</small></div><div><b>${gRank(s.lv)}</b><div class="xpb"><i style="width:${s.pr*100}%"></i></div><small>次のレベルまで あと${s.left}</small></div><div class="ki"><b>${s.dd.toLocaleString()}</b><small>今日の攻撃</small></div></div>
+ <div class="w gsay"><img src="${gImg(cid())}" alt=""><p><b>${c.n}</b><span data-cl id="cLine"></span></p><button type="button" class="say" id="cSay" aria-label="声で聞く"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+ <div class="w"><button type="button" class="gfight" data-go="${s.p.won?.length?'quest':'plan'}">${s.p.won?.length?'撃破! 物語の続きを見る':gPlan()[0]}</button></div>`;
+ $('cLine').textContent=lineToday()};
+$('gBan').onclick=e=>{const p=e.target.closest('.gpk');if(p)return gPick(p.dataset.w);if(e.target.closest('.gsay')){auOn();greeted=1;return void vSeq(gHiSet().v)}const g=e.target.closest('[data-go]')?.dataset.go;if(g==='quest')show('quest');else if(g)gGo(gPlan()[1])};
+$('gBan').addEventListener('change',e=>{if(e.target.id==='gRes')$('bkR').onchange(e)});
+/* 運動の成果を反映 */
+const gFloat=(a,b)=>{const e=$('gGain');e.innerHTML=a+(b?`<b>${b}</b>`:'');e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(gFloat.t);gFloat.t=setTimeout(()=>e.hidden=true,2600)};
+const gPlan=()=>({A:['筋トレで攻撃する','gym'],B:['筋トレで攻撃する','gym'],jog:['ジョグで攻撃する','jog'],bike:['バイクで攻撃する','bike'],rest:['ストレッチで攻撃する','rest']})[planOf(ymd())];
+const gGo=t=>{if(t!=='rest')return show(t);show('today');stOpen()};
+const gPow=l=>18+4*l,gHasA=(s,n)=>s.al.includes(s.W.al[n]);
+const gBon=s=>{const t=gToday(s.b.w),c=Math.min(30,streak())*(gHasA(s,2)?2:1);return{t,c,m:1+t*.1+c*.01}};
+const gDmg=(s,k,q)=>q/10*gPow(s.lv)*gBon(s).m*('brt'.includes(k)&&gHasA(s,1)?1.3:1); // qは運動の量。10で1セット分
+const gKd={s:'at',m:'sp',b:'bk',r:'rn',t:'sr'};
+const gSync=()=>{if(mode==='wait')return;const s=gState();if(!s.g)return;const g=s.g,dx=s.x-(g.lx??s.x),tc=gTp(),first=!g.tc,pc=g.tc||tc,og=s.ml&&s.p.mo!==(s.p.lp||0)*8+s.p.ch;
+ // 種類ごとの最高値を超えた分だけ攻撃になる(取り消して押し直しても二重には当たらない)
+ const H=[],nc={};let hp=s.p.hp;const add=(n,d,c)=>{if(hp<=0||d<1)return;d=Math.round(d);const a=hp;hp=Math.max(0,hp-d);H.push({n,d,c,a,z:hp})};
+ for(const k of['s','r','b','t','m']){const q=tc[k]-(pc[k]||0);nc[k]=Math.max(tc[k],pc[k]||0);if(q<.5)continue;const cr=Math.random()<(gHasA(s,3)?.25:.1),d=gDmg(s,k,q)*(.92+Math.random()*.16)*(cr?1.6:1);add(s.W[gKd[k]],d,cr?'cr':k==='m'?'sp':'');if(gHasA(s,0))add(GN[s.W.al[0]].n+'の'+GN[s.W.al[0]].e,d*.25,'al')}
+ if(og)add('奥義 '+s.b.o,Math.max(s.b.max*.25,gPow(s.lv)*4),'og');
+ if(!dx&&!og&&!first&&!H.length)return;
+ const up=s.lv>(g.lvs||1)&&dx>0,win=H.length&&hp<=0,tot=H.reduce((a,h)=>a+h.d,0);let pu={hp};if(og)pu.mo=(s.p.lp||0)*8+s.p.ch;
+ if(win){const last=s.p.ch===7,ch=last?0:s.p.ch+1,lp=(s.p.lp||0)+(last?1:0);pu={ch,lp,hp:gBoss({ch,lp},s.w).max,base:gCnt(GW[s.w].ch[ch].m[0]),si:ch-1,mo:-1,won:[...(s.p.won||[]),{ch:s.p.ch,lp:s.p.lp||0}]}}
+ // 先に保存してから見せる(途中で閉じても結果は残る)
+ if(!gSave(s,{lx:s.x,lvs:dx<0?s.lv:Math.max(s.lv,g.lvs||1),tc:nc,dd:{d:ymd(),n:s.dd+tot}},pu))return;
+ const lvl=()=>{if(!up)return;gSnd('lv');const L=$('gLv');L.innerHTML=`<div><small>レベルアップ</small><b>${s.lv}</b><p>${gRank(s.lv)}　攻撃力 ${gPow(s.lv)}</p></div>`;L.hidden=false;voice(cid(),pick(GLw().lv));return gWait(2600).then(()=>{L.hidden=true})};
+ if(H.length)gShow=gShow.then(()=>gHit(s,H,win,dx)).then(lvl).catch(()=>{});else{if(dx>0)gFloat('経験値 +'+dx);if(up)setTimeout(lvl,500)}
+ if(tab==='quest')quest();if(tab==='today')gBan();gStrip()};
+$('gLv').onclick=()=>$('gLv').hidden=true;
+const gStrip=()=>{const s=gState();for(const e of document.querySelectorAll('.gsp')){e.hidden=!s.g;if(!s.g)continue;const k=e.dataset.k,n=q=>Math.round(gDmg(s,k,q)).toLocaleString();
+ e.innerHTML=`<img src="${gImg(s.b.id)}" alt=""><p><b>${k==='s'?`1セットで 約${n(10)}ダメージ`:k==='r'?`1km走ると 約${n(30)}ダメージ`:`10分こぐと 約${n(30)}ダメージ`}</b><u class="hpb"><i style="width:${s.p.hp/s.b.max*100}%"></i></u><span>${s.b.b} 残り${s.p.hp.toLocaleString()}　弱点 ${s.b.w}<br>${s.ml?'奥義は発動ずみ':'奥義まで '+gMl(s.b.m[0])+' '+s.mi+'/'+s.b.m[1]}</span></p><button type="button" data-go>${s.p.won?.length?'続きを<br>見る':'戦況'}</button>`}};
+document.addEventListener('click',e=>{if(e.target.closest('.gsp [data-go]'))show('quest')});
+/* 冒険の画面: ここでは攻撃できない。攻撃は運動の記録だけで起きる */
+const gWonTalk=s=>{const c=s.p.won[0],W=s.W,b={...W.ch[c.ch],id:(s.w==='bell'?'b':'k')+(c.ch+1)},j=!c.lp&&W.al.find(a=>GN[a].at===c.ch+1);
+ gTalk([...b.v,...(j?[['!join',j]]:[])],{boss:b.id,bn:b.b,done:()=>{const z=gState();gSave(z,{},{won:z.p.won.slice(1)});quest()}})};
+const quest=()=>{const s=gState();amb();$('qPick').hidden=!!s.g;$('qMain').hidden=!s.g;if(!s.g){$('qPick').innerHTML=`<h2>修行の物語をえらぶ</h2><p class="s" style="margin:4px 0 12px">これまでの記録から <b>レベル${s.lv}</b> で始まります。敵を倒せるのは、体を動かした分だけです。</p>${gCards()}`;return}
+ if(!gQ&&mode!=='wait'){if(s.p.won?.length)return gWonTalk(s);if(s.p.si<s.p.ch)return gIntro(s)}
+ const b=s.b,B=gBon(s);$('qImg').src=gImg(b.id);$('qImg').alt=b.b;$('qBoss').textContent=b.b;$('qCh').textContent=(s.p.lp?'極'+s.p.lp+' ':'')+'第'+(s.p.ch+1)+'章 '+b.t;gHpb('q',s.p.hp,b.max);$('qIn').innerHTML=`<b>弱点 ${b.w}</b>${b.w==='有酸素'?'ジョグかバイクで威力アップ':b.w+'を鍛えると威力アップ'}`;
+ $('qHero').innerHTML=`<div class="lvr"><b>${s.lv}</b><small>レベル</small></div><div><b>${esc(S().call||s.W.hero)}</b><div class="xpb"><i style="width:${s.pr*100}%"></i></div><small>次のレベルまで あと${s.left}</small></div><div class="ki"><b>${s.dd.toLocaleString()}</b><small>今日の攻撃</small></div>`;
+ $('qMsg').innerHTML=`攻撃力 <b>${Math.round(gPow(s.lv)*B.m)}</b>　弱点 +${B.t*10}%　継続 +${B.c}%`;$('qGo').textContent=gPlan()[0];
+ const n=(k,q)=>Math.round(gDmg(s,k,q)).toLocaleString(),row=(t,a,d,go)=>`<button type="button" data-t="${go}"><span><b>${t}</b><small>${a}</small></span><em>${d}</em></button>`;
+ $('qAct').innerHTML=row('筋トレ 1セット',s.W.at,n('s',10),'gym')+row('筋トレのメニューを完走',s.W.sp,n('m',40),'gym')+row('ジョグ 1km',s.W.rn,n('r',30),'jog')+row('スピンバイク 10分',s.W.bk,n('b',30),'bike')+row('ストレッチ 5分',s.W.sr,n('t',25),'rest');
+ $('qAl').innerHTML=s.W.al.map(a=>{const o=s.al.includes(a),c=GN[a];return`<div class="${o?'':'no'}"><img src="${o?gImg(a):gEmb('?',s.w==='ink')}" alt=""><b>${o?c.n:'？？？'}</b><small>${o?c.ed:'第'+c.at+'章を終えると出会う'}</small></div>`}).join('');
+ $('qTr').innerHTML=`<div class="qm"><b>${gMl(b.m[0])}</b><span>${s.mi} / ${b.m[1]}${gMu(b.m[0])}</span><u><i style="width:${s.mi/b.m[1]*100}%"></i></u></div><p class="s">${s.ml?'達成! 奥義「'+b.o+'」は発動ずみです。':'達成した瞬間に奥義「'+b.o+'」が発動し、敵の体力を4分の1けずります。'}</p>`;
+ $('qMap').innerHTML=s.W.ch.map((c,i)=>{const id=(s.w==='bell'?'b':'k')+(i+1),st=i<s.p.ch?'ok':i===s.p.ch?'now':'no';return`<div class="${st}"><img src="${st==='no'?gEmb('?',s.w==='ink'):gImg(id)}" alt="" loading="lazy"><b>${st==='no'?'？？？':c.b}</b><small>第${i+1}章${st==='ok'?' 撃破':st==='now'?' 挑戦中':''}</small></div>`}).join('');
+ $('qSw').textContent=GW[s.w==='bell'?'ink':'bell'].n+'に切り替える'};
+const gHpb=(k,h,m)=>{$(k+'Hp').style.width=Math.max(0,h/m*100)+'%';$(k+'HpN').textContent=Math.max(0,h).toLocaleString()+' / '+m.toLocaleString()};
+const gWait=t=>new Promise(r=>setTimeout(r,still.matches?Math.min(t,350):t));
+const gNum=(t,c='')=>{const e=document.createElement('span');e.className='dmg '+c;e.textContent=t;e.style.left=28+Math.random()*40+'%';e.style.top=30+Math.random()*22+'%';$('hSc').append(e);setTimeout(()=>e.remove(),1100)};
+const gCls=(e,c,t=500)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),t)};
+const gFx=(k,big)=>{const c=$('hFx'),r=c.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);c.width=r.width*dp;c.height=r.height*dp;if(still.matches)return;const x=c.getContext('2d'),W=c.width,H=c.height,ink=k==='ink',cx=W*(.42+Math.random()*.16),cy=H*(.42+Math.random()*.14),R=W*(big?.62:.4),a0=Math.random()*.8-1.1,t0=performance.now(),T=big?620:400;
+ const P=Array.from({length:big?46:22},()=>{const a=Math.random()*6.28,v=(.2+Math.random())*R;return{a,v,s:(big?5:3.4)*dp*(.4+Math.random()),c:ink?(Math.random()<.18?'#c23a22':'#191513'):['#fff6d8','#f0b63c','#fff'][Math.random()*3|0]}});
+ const f=t=>{const q=Math.min(1,(t-t0)/T),e=1-(1-q)**3;x.clearRect(0,0,W,H);x.globalAlpha=1-q*q;
+  if(ink){x.save();x.translate(cx,cy);x.rotate(a0);for(let n=0;n<(big?3:1);n++){x.save();x.rotate(n*.75);x.fillStyle=n===1?'#c23a22':'#191513';x.beginPath();const L=R*1.25*Math.min(1,e*1.25),h=(big?30:20)*dp*(1-q*.55);x.moveTo(-L,-3*dp);x.quadraticCurveTo(0,-h*1.6,L,0);x.quadraticCurveTo(L*.1,h*.7,-L,3*dp);x.fill();x.restore()}x.restore()}
+  else{for(let n=0;n<(big?3:2);n++){const z=Math.max(0,e-n*.16);x.beginPath();x.arc(cx,cy,R*z,0,6.29);x.lineWidth=(big?13:8)*dp*(1-q);x.strokeStyle=n%2?'#fff':'#f0b63c';x.stroke()}x.fillStyle='#fffbe8';x.beginPath();for(let i=0;i<16;i++){const l=(i%2?.16:.5)*R*(1-q*.8),a=i*Math.PI/8+a0;x.lineTo(cx+Math.cos(a)*l,cy+Math.sin(a)*l)}x.fill()}
+  for(const p of P){x.fillStyle=p.c;x.beginPath();x.arc(cx+Math.cos(p.a)*p.v*e,cy+Math.sin(p.a)*p.v*e+(ink?q*q*H*.18:0),p.s*(1-q*.6),0,6.29);x.fill()}
+  q<1?requestAnimationFrame(f):x.clearRect(0,0,W,H)};requestAnimationFrame(f)};
+/* 運動を記録した瞬間の攻撃 */
+let gShow=Promise.resolve(),gSkip=null;
+const gCut=async(n,s,v)=>{const c=$('hCut');c.innerHTML=(gHas(s.w==='bell'?'hero':'hero2')?`<img src="${gImg(s.w==='bell'?'hero':'hero2')}" alt="">`:'')+`<b>${n}</b>`;c.hidden=false;gCls(c,'on',950);if(v)voice('_me',n+'!');await gWait(850);c.hidden=true};
+const gHit=async(s,H,win,dx)=>{const E=$('gHit'),b=s.b,im=$('hImg'),sc=$('hSc'),ink=s.w==='ink';let off=0;const w=t=>off?Promise.resolve():Promise.race([gWait(t),new Promise(r=>gSkip=()=>{off=1;r()})]);
+ im.src=gImg(b.id);im.classList.remove('down');$('hBoss').textContent=b.b;gHpb('h',H[0].a,b.max);$('hMsg').textContent='';$('hSay').hidden=true;$('hWin').hidden=true;$('hSeal').hidden=true;$('hCut').hidden=true;E.hidden=false;const hero=GLw().hero,mk=Object.keys(gKd).find(k=>s.W[gKd[k]]===H[0].n),key=gKd[mk],W=(p,x)=>off?Promise.resolve():Promise.race([Promise.all([p,gWait(x)]),new Promise(r=>gSkip=()=>{off=1;r()})]);
+ await w(260);gSnd('whoosh');voice('_me',key==='at'?pick(hero.at):hero[key]||pick(hero.at));gCls(im,'say',500);await w(key==='at'?620:1150);let cried=0;
+ for(const h of H){if(off)break;const big=h.c==='og'||h.c==='sp';if(big)await gCut(h.n.replace('奥義 ',''),s,h.c==='og');if(off)break;
+  $('hMsg').innerHTML=`<b>${h.n}!</b> ${h.c==='cr'?'会心の一撃! ':''}${h.d.toLocaleString()}のダメージ`;gFx(ink?'ink':'bell',big||h.c==='cr');gSnd(h.c==='og'?'big':ink?'slash':'hit');gCls(im,'hit',380);if(big||h.c==='cr')gCls(sc,'quake',650);gNum(h.d.toLocaleString(),big?'cr':h.c);gHpb('h',h.z,b.max);try{navigator.vibrate?.(big?60:20)}catch(e){}
+  if(h.c==='al'){await w(700);continue}if(h.z>0&&!cried){cried=1;await w(420);const t=h.z<b.max*.25&&Math.random()<.6?GB[b.id].l:pick(GB[b.id].h);gBub('hSay',t);await W(voice(b.id,t),1100)}else await w(700)}
+ vStop();
+ gHpb('h',H.at(-1).z,b.max);if(dx>0)$('hMsg').innerHTML=`合計 <b>${H.reduce((a,h)=>a+h.d,0).toLocaleString()}</b>のダメージ　経験値 +${dx}`;
+ if(win){const t=GB[b.id].d;gBub('hSay',t,6000);voice(b.id,t).then(()=>{if(!E.hidden)gSnd('win')});if(!AU.x||snd()===0)gSnd('win');gCls(sc,'quake',650);im.classList.add('down');$('hSeal').textContent=s.W.seal;$('hSeal').hidden=false;$('hMsg').innerHTML=`<b>${b.b}を倒した!</b>`;$('hWin').hidden=false;await new Promise(r=>gSkip=r)}else await w(500);
+ gSkip=null;$('hSay').hidden=true;E.hidden=true};
+const gAfter=t=>{gShow=gShow.then(()=>{if($('gLv').hidden&&$('gCnt').hidden&&!gQ){const s=gState();voice(cid(),s.g&&s.p.hp<s.b.max*.25&&Math.random()<.5?GLw().low[0]:t)}})};
+$('gHit').onclick=e=>{const g=e.target.closest('button')?.id;if($('hWin').hidden||g){gSkip?.();if(g==='hGo')setTimeout(()=>show('quest'),60)}};
+$('qAct').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t)gGo(t)};$('qGo').onclick=()=>gGo(gPlan()[1]);
+$('qPick').onclick=e=>{const p=e.target.closest('.gpk');if(p)gPick(p.dataset.w)};
+$('qSw').onclick=()=>gPick(gW()==='bell'?'ink':'bell');$('qRe').onclick=()=>{const s=gState();gTalk(s.b.i)};
+
+/* ---- 画面切替 ---- */
+const TB=[['today','今日','M4 12 12 5l8 7M6.5 10.5V19h11v-8.5'],['quest','冒険','M5 4l9.500 9.500M5 4v3.500l8 8M5 4h3.500l8 8M12 17l5-5M15.500 15.500 20 20M18.500 21.500l3-3'],['jog','ジョグ','M14 5.2a1 1 0 1 0 .1 0M6 11l4-3 4 2 1 3 4 1M13 10l-3 5 4 2v5M9.5 15.5 8 18H4'],['bike','バイク','M6 18.5a3 3 0 1 0 0-.1M18 18.5a3 3 0 1 0 0-.1M6 18.5 10 9h5l3 9.5M10 9 8.5 6H6M15 9l1.5-3H19M12 18.5 10 9'],['gym','筋トレ','M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11'],['prog','推移','M4 19h16M6 15l4-5 3.500 3L19 6'],['photo','からだ','M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1M8 10a4 4 0 0 1 8 0M12 10l1.5-2']],V={today,quest,jog,bike,gym,prog,photo};let tab='today';
+$('nav').innerHTML=TB.map(([k,l,d])=>`<button data-t="${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${l}</button>`).join('');
+const show=(t,keep)=>{tab=V[t]?t:'today';for(const k in V){$('v-'+k).hidden=k!==tab}for(const b of $('nav').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');V[tab]();anim();if(tab==='jog'&&map)setTimeout(()=>{map.invalidateSize();if(lastP)map.setView(lastP,16)},50);if(!keep)scrollTo(0,0);cmp++;bgm();amb();if(tab==='quest')setTimeout(gTaunt,350);else if(AU.src&&tab!=='gym')vStop()};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
+let day=ymd();const all=()=>{gTheme();sndUI();V[tab]();if(tab!=='today')gSync()};
+const wake=()=>{if(document.hidden)return;if(day!==ymd()){day=ymd();all()}else if(tab==='today')today();tick();rest()};document.addEventListener('visibilitychange',wake);setInterval(wake,30000);
+addEventListener('claude:export',e=>{try{e.detail.setRows('#runs',runs().map(r=>({日付:r.date,距離km:r.km,時間:hms(r.sec),ペース:pace(r.sec/r.km),きつさ:r.feel||'',メモ:r.memo||''})))}catch(x){}});
+const FI=['jDate','jKm','jTime','jMemo','wKg','wWaist'],hot=window.claude?.hot;
+hot?.snapshot?.(()=>({tab,f:FI.map(i=>$(i).value),e:FI.map(i=>$(i).dataset.e||''),a:$('jDate').dataset.a||'',feel,editId,route,src,gm,gd,open:[...openX],rEnd}));
+const start=s=>{clearJ();$('csv').hidden=true;if(s?.f){FI.forEach((i,n)=>{$(i).value=s.f[n];if(s.e[n])$(i).dataset.e=1});if(!s.a)delete $('jDate').dataset.a;({feel,editId,route,src,gm,gd,rEnd}=s);for(const o of s.open||[])openX.add(o);feels();calc()}show(s?.tab||(J?'jog':'today'));boot();if(J){if(!J.pts){J.pts=[];J.km=0}mapOn();if(J.on){J.pts.push([0]);gpsOn();awake()}}};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
