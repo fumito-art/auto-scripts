@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';worker-src 'self';manifest-src 'self';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' https://api.openai.com https://generativelanguage.googleapis.com;base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';worker-src 'self';manifest-src 'self';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' https://api.openai.com wss://api.openai.com https://generativelanguage.googleapis.com;base-uri 'none';form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="description" content="毎日5〜8分で考える力を鍛える訓練ゲーム。登場人物と会社は架空です。">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="参謀">
@@ -125,6 +125,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--shu)}
 .od button{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center}.od .n{width:34px;height:34px;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;font-size:19px}.od .on .n{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .full{position:fixed;inset:0;z-index:50;background:#0c0d0f;color:#fff;overflow:hidden}
 .full>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zoom 14s ease-out both}
+.full>img.pt{height:74%;object-position:50% 0;animation:none}@media(min-aspect-ratio:1/1){.full>img.pt{object-fit:contain}}
 .full::after{content:"";position:absolute;inset:0;background:linear-gradient(#0c0d0f59,#0c0d0f00 35%,#0c0d0fe6 88%)}
 .full>div:last-child{position:absolute;z-index:1;inset:auto 0 0;padding:0 max(22px,env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));max-width:680px;margin:auto}
 .full .rank{margin:4px 0 12px;font-size:clamp(34px,10vw,48px);line-height:1.25;text-wrap:balance}
