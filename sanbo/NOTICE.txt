@@ -1,0 +1,3 @@
+声の合成: Supertonic 3 (c) 2026 Supertone Inc. OpenRAIL-M https://huggingface.co/Supertone/supertonic-3
+数字の書体: Barlow Condensed (SIL Open Font License 1.1。num-LICENSE.txt)
+このアプリの声は機械で合成したもので、実在の人物の声ではない。人物と風景の写真はAIで作成した、架空のもの。
