@@ -6,8 +6,12 @@ const Snd = (() => {
   const talk = v => { X.talking = v; X.onTalk(v) };
   function set(v) { on = !!v; if (!on) { stop(); room(0) } }
   // iPhoneは、最初のタップの中で一度鳴らしておく必要がある
+  // 声の再生口も、最初のタップの中で無音を一度鳴らしておく。Claude版は、声を1本にまとめた束から切り出す
+  const hush = () => { const n = 800, b = new DataView(new ArrayBuffer(44 + n)), w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true); for (let i = 44; i < 44 + n; i++) b.setUint8(i, 128); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })) };
+  let bundle = null; const urls = {}, src = async id => { if (!window.SAYPACK) return 'say/' + id + '.mp3'; if (urls[id]) return urls[id]; bundle ||= fetch('say.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).catch(e => { bundle = null; throw e }); const b = await bundle, [o, n] = window.SAYPACK[id]; return urls[id] = URL.createObjectURL(new Blob([b.slice(o, o + n)], { type: 'audio/mpeg' })) };
   function unlock() {
     if (ready || !on) return; ready = true;
+    try { el.src = hush(); el.play().catch(() => { }) } catch { } if (window.SAYPACK) src('m-welcome').catch(() => { });
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, 22050); b.connect(ac.destination); b.start() } catch { }
     try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u) } } catch { }
   }
@@ -15,7 +19,7 @@ const Snd = (() => {
   // 収録した台詞を鳴らす。鳴らせなければ、黙って終わる
   function line(id) {
     stop(); if (!on) return Promise.resolve(false); const me = run;
-    return new Promise(res => { const end = v => { if (me !== run) return res(false); talk(false); res(v) }; el.onended = () => end(true); el.onerror = () => end(false); el.src = 'say/' + id + '.mp3'; talk(true); const p = el.play(); p?.catch?.(() => end(false)) });
+    return new Promise(res => { const end = v => { if (me !== run) return res(false); talk(false); res(v) }; el.onended = () => end(true); el.onerror = () => end(false); const go = u => { if (me !== run) return res(false); el.src = u; talk(true); el.play()?.catch?.(() => end(false)) }; if (window.SAYPACK) src(id).then(go, () => end(false)); else go('say/' + id + '.mp3') });
   }
   const TONE = { takatori: [.72, .92], himuro: [.95, 1.1], kido: [.7, 1.05], arima: [.9, 1], usami: [1.05, 1.15], kamiya: [.7, .98], katsuragi: [.75, .92] }, KIND = { takatori: 'buttery', himuro: 'rounded', kido: 'buttery', arima: 'rounded', usami: 'rounded', kamiya: 'buttery', katsuragi: 'buttery' };
   // 台本のない言葉。Claudeの中ではClaudeの声、それ以外は端末の声
