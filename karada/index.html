@@ -112,10 +112,15 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 :root[data-w=ink]{--disp:KB,'Hiragino Mincho ProN','Noto Serif CJK JP',serif;--track:light-dark(#26221f,#2e2925);--deep:light-dark(#403831,#1b1816);--red:light-dark(#b02e1a,#ff8f73);--tape:#f07a52;--soft:light-dark(#f1e7d3,#2a2420);--line:light-dark(#dccdb1,#463c34);--bg:light-dark(#fbf6ea,#171311);--sub:light-dark(#675a4b,#c0b09c)}
 .gpk{display:block;width:100%;padding:0;position:relative;overflow:hidden;border-radius:14px;text-align:left;margin-bottom:12px;background:#111;color:#fff;aspect-ratio:16/12}
 .gpk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.gpk span{position:absolute;inset:auto 0 0;padding:64px 16px 14px;background:linear-gradient(transparent,#000000d9 46%);display:block}
+.gpk span{position:absolute;inset:auto 0 0;padding:44px 16px 14px;background:linear-gradient(transparent,#000000c7 40%);display:block}
 .gpk small{color:#fff;font-size:14px;font-weight:700;display:block}.gpk b{display:block;font-size:34px;line-height:1.2;font-weight:400}.gpk[data-w=bell] b{font-family:KD,'Hiragino Sans',sans-serif}.gpk[data-w=ink] b{font-family:KB,'Hiragino Mincho ProN',serif;font-size:38px}
 .gpk em{font-style:normal;font-weight:500;font-size:14px;line-height:1.5;display:block;margin-top:4px}
-.gb{position:relative;overflow:hidden;background:#111;color:#fff;cursor:pointer;aspect-ratio:1/1.12;max-height:480px;width:100%}.gb>img{width:100%;height:100%;object-fit:cover;animation:br 6s ease-in-out infinite;transform-origin:50% 70%}
+.gsw{background:#100e0c;color:#fff;padding:12px 0 10px}.gsw h2{color:#fff;font-size:17px;margin:0 0 8px}.gsw p{font-size:13px;line-height:1.45;color:#d9d2c6;margin-top:8px}
+.gsr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gsr button{position:relative;overflow:hidden;padding:0;border-radius:14px;background:#000;color:#fff;aspect-ratio:1/1;max-height:300px;width:100%;text-align:left;border:2px solid #ffffff3d}
+.gsr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.35) brightness(.72)}.gsr span{position:absolute;inset:auto 0 0;padding:26px 10px 8px;background:linear-gradient(transparent,#000000c7 42%);display:block}
+.gsr small{display:block;color:#ffd45e;font-size:13px;line-height:1.3;font-weight:700}.gsr b{display:block;font-weight:400;font-size:min(5.9vw,25px);line-height:1.25;white-space:nowrap}.gsr [data-w=bell] b{font-family:KD,'Hiragino Sans',sans-serif}.gsr [data-w=ink] b{font-family:KB,'Hiragino Mincho ProN',serif;font-size:min(6.4vw,28px)}.gsr em{display:block;font-style:normal;font-size:min(3.2vw,13px);line-height:1.4;font-weight:700;color:#fff;white-space:nowrap}
+.gsr i{position:absolute;z-index:1;top:7px;left:7px;font-style:normal;font-size:12px;font-weight:700;line-height:1;border-radius:20px;padding:6px 10px;background:#000000b8;border:1px solid #ffffff80}.gsr [aria-pressed=true]{border-color:#f0b63c;box-shadow:0 0 0 2px #f0b63c}.gsr [aria-pressed=true] img{filter:none}.gsr [aria-pressed=true] i{background:#f0b63c;color:#1c1412;border-color:#f0b63c}
+.gb{position:relative;overflow:hidden;background:#111;color:#fff;cursor:pointer;aspect-ratio:1/.86;max-height:460px;width:100%}.gb>img{width:100%;height:100%;object-fit:cover;animation:br 6s ease-in-out infinite;transform-origin:50% 70%}
 .gbt{position:absolute;inset:auto 0 0;padding:70px max(16px,calc(50% - 364px)) 12px;background:linear-gradient(transparent,#000000db 52%)}.gbt small{color:#fff;font-size:14px;font-weight:700}.gbt>b{display:block;font:400 28px/1.25 var(--disp)}.gbt p{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-top:4px}
 .hpb{height:12px;border-radius:6px;background:#ffffff40;overflow:hidden;margin-top:6px}.hpb i{display:block;height:100%;background:#ff5a3c;border-radius:6px;transition:width .35s ease-out}
 .gst{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding-top:14px;padding-bottom:4px}.gst>div>b{font-size:17px;line-height:1.3;display:block}.gst small{display:block;font-size:13px;line-height:1.3}
@@ -162,6 +167,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </style>
 <div class="w" id="qPick" hidden></div>
 <div id="qMain" hidden>
+ <div id="qSwT"></div>
  <div id="qSc"><img id="qImg" alt=""><div class="qtop"><small id="qCh"></small><h2 id="qBoss"></h2><div class="hpb"><i id="qHp"></i></div><p id="qHpN"></p></div><canvas id="qAmb" aria-hidden="true"></canvas><p class="bub" id="qSay" hidden></p><div class="qin" id="qIn"></div></div>
  <div class="w"><div class="gst" id="qHero"></div><p id="qMsg" role="status"></p><button type="button" class="p" id="qGo"></button></div>
  <div class="w blk"><h2>攻撃のしかた</h2><p class="s">運動を記録した瞬間に、敵へダメージが入ります。押すと記録の画面へ移ります。</p><div class="qa" id="qAct"></div></div>
@@ -169,7 +175,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
  <div class="w blk"><h2>仲間</h2><div class="qal" id="qAl"></div></div>
  <div class="w blk"><h2>強敵の道のり</h2><div class="qmap" id="qMap"></div></div>
  <div class="w blk"><h2>強くなる仕組み</h2><ul><li><b>攻撃</b>は、筋トレ・ジョグ・バイク・ストレッチを記録したときだけ起きます。回数や距離が多いほど強くなります。</li><li><b>レベル</b>は経験値で上がります。体重や生活の記録は、経験値だけになります。</li><li><b>弱点</b>の部位を今日きたえると、1セットごとに威力+10%(最大50%)。</li><li><b>継続</b>1日ごとに威力+1%(最大30%)。</li></ul>
- <div class="two" style="margin-top:16px"><button type="button" id="qRe">この章の話を読む</button><button type="button" id="qSw"></button></div></div>
+ <p style="margin-top:16px"><button type="button" id="qRe" style="width:100%">この章の話を読む</button></p></div>
 </div>
 </section>
 
@@ -501,7 +507,7 @@ const GN={ // 仲間と語り手。g=声の性別 p=高さ r=速さ
 // 絵の中の顔の位置(横%,縦%)
 const GF={hero:[57,27],gon:[45,18],sui:[53,20],koro:[55,32],b1:[68,50],b2:[62,46],b3:[50,25],b4:[55,36],b5:[55,33],b6:[60,35],b7:[47,20],b8:[52,21],hero2:[50,21],kon:[55,27],mio:[42,20],boku:[50,22],k1:[50,30],k2:[60,42],k3:[58,30],k4:[50,46],k5:[60,45],k6:[42,40],k7:[70,17],k8:[60,12]};
 const GW={
-bell:{n:'天鐘の拳',s:'熱血バトル編',ko:'鐘',key:'hero',al:['gon','sui','koro','kuro'],hero:'鐘拳の継承者',
+bell:{n:'天鐘の拳',s:'格闘バトル',ko:'鐘',key:'hero',al:['gon','sui','koro','kuro'],hero:'鐘拳の継承者',
  lead:'空の島を支える大鐘が奪われた。鍛えた体の重さが、そのまま拳の響きになる。',
  rk:['見習い','鐘つき','響き手','拳士','轟きの拳士','鐘拳師範','天鐘の継承者'],mv:{push:['鐘撞き正拳','star'],narrow:['双鐘突き','rush'],press:['天衝き上げ','beam'],roller:['大波轟掌','wave'],crunch:['腹鼓一打','ring'],legr:['振り子蹴り','spin'],plank:['不動鐘の構え','ring'],squat:['地鳴り踏み','quake'],bulg:['一本足の鐘槌','quake'],rdl:['引き鐘返し','wave'],row:['鎖引き轟肘','star'],curl:['剛腕巻き上げ','spin'],side:['両翼打ち','cross'],floor:['伏せ鐘撃ち','beam'],climb:['早鐘連脚','rush']},at:'響拳',sp:'三連共鳴',rn:'疾風連拳',bk:'轟輪撃',sr:'静息の構え',seal:'鐘、奪還',
  pro:[['','空に浮かぶ島々。それを支えるのは、七つの大鐘の音。'],['','ある夜、鐘は奪われた。音を失った島が、ひとつ、またひとつと沈んでいく。'],['gon','おまえさん、その腕……鐘の音を拳に宿す一族の、最後のひとりか。'],['gon','わしはゴンロク。籠手を打つ鍛冶屋だ。道具は貸す。だが、強くなるのは自分の体だけだぞ。'],['gon','腕立て一回、腹筋一回が、そのまま拳の重さになる。さあ、修行だ!']],
@@ -514,7 +520,7 @@ bell:{n:'天鐘の拳',s:'熱血バトル編',ko:'鐘',key:'hero',al:['gon','sui
  {t:'雲の海の底',b:'雲海のミドロ',k:'蛇',w:'腹',m:['腹',12],o:'雲割り踵',i:[['koro','雲の下に、長さ千歩の影。ミドロは、鐘を丸のみにしました。'],['*','ごくり。おまえたちも、鐘といっしょに眠るがいい。'],['sui','巻きつかれても、腹に力が入っていれば息はできる。行こう!']],v:[['*','おえっ。腹の中で鳴らすのは、反則だ……。'],['koro','六つ目、確認。残る鐘は、あと一つです。']]},
  {t:'月夜の塔',b:'割れ鐘の騎士オトナシ',k:'騎',w:'脚',m:['脚',12],o:'無音崩し',i:[['*','私も昔、鐘の一族だった。守れなかった日から、この割れ鐘をかぶっている。'],['gon','あの構え……おまえさんと同じ流派だ。'],['*','来い。最後まで立っていた方が、本物だ。']],v:[['*','見事だ。その足腰、毎日積み上げてきたな。'],['*','七つ目の鐘を持っていけ。奥に、音を憎む王がいる。']]},
  {t:'音のない玉座',b:'沈黙王シジマ',k:'王',w:'腹',m:['days',5],o:'天鐘鳴動',i:[['*','鐘がうるさくて、誰も私の声を聞かなかった。だから、世界ごと黙らせる。'],['gon','七つの鐘が、おまえさんの体の中で鳴っとる。聞こえるか。'],['sui','ここまで来た道のりを、全部ぶつけて!']],v:[['*','……聞こえる。これが、続けた者の音か。'],['','大鐘の音が空に広がり、沈んだ島々がゆっくりと浮かび上がった。'],['gon','よくやった。だが、体づくりに終わりはない。もう一周、もっと強い連中が待っとるぞ!']]}]},
-ink:{n:'墨斬り絵巻',s:'和風剣戟編',ko:'墨',key:'k1',al:['kon','mio','boku','tsu'],hero:'筆太刀の使い手',
+ink:{n:'墨斬り絵巻',s:'和風 刀バトル',ko:'墨',key:'k1',al:['kon','mio','boku','tsu'],hero:'筆太刀の使い手',
  lead:'破られた絵巻から、墨の妖が夜の町へ逃げた。身の丈の筆太刀で斬り、絵へ描き戻せ。',
  rk:['墨すり','筆持ち','払い手','筆太刀使い','墨斬り','絵巻守','天下一筆'],mv:{push:['畳返し斬り','slash'],narrow:['細筆突き','rush'],press:['月掲げ','drop'],roller:['墨伸ばし一線','slash'],crunch:['朱印落とし','splash'],legr:['跳ね上げの筆','drop'],plank:['掛け軸の構え','circle'],squat:['大筆踏みこみ','splash'],bulg:['片足狐舞','circle'],rdl:['後ろ払い','slash'],row:['引き抜き一閃','cross'],curl:['提灯返し','circle'],side:['両袖払い','cross'],floor:['臥せ筆突き','drop'],climb:['屋根駆け乱れ筆','rush']},at:'払い斬り',sp:'墨流し三段',rn:'韋駄天払い',bk:'車輪斬り',sr:'整えの一筆',seal:'封',
  pro:[['','百の妖を封じた、一巻の絵巻があった。'],['','ある晩、絵巻は真ん中から破られ、墨の妖たちが夜の町へ逃げ出した。'],['kon','おい、そこの旅人。その背中の大筆、ただの筆じゃないな。「筆太刀」だろ。'],['kon','おいらは灯り持ちの狐、あぶらげ丸。妖は斬れば墨に戻る。その墨で、絵巻に描き戻すんだ。'],['kon','でも筆太刀は重いぞ。腕も腹も脚も、鍛えたやつにしか振れない。さあ、稽古だ!']],
@@ -1061,18 +1067,23 @@ const gTalk=(L,o={})=>{const s=gState(),w=o.w||s.w,W=GW[w],bi=o.boss||s.b?.id,bn
 $('gStory').onclick=e=>{if(!gQ)return;if(e.target.closest('#gsS'))return gQ.end();gTy?gType.end():gQ.go()};
 const gIntro=(s=gState())=>{const n=s.p.ch+1;gTalk([['!title',s.b.t,(s.p.lp?'極'+s.p.lp+' ':'')+'第'+n+'章'],...s.b.i],{done:()=>{const z=gState();gSave(z,{},{si:z.p.ch});quest()}})};
 /* 物語をえらぶ */
-const gPick=w=>{const x=gXp(),o=gRaw(),nw=!o?.p?.[w];if(!put('settings','game',{lx:x,lvs:gLv(x),tc:gTp(),...(o||{}),v:1,w,p:{...(o?.p||{}),[w]:o?.p?.[w]||gNew(w)}}))return;gTheme();cKey='';
+const gHeroOf=w=>w==='ink'?'hero2':'hero',gPosU=(i,ar,at)=>'50% '+Math.round(Math.max(0,Math.min(1,(1.5*gFc(i)[1]/100-at*ar)/(1.5-ar)))*100)+'%';
+const gPick=(w,stay)=>{const x=gXp(),o=gRaw(),nw=!o?.p?.[w];if(!put('settings','game',{lx:x,lvs:gLv(x),tc:gTp(),...(o||{}),v:1,w,p:{...(o?.p||{}),[w]:o?.p?.[w]||gNew(w)}}))return;gTheme();cKey='';
+ if(!nw&&stay){V[tab]();if(tab==='quest')amb();else{gStrip();greeted=1;vSeq(gHiSet().v)}bgm();warm='';auWarm();const p=gRaw().p[w];return toast(`「${GW[w].n}」に切り替えました。第${p.ch+1}章の続きからです`)}
  if(nw)gTalk(GW[w].pro,{w,done:()=>{show('quest');gIntro()}});else show('quest')};
 const gTheme=()=>{const w=gW();if(w)document.documentElement.dataset.w=w;else delete document.documentElement.dataset.w;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=w==='ink'?'#26221f':'#1c5558'};
-const gCards=()=>{const s=gState();return Object.entries(GW).map(([k,w])=>`<button type="button" class="gpk" data-w="${k}"><img src="${gImg(w.key)}" style="object-position:${gPos(w.key,.75)}" alt=""><span><small>${w.s}${s.g?.p?.[k]?'　第'+(s.g.p[k].ch+1)+'章まで進行中':''}</small><b>${w.n}</b><em>${w.lead}</em></span></button>`).join('')};
+const gCards=()=>{const s=gState();return Object.entries(GW).map(([k,w])=>`<button type="button" class="gpk" data-w="${k}"><img src="${gImg(gHeroOf(k))}" style="object-position:${gPosU(gHeroOf(k),.75,.34)}" alt=""><span><small>${w.s}${s.g?.p?.[k]?'　第'+(s.g.p[k].ch+1)+'章まで進行中':''}</small><b>${w.n}</b><em>${w.lead}</em></span></button>`).join('')};
+/* 2つのゲームの選択パネル(今日と冒険の一番上) */
+const gSwH=()=>{const g=gRaw();return`<section class="gsw" aria-label="ゲームをえらぶ"><div class="w"><h2>ゲームをえらぶ</h2><div class="gsr">${Object.entries(GW).map(([k,w])=>{const on=k===g.w,p=g.p?.[k],b=p&&gBoss(p,k),h=gHeroOf(k);return`<button type="button" data-w="${k}" aria-pressed="${on}"><img src="${gImg(h)}" style="object-position:${gPosU(h,1,.36)}" alt=""><i>${on?'プレイ中':p?'切り替える':'はじめる'}</i><span><small>${w.s}</small><b>${w.n}</b><em>${p?(p.lp?'極'+p.lp+' ':'')+'第'+(p.ch+1)+'章　敵の残り '+Math.max(1,Math.ceil(p.hp/b.max*100))+'%':'第1章から'}</em></span></button>`}).join('')}</div><p>ダメージは「プレイ中」の敵に入ります</p></div></section>`};
+document.addEventListener('click',e=>{const b=e.target.closest('.gsw [data-w]');if(!b)return;const w=b.dataset.w;auOn();if(w===gW()){if(tab!=='quest')show('quest');return}gPick(w,1)});
 /* 今日の画面の見出し */
-const gBan=()=>{const e=$('gBan'),s=gState();if(!s.g){e.innerHTML=`<div class="w" style="padding-top:18px"><h2>修行の物語をえらぶ</h2><p class="s" style="margin:4px 0 12px">運動の記録が、そのまま強さになります。これまでの記録から <b>レベル${s.lv}</b> で始まります。敵を倒せるのは、体を動かした分だけです。</p>${gCards()}${s.x?'':'<label class="file" style="margin-top:4px">前の記録を復元する<small>前のアプリの設定で書き出したファイルを選ぶ</small><input type="file" id="gRes" accept=".json,application/json"></label>'}</div>`;return}
- const c=CC(),b=s.b;e.innerHTML=`<div class="gb" data-go="quest" role="button" tabindex="0"><img src="${gImg(b.id)}" style="object-position:${gPos(b.id,.9)}" alt="${b.b}"><div class="gbt"><small>${s.W.n}　${s.p.lp?'極'+s.p.lp+' ':''}第${s.p.ch+1}章</small><b>${b.b}</b><div class="hpb"><i style="width:${s.p.hp/b.max*100}%"></i></div><p><span>敵の体力 ${s.p.hp.toLocaleString()} / ${b.max.toLocaleString()}</span><span>弱点 ${b.w}</span></p></div></div>
+const gBan=()=>{const e=$('gBan'),s=gState();if(!s.g){e.innerHTML=`<div class="w" style="padding-top:18px"><h2>ゲームをえらぶ</h2><p class="s" style="margin:4px 0 12px">運動の記録が、そのまま強さになります。これまでの記録から <b>レベル${s.lv}</b> で始まります。敵を倒せるのは、体を動かした分だけです。</p>${gCards()}${s.x?'':'<label class="file" style="margin-top:4px">前の記録を復元する<small>前のアプリの設定で書き出したファイルを選ぶ</small><input type="file" id="gRes" accept=".json,application/json"></label>'}</div>`;return}
+ const c=CC(),b=s.b;e.innerHTML=gSwH()+`<div class="gb" data-go="quest" role="button" tabindex="0"><img src="${gImg(b.id)}" style="object-position:${gPosU(b.id,.86,.4)}" alt="${b.b}"><div class="gbt"><small>${s.W.n}　${s.p.lp?'極'+s.p.lp+' ':''}第${s.p.ch+1}章</small><b>${b.b}</b><div class="hpb"><i style="width:${s.p.hp/b.max*100}%"></i></div><p><span>敵の体力 ${s.p.hp.toLocaleString()} / ${b.max.toLocaleString()}</span><span>弱点 ${b.w}</span></p></div></div>
  <div class="gst w"><div class="lvr"><b>${s.lv}</b><small>レベル</small></div><div><b>${gRank(s.lv)}</b><div class="xpb"><i style="width:${s.pr*100}%"></i></div><small>次のレベルまで あと${s.left}</small></div><div class="ki"><b>${s.dd.toLocaleString()}</b><small>今日の攻撃</small></div></div>
  <div class="w gsay"><img src="${gTh(cid())}" alt=""><p><b>${c.n}</b><span data-cl id="cLine"></span></p><button type="button" class="say" id="cSay" aria-label="声で聞く"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
  <div class="w"><button type="button" class="gfight" data-go="${s.p.won?.length?'quest':'plan'}">${s.p.won?.length?'撃破! 物語の続きを見る':gPlan()[0]}</button></div>`;
  $('cLine').textContent=lineToday()};
-$('gBan').onclick=e=>{const p=e.target.closest('.gpk');if(p)return gPick(p.dataset.w);if(e.target.closest('.gsay')){auOn();greeted=1;return void vSeq(gHiSet().v)}const g=e.target.closest('[data-go]')?.dataset.go;if(g==='quest')show('quest');else if(g)gGo(gPlan()[1])};
+$('gBan').onclick=e=>{if(e.target.closest('.gsw'))return;const p=e.target.closest('.gpk');if(p)return gPick(p.dataset.w);if(e.target.closest('.gsay')){auOn();greeted=1;return void vSeq(gHiSet().v)}const g=e.target.closest('[data-go]')?.dataset.go;if(g==='quest')show('quest');else if(g)gGo(gPlan()[1])};
 $('gBan').addEventListener('change',e=>{if(e.target.id==='gRes')$('bkR').onchange(e)});
 /* 運動の成果を反映 */
 const gFloat=(a,b)=>{const e=$('gGain');e.innerHTML=a+(b?`<b>${b}</b>`:'');e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(gFloat.t);gFloat.t=setTimeout(()=>e.hidden=true,2600)};
@@ -1107,17 +1118,16 @@ document.addEventListener('click',e=>{if(e.target.closest('.gsp [data-go]'))show
 /* 冒険の画面: ここでは攻撃できない。攻撃は運動の記録だけで起きる */
 const gWonTalk=s=>{const c=s.p.won[0],W=s.W,b={...W.ch[c.ch],id:(s.w==='bell'?'b':'k')+(c.ch+1)},j=!c.lp&&W.al.find(a=>GN[a].at===c.ch+1);
  gTalk([...b.v,...(j?[['!join',j]]:[])],{boss:b.id,bn:b.b,done:()=>{const z=gState();gSave(z,{},{won:z.p.won.slice(1)});quest()}})};
-const quest=()=>{const s=gState();amb();$('qPick').hidden=!!s.g;$('qMain').hidden=!s.g;if(!s.g){$('qPick').innerHTML=`<h2>修行の物語をえらぶ</h2><p class="s" style="margin:4px 0 12px">これまでの記録から <b>レベル${s.lv}</b> で始まります。敵を倒せるのは、体を動かした分だけです。</p>${gCards()}`;return}
+const quest=()=>{const s=gState();amb();$('qPick').hidden=!!s.g;$('qMain').hidden=!s.g;if(!s.g){$('qPick').innerHTML=`<h2>ゲームをえらぶ</h2><p class="s" style="margin:4px 0 12px">これまでの記録から <b>レベル${s.lv}</b> で始まります。敵を倒せるのは、体を動かした分だけです。</p>${gCards()}`;return}
  if(!gQ&&mode!=='wait'){if(s.p.won?.length)return gWonTalk(s);if(s.p.si<s.p.ch)return gIntro(s)}
- const b=s.b,B=gBon(s);$('qImg').src=gImg(b.id);gFit($('qImg'),b.id);$('qImg').alt=b.b;$('qBoss').textContent=b.b;$('qCh').textContent=(s.p.lp?'極'+s.p.lp+' ':'')+'第'+(s.p.ch+1)+'章 '+b.t;gHpb('q',s.p.hp,b.max);$('qIn').innerHTML=`<b>弱点 ${b.w}</b>${b.w==='有酸素'?'ジョグかバイクで威力アップ':b.w+'を鍛えると威力アップ'}`;
+ $('qSwT').innerHTML=gSwH();const b=s.b,B=gBon(s);$('qImg').src=gImg(b.id);gFit($('qImg'),b.id);$('qImg').alt=b.b;$('qBoss').textContent=b.b;$('qCh').textContent=(s.p.lp?'極'+s.p.lp+' ':'')+'第'+(s.p.ch+1)+'章 '+b.t;gHpb('q',s.p.hp,b.max);$('qIn').innerHTML=`<b>弱点 ${b.w}</b>${b.w==='有酸素'?'ジョグかバイクで威力アップ':b.w+'を鍛えると威力アップ'}`;
  $('qHero').innerHTML=`<div class="lvr"><b>${s.lv}</b><small>レベル</small></div><div><b>${esc(S().call||s.W.hero)}</b><div class="xpb"><i style="width:${s.pr*100}%"></i></div><small>次のレベルまで あと${s.left}</small></div><div class="ki"><b>${s.dd.toLocaleString()}</b><small>今日の攻撃</small></div>`;
  $('qMsg').innerHTML=`攻撃力 <b>${Math.round(gPow(s.lv)*B.m)}</b>　弱点 +${B.t*10}%　継続 +${B.c}%`;$('qGo').textContent=gPlan()[0];
  const n=(k,q)=>Math.round(gDmg(s,k,q)).toLocaleString(),row=(t,a,d,go)=>`<button type="button" data-t="${go}"><span><b>${t}</b><small>${a}</small></span><em>${d}</em></button>`;
  $('qAct').innerHTML=row('筋トレ 1セット',s.W.at,n('s',10),'gym')+row('筋トレのメニューを完走',s.W.sp,n('m',40),'gym')+row('ジョグ 1km',s.W.rn,n('r',30),'jog')+row('スピンバイク 10分',s.W.bk,n('b',30),'bike')+row('ストレッチ 5分',s.W.sr,n('t',25),'rest');
  $('qAl').innerHTML=s.W.al.map(a=>{const o=s.al.includes(a),c=GN[a];return`<div class="${o?'':'no'}"><img src="${o?gTh(a):gEmb('?',s.w==='ink')}" alt=""><b>${o?c.n:'？？？'}</b><small>${o?c.ed:'第'+c.at+'章を終えると出会う'}</small></div>`}).join('');
  $('qTr').innerHTML=`<div class="qm"><b>${gMl(b.m[0])}</b><span>${s.mi} / ${b.m[1]}${gMu(b.m[0])}</span><u><i style="width:${s.mi/b.m[1]*100}%"></i></u></div><p class="s">${s.ml?'達成! 奥義「'+b.o+'」は発動ずみです。':'達成した瞬間に奥義「'+b.o+'」が発動し、敵の体力を4分の1けずります。'}</p>`;
- $('qMap').innerHTML=s.W.ch.map((c,i)=>{const id=(s.w==='bell'?'b':'k')+(i+1),st=i<s.p.ch?'ok':i===s.p.ch?'now':'no';return`<div class="${st}"><img src="${st==='no'?gEmb('?',s.w==='ink'):gTh(id)}" alt="" loading="lazy"><b>${st==='no'?'？？？':c.b}</b><small>第${i+1}章${st==='ok'?' 撃破':st==='now'?' 挑戦中':''}</small></div>`}).join('');
- $('qSw').textContent=GW[s.w==='bell'?'ink':'bell'].n+'に切り替える'};
+ $('qMap').innerHTML=s.W.ch.map((c,i)=>{const id=(s.w==='bell'?'b':'k')+(i+1),st=i<s.p.ch?'ok':i===s.p.ch?'now':'no';return`<div class="${st}"><img src="${st==='no'?gEmb('?',s.w==='ink'):gTh(id)}" alt="" loading="lazy"><b>${st==='no'?'？？？':c.b}</b><small>第${i+1}章${st==='ok'?' 撃破':st==='now'?' 挑戦中':''}</small></div>`}).join('');};
 const gHpb=(k,h,m)=>{$(k+'Hp').style.width=Math.max(0,h/m*100)+'%';$(k+'HpN').textContent=Math.max(0,h).toLocaleString()+' / '+m.toLocaleString()};
 const gWait=t=>new Promise(r=>setTimeout(r,still.matches?Math.min(t,350):t));
 const gNum=(t,c='')=>{const e=document.createElement('span');e.className='dmg '+c;e.textContent=t;e.style.left=(c.includes('tot')?18:16+Math.random()*50)+'%';e.style.top=(c.includes('tot')?44:28+Math.random()*30)+'%';e.style.setProperty('--r',(Math.random()*16-8).toFixed(1)+'deg');$('hSc').append(e);setTimeout(()=>e.remove(),c.includes('tot')?1700:1000)};
@@ -1195,7 +1205,7 @@ const gAfter=p=>{if(typeof p==='string')p={id:cid(),t:p};gShow=gShow.then(()=>{i
 $('gHit').onclick=e=>{const g=e.target.closest('button')?.id;if($('hWin').hidden||g){gSkip?.();if(g==='hGo')setTimeout(()=>show('quest'),60)}};
 $('qAct').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t)gGo(t)};$('qGo').onclick=()=>gGo(gPlan()[1]);
 $('qPick').onclick=e=>{const p=e.target.closest('.gpk');if(p)gPick(p.dataset.w)};
-$('qSw').onclick=()=>gPick(gW()==='bell'?'ink':'bell');addEventListener('resize',()=>{const s=gState();if(s.g&&tab==='quest')gFit($('qImg'),s.b.id)});$('qRe').onclick=()=>{const s=gState();gTalk(s.b.i)};
+addEventListener('resize',()=>{const s=gState();if(s.g&&tab==='quest')gFit($('qImg'),s.b.id)});$('qRe').onclick=()=>{const s=gState();gTalk(s.b.i)};
 
 /* ---- 画面切替 ---- */
 const TB=[['today','今日','M4 12 12 5l8 7M6.5 10.5V19h11v-8.5'],['quest','冒険','M5 4l9.500 9.500M5 4v3.500l8 8M5 4h3.500l8 8M12 17l5-5M15.500 15.500 20 20M18.500 21.500l3-3'],['jog','ジョグ','M14 5.2a1 1 0 1 0 .1 0M6 11l4-3 4 2 1 3 4 1M13 10l-3 5 4 2v5M9.5 15.5 8 18H4'],['bike','バイク','M6 18.5a3 3 0 1 0 0-.1M18 18.5a3 3 0 1 0 0-.1M6 18.5 10 9h5l3 9.5M10 9 8.5 6H6M15 9l1.5-3H19M12 18.5 10 9'],['gym','筋トレ','M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11'],['prog','推移','M4 19h16M6 15l4-5 3.500 3L19 6'],['photo','からだ','M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1M8 10a4 4 0 0 1 8 0M12 10l1.5-2']],V={today,quest,jog,bike,gym,prog,photo};let tab='today';
