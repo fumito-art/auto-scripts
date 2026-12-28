@@ -104,8 +104,14 @@ body.lockd{overflow:hidden}
 .o{display:grid;gap:10px}.o button{display:grid;grid-template-columns:1fr;border:1.5px solid var(--line);border-radius:4px;padding:14px;line-height:1.6;width:100%;background:var(--bg)}
 .o button:active{background:var(--zone)}
 .o.done button{cursor:default}.o.done button.me{border:2px solid var(--ink)}.o.done button.best{border:2px solid var(--shu)}.o.done button.dim{color:var(--soft)}
-.o small{display:none;font-size:14px;line-height:1.65;color:var(--soft);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.o.done small{display:block}
+.o small{display:none;font-size:16px;line-height:1.75;color:var(--ink);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.o.done small{display:block}
 .o .mk{display:none;font:700 14px/1.3 var(--min);color:var(--shu);margin-bottom:4px}.o.done .best .mk,.o.done .me .mk{display:block}.o.done .me:not(.best) .mk{color:var(--ink)}
+.ph{word-break:keep-all}
+.ez{border-top:3px solid var(--ink);margin-top:22px;padding-top:16px;font-size:17px;line-height:1.85}.ez h3{font-size:23px;margin-bottom:4px}.ez h4{font:700 15px/1.5 'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif;color:var(--shu);margin:18px 0 4px}
+.ez ol{list-style:none;counter-reset:z;display:grid;gap:12px;margin:0;padding:0}.ez ol li{counter-increment:z;display:grid;grid-template-columns:30px 1fr;gap:10px}.ez ol li::before{content:counter(z);font:600 28px/1.15 var(--num);color:var(--shu)}
+.ez .key{background:var(--zone);border-radius:4px;padding:14px 16px;margin-top:20px}.ez .key h4{margin-top:0}.ez .key p{font-weight:700}
+.gl{display:grid;gap:8px;margin:0}.gl div{border-bottom:1px solid var(--line);padding-bottom:8px}.gl dt{font-weight:700}.gl dd{margin:0;font-size:16px;line-height:1.7}
+.fo{margin:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.fo summary{min-height:48px;padding:12px 0;line-height:1.6;cursor:pointer;font-weight:600}.fo[open]{padding-bottom:14px}.fo+.fo{margin-top:-15px}.qa{margin-top:18px}
 .tm{height:5px;background:var(--line);margin-bottom:14px}.tm i{display:block;height:100%;background:var(--shu);width:100%;transform-origin:left}
 .face{position:relative;height:min(42vh,380px);background:#15171a;overflow:hidden;width:100%;display:block}
 .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%;transition:opacity .35s}
@@ -146,6 +152,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--shu)}
 <div id="toast" role="status" hidden></div>
 <script src="cases.js"></script>
 <script src="drills.js"></script>
+<script src="easy.js"></script>
+<script src="why.js"></script>
 <script src="arms.js"></script>
 <script src="host.js"></script>
 <script src="sound.js"></script>
