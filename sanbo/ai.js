@@ -72,7 +72,7 @@ const AI = (() => {
   // ChatGPTの声でそのまま話す(WebRTC)。on={state,me,you,youLive,error}
   async function voice(sys, who, on) {
     const V = { takatori: 'cedar', himuro: 'verse', kido: 'ash', arima: 'echo', usami: 'ballad', kamiya: 'ash', katsuragi: 'cedar' }, { key, rt, tr } = A.cfg; on.state('mic'); let ms;
-    try { ms = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }) } catch { throw fail('mic', 'マイクが使えない。iPhoneの設定で、このアプリのマイクを許可する。') }
+    try { ms = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }) } catch { throw fail('mic', 'マイクが使えない。端末の設定で、このアプリのマイクを許可する。') }
     const pc = new RTCPeerConnection(), au = new Audio(); au.autoplay = true; au.playsInline = true; let dead = false, live = '';
     const close = () => { if (dead) return; dead = true; ms.getTracks().forEach(t => t.stop()); try { pc.close() } catch { } au.srcObject = null };
     try {

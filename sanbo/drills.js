@@ -176,7 +176,7 @@ const NUM = (() => {
   // lv, 問い, 正解, [[誤りの数, 理由]], 単位, 一言, 解説{st手順, eg例, key覚える}, 検算(誤りの数を当てはめると、どうなるか)
   const mk = (lv, q, a, bad, u, w, ex, ck) => {
     const dec = Math.abs(a - Math.round(a)) > 1e-9, rd = b => { if (!(b > 0)) return b; const z = dec ? Math.max(-1, Math.floor(Math.log10(b)) - 2) : Math.max(0, Math.floor(Math.log10(b)) - 1), k = 10 ** z; return Math.max(k, Math.round(b / k) * k) };
-    const seen = new Set([f(a)]), o = [[3, f(a) + u, w]], put = (b, y) => { b = rd(b); const t = f(b); if (o.length < 4 && b > 0 && !seen.has(t)) { seen.add(t); o.push([0, t + u, [y, ck?.(b)].filter(Boolean).join(' ')]) } };
+    const seen = new Set([f(a)]), o = [[3, f(a) + u, w]], put = (b, y) => { b = rd(b); const t = f(b); if (o.length < 4 && b > 0 && !seen.has(t)) { seen.add(t); o.push([0, t + u, [y, ck?.(b)].filter(Boolean).join('')]) } };
     bad.forEach(x => put(x[0], x[1])); for (const k of [1.5, .5, 2, .8, 1.25, 3]) put(a * k, ck ? '' : k > 1 ? `正しい答えの約${k}倍で、大きすぎます。下の手順を、1つずつたどってみてください。` : `正しい答えの約${k * 10}割で、小さすぎます。下の手順を、1つずつたどってみてください。`);
     return { s: 'n', lv, q, o, num: 1, ex };
   };
