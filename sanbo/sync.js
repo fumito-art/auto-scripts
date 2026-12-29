@@ -80,8 +80,10 @@ const Hub = (() => {
   const H = {
     name: 'GitHub', get on() { return !!C?.t }, get who() { return C?.who || '' }, get key() { return C?.t || '' },
     async check(t) { // 鍵を確かめる
-      t = t.trim(); if (!/^(gh[a-z]_|github_pat_)\w{16,}$/.test(t)) throw fail('form', '鍵は「ghp_」で始まる長い文字だ。コピーし直して、もう一度貼る。'); const r = await api('/user', {}, t), u = await r.json(), s = r.headers.get('x-oauth-scopes'); if (t.startsWith('ghp_') && s != null && !/\bgist\b/.test(s)) throw fail('scope', 'この鍵では、記録を置けない。「gist」に印を付けて、作り直す。'); et = ''; return { t, who: String(u.login || ''), id: await find(t) };
+      t = t.trim(); if (t.startsWith('sashi1.')) try { t = String(JSON.parse(atob(t.slice(7)))[1] || '') } catch { t = '' } // 「サシ」のつなぐコードには、同じ鍵が入っている
+      if (!/^(gh[a-z]_|github_pat_)\w{16,}$/.test(t)) throw fail('form', '鍵は「ghp_」で始まる長い文字だ。コピーし直して、もう一度貼る。'); const r = await api('/user', {}, t), u = await r.json(), s = r.headers.get('x-oauth-scopes'); if (t.startsWith('ghp_') && s != null && !/\bgist\b/.test(s)) throw fail('scope', 'この鍵では、記録を置けない。「gist」に印を付けて、作り直す。'); et = ''; return { t, who: String(u.login || ''), id: await find(t) };
     },
+    get kin() { try { return localStorage.getItem('sashi-github-key') || '' } catch { return '' } }, // 同じブラウザの「サシ」で、もう作ってある鍵
     use: keep, forget() { et = ''; keep(null) },
     async pull() { // undefined=前と同じ、null=まだ何もない
       let r; for (let k = 0; k < 2 && !r; k++) { // 置き場が消えていたら、もう1台が作り直したものを探す
