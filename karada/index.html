@@ -375,22 +375,24 @@ body.gl{overflow:hidden}
 #syL{display:grid;gap:6px;margin-top:10px}#syL div{display:flex;justify-content:space-between;gap:10px;background:var(--soft);border-radius:8px;padding:10px 12px;font-size:15px}#syL b{font-weight:700}
 #syQ svg,#syQ img{display:block;width:min(100%,300px);height:auto;margin:12px auto;background:#fff;border-radius:8px}
 </style>
-<dialog id="syD"><h2>iPhoneとブラウザの同期</h2>
+<dialog id="syD"><h2 tabindex="-1" autofocus style="outline:none">iPhoneとブラウザの同期</h2>
 <div id="syOff">
  <p class="s" style="margin-top:6px">戦績と運動の記録を、どの端末でも同じにします。記録は端末の中で暗号化してから、あなたのGitHubの非公開の場所に置きます。写真は同期しません。</p>
- <h3>1台目の設定</h3>
- <ol><li><a id="syK" target="_blank" rel="noopener">GitHubでカギを作る</a>。必要な項目は入力ずみです。いちばん下の「Generate token」を押します</li><li>「github_pat_」で始まる文字をコピーします</li><li>下に貼って「同期を始める」を押します</li></ol>
- <form id="syF" class="f1"><label>GitHubのカギ<input type="password" id="syT" autocomplete="off" spellcheck="false" placeholder="github_pat_"></label><button class="p">同期を始める</button></form>
- <h3>2台目からの設定</h3>
- <p class="s" style="margin-top:4px">1台目のこの画面で「別の端末をつなぐ」を押すと、QRコードと同期コードが出ます。</p>
- <div class="f1"><label class="file" id="syC" style="background:var(--track);color:#fff;text-align:center;min-height:54px">QRコードを撮って読み取る<input type="file" id="syP" accept="image/*" capture="environment"></label>
+ <div id="syH" hidden style="background:var(--soft);border-radius:10px;padding:14px;margin-top:14px"><b>「サシ」「参謀」と同じカギが使えます</b><p class="s">このブラウザに保存ずみのカギです。記録は別々に置きます。</p><button type="button" class="p" style="width:100%;margin-top:10px">同じカギで同期する</button></div>
+ <h3>カギでつなぐ</h3>
+ <p class="s" style="margin-top:4px">1台目も2台目も、同じカギを貼るだけです。「サシ」「参謀」のカギも使えます。</p>
+ <form id="syF" class="f1"><label>GitHubのカギ<input type="password" id="syT" autocomplete="off" spellcheck="false" placeholder="ghp_ または github_pat_"></label><button class="p">同期する</button></form>
+ <details><summary>カギがまだない場合</summary><ol><li><a id="syK" target="_blank" rel="noopener">GitHubでカギを作る</a>。必要な項目は入力ずみです</li><li>いちばん下の緑のボタン「Generate token」を押します</li><li>出てきた文字をコピーして、上の欄に貼ります</li></ol></details>
+ <h3>同期ずみの端末から引きつぐ</h3>
+ <p class="s" style="margin-top:4px">つながっている端末でこの画面を開き、「別の端末をつなぐ」を押すと、QRコードが出ます。</p>
+ <div class="f1"><label class="file" id="syC" style="text-align:center;min-height:54px">QRコードを撮って読み取る<input type="file" id="syP" accept="image/*" capture="environment"></label>
  <form id="syJ" class="f1" style="margin:0"><label>同期コードを貼る<input type="password" id="syN" autocomplete="off" spellcheck="false" placeholder="KD1."></label><button>つなぐ</button></form></div>
 </div>
 <div id="syOn" hidden>
  <div id="syL"></div>
  <div class="f1"><button type="button" class="p" id="syG">今すぐ同期</button><button type="button" id="syA" aria-expanded="false">別の端末をつなぐ</button></div>
  <div id="syQ" hidden><p class="s" style="margin-top:12px">つなぎたい端末で、右上の同期ボタンから読み取ります。このコードを持つ人は記録を読めるため、人に見せないでください。</p><div id="syQr"></div><button type="button" id="syCp" style="width:100%">同期コードをコピー</button></div>
- <form id="syW" class="f1" hidden><label>新しいカギ(または同期コード)<input type="password" id="syV" autocomplete="off" spellcheck="false" placeholder="github_pat_"></label><a id="syK2" target="_blank" rel="noopener">GitHubでカギを作り直す</a><button class="p">カギを入れ替える</button></form>
+ <form id="syW" class="f1" hidden><label>新しいカギ(または同期コード)<input type="password" id="syV" autocomplete="off" spellcheck="false" placeholder="ghp_ または github_pat_"></label><a id="syK2" target="_blank" rel="noopener">GitHubでカギを作り直す</a><button class="p">カギを入れ替える</button></form>
  <p class="s" style="margin-top:16px">写真、音の設定、計測中のタイマーは、端末ごとに残ります。</p>
  <button type="button" class="q" id="syX">この端末の同期をやめる</button>
 </div>
@@ -1261,15 +1263,15 @@ addEventListener('resize',()=>{const s=gState();if(s.g&&tab==='quest')gFit($('qI
 
 /* ---- 同期の画面 ---- */
 {const Y=window.kdSync,m=(t,e)=>{$('syM').textContent=t||'';$('syM').classList.toggle('e',!!e)},ago=t=>{if(!t)return'まだ';const s=(Date.now()-t)/1000;return s<90?'たった今':s<3600?Math.round(s/60)+'分前':s<86400?Math.round(s/3600)+'時間前':Math.round(s/86400)+'日前'};
-$('syK').href=$('syK2').href='https://github.com/settings/personal-access-tokens/new?name=karada-sync&description='+encodeURIComponent('からだ修行伝の同期用。Gistsの読み書きだけ')+'&expires_in=366&gists=write';
-const left=()=>{const i=Y.info;return i?Math.ceil(366-(Date.now()-i.since)/864e5):999};
-const ui=()=>{const on=Y.on,s=Y.st,i=Y.info,L={off:'同期していません',sync:'同期しています',on:'同期ずみ',wait:'通信待ち',err:'同期が止まっています'};$('syB').dataset.s=s.s;$('syB').setAttribute('aria-label','端末の同期: '+L[s.s]);$('syOff').hidden=on;$('syOn').hidden=!on;if(!on)return;
+$('syK').href=$('syK2').href='https://github.com/settings/tokens/new?description='+encodeURIComponent('自作アプリの同期')+'&scopes=gist&default_expires_at=none';
+const ui=()=>{const on=Y.on,s=Y.st,i=Y.info,L={off:'同期していません',sync:'同期しています',on:'同期ずみ',wait:'通信待ち',err:'同期が止まっています'};$('syB').dataset.s=s.s;$('syB').setAttribute('aria-label','端末の同期: '+L[s.s]);$('syOff').hidden=on;$('syH').hidden=on||!Y.kin();$('syOn').hidden=!on;if(!on)return;
  $('syL').innerHTML=[[i.me+'(この端末)',i.at],...Object.values(i.peers).sort((a,b)=>b.at-a.at).map(p=>[p.n,p.at])].map(([n,t])=>`<div><b>${esc(n)}</b><span>${ago(t)}</span></div>`).join('');
- $('syW').hidden=!(left()<21||s.s==='err'&&/カギ/.test(s.t));if(s.t)m(s.t,s.s==='err');else if(left()<21)m('GitHubのカギは、あと約'+Math.max(0,left())+'日で切れます。下で新しいカギに入れ替えてください。',1);else m(s.s==='sync'?'同期しています。':'')};
+ $('syW').hidden=!(s.s==='err'&&/カギ/.test(s.t));if(s.t)m(s.t,s.s==='err');else m(s.s==='sync'?'同期しています。':'')};
 document.addEventListener('kdsync',ui);
 $('syB').onclick=()=>{m('');$('syQ').hidden=true;$('syA').setAttribute('aria-expanded','false');ui();$('syD').showModal();if(Y.on)Y.now()};$('syZ').onclick=()=>$('syD').close();
 const wrap=async(b,f,ok)=>{if(!ready())return;b.disabled=true;m('つないでいます。');try{await f();m('');ui();toast(ok)}catch(e){m(Y.msg(e),1)}finally{b.disabled=false}};
-$('syF').onsubmit=e=>{e.preventDefault();const t=$('syT').value;if(!t.trim())return m('GitHubのカギを貼ってください。',1);wrap(e.submitter||e.target.querySelector('button'),async()=>{await Y.start(t);$('syT').value='';qr()},'同期を始めました。次の端末をつなげます')};
+$('syF').onsubmit=e=>{e.preventDefault();const t=$('syT').value;if(!t.trim())return m('GitHubのカギを貼ってください。',1);wrap(e.submitter||e.target.querySelector('button'),async()=>{await Y.start(t);$('syT').value='';qr()},'つながりました。もう1台にも同じカギを貼るか、QRコードでつなげます')};
+$('syH').querySelector('button').onclick=e=>wrap(e.target,async()=>{await Y.start(Y.kin());qr()},'つながりました。もう1台にも同じカギを貼るか、QRコードでつなげます');
 const join=(b,c)=>wrap(b,async()=>{await Y.join(c);$('syN').value=''},'つながりました。記録を合わせました');
 $('syJ').onsubmit=e=>{e.preventDefault();const c=$('syN').value;if(!c.trim())return m('同期コードを貼ってください。',1);join(e.submitter||e.target.querySelector('button'),c)};
 const lib=u=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('lib'))};document.head.append(s)});

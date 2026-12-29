@@ -1,6 +1,7 @@
 /* 端末どうしの同期。
    記録の本体は各端末の中に残し、項目ごとに「いつ・何になったか」を持ち寄って合流させる。
    置き場所は自分のGitHubの非公開Gist。中身は端末内で暗号化してから送る(AES-GCM)。
+   暗号の合言葉は、GitHubのカギから作った別のカギで包んで同じ場所に置く。だから2台目は同じカギを貼るだけで開ける。
    端末ごとに自分のファイルだけを書くので、同時に送っても相手の記録を消さない。写真は送らない。 */
 (()=>{
 const A='https://api.github.com',RX=/^karada-([0-9a-f]{8})-([a-z0-9]{3,6})\.txt$/,KX=/^(train|runs|body|settings)\/[\w-]+$/,LOC=new Set(['voice','snd','mix','mute']);
@@ -34,9 +35,13 @@ const enc=async o=>{let u=new TextEncoder().encode(JSON.stringify(o)),z='0';if(w
 const dec=async t=>{const m=/^KD([01])\.([A-Za-z0-9+/=]+)\s*$/.exec(t);if(!m)throw E('key');const a=un(m[2]);let u;try{u=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.subarray(0,12)},await key(),a.subarray(12)))}catch(e){throw E('key')}if(m[1]==='1')u=await pipe(u,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(u))};
 /* ---- GitHub ---- */
 const E=c=>Object.assign(new Error(c),{c});
+const te=s=>new TextEncoder().encode(s),wk=async tok=>crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te('karada-sync'),info:te('wrap')},await crypto.subtle.importKey('raw',te(tok),'HKDF',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const wn=async tok=>'karada-key-'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',te('karada:'+tok)))].slice(0,5).map(x=>x.toString(16).padStart(2,'0')).join('')+'.txt';
+const wrap=async(tok,k)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await wk(tok),te(k))),a=new Uint8Array(12+c.length);a.set(iv);a.set(c,12);return'KK1.'+b64(a)};
+const unwrap=async(tok,t)=>{try{const a=un(/^KK1\.([A-Za-z0-9+/=]+)\s*$/.exec(t)[1]);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.subarray(0,12)},await wk(tok),a.subarray(12)))}catch(e){throw E('wrap')}};
 const api=async(m,p,body,h={})=>{let r;try{r=await fetch(A+p,{method:m,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+C.tok,'X-GitHub-Api-Version':'2022-11-28',...h},body:body&&JSON.stringify(body)})}catch(e){throw E('net')}
  if(r.status===304||r.ok)return r;throw E(r.status===401?'auth':r.status===404?'gone':r.status===429||r.headers.get('x-ratelimit-remaining')==='0'?'rate':r.status===403?'perm':r.status===409?'busy':r.status===422?'diff':'srv')};
-const T={auth:'GitHubのカギが無効か、期限切れです。新しいカギを作り直してください。',gone:'同期の置き場所が見つかりません。カギの権限か、同期コードを確認してください。',perm:'このカギでは書き込めません。「Gists」の権限を付けて作り直してください。',rate:'GitHubの利用回数の上限です。しばらくすると自動で再開します。',diff:'GitHubに一時的な不具合があります。自動でやり直します。',busy:'混み合っています。自動でやり直します。',srv:'GitHubに一時的な不具合があります。自動でやり直します。',net:'通信できません。つながると自動で同期します。',disk:'この端末に保存できませんでした。空き容量を確認してください。',key:'同期コードの合言葉が一致しません。コードを読み取り直してください。'};
+const T={auth:'GitHubのカギが無効か、期限切れです。新しいカギを作り直してください。',gone:'同期の置き場所が見つかりません。カギの権限か、同期コードを確認してください。',perm:'このカギでは書き込めません。「gist」に印を付けて作り直してください。',rate:'GitHubの利用回数の上限です。しばらくすると自動で再開します。',diff:'GitHubに一時的な不具合があります。自動でやり直します。',busy:'混み合っています。自動でやり直します。',srv:'GitHubに一時的な不具合があります。自動でやり直します。',net:'通信できません。つながると自動で同期します。',disk:'この端末に保存できませんでした。空き容量を確認してください。',wrap:'このカギでは、前に始めた同期を開けません。同期ずみの端末で「別の端末をつなぐ」を押し、QRコードか同期コードでつないでください。',key:'同期コードの合言葉が一致しません。コードを読み取り直してください。'};
 const nm=()=>{const u=navigator.userAgent,d=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?navigator.maxTouchPoints>1?'iPad':'Mac':/Windows/.test(u)?'Windows':'パソコン';return d+(window.karada?.standalone?'のアプリ':'のブラウザ')};
 const tell=(s,t='')=>{st={s,t};document.dispatchEvent(new CustomEvent('kdsync'))};
 const bucket=(k,e)=>{const d=/^(?:train|body)\/(\d{4})-(\d\d)/.exec(k)||k.startsWith('runs/')&&/^(\d{4})-(\d\d)/.exec(alive(e,'date')?e.r.date[1]:'');return d?d[1]+d[2]:k.startsWith('settings/')?'set':'misc'};
@@ -57,10 +62,15 @@ const sync=async()=>{if(!C||!H)return;if(run){again=1;return}run=1;clearTimeout(
 const CODE=/KD1\.([A-Za-z0-9_]{20,})\.([0-9a-f]{20,40})\.([A-Za-z0-9_-]{43})/,TOK=/^(github_pat_|gh[pous]_)[A-Za-z0-9_]{20,}$/;
 const code=()=>C?['KD1',C.tok,C.gist,C.key].join('.'):'';
 const stop=async()=>{clearTimeout(tm);C=null;S=null;await kv('readwrite',s=>s.clear());tell('off')};
-const go=async(c,mk)=>{const old=[C,S];C={dev:[...crypto.getRandomValues(new Uint8Array(4))].map(x=>x.toString(16).padStart(2,'0')).join(''),at:Date.now(),...c};S=blank();try{if(mk){stamp();const{F,h}=await files(1);if(!Object.keys(F).length)F[`karada-${C.dev}-set.txt`]={content:await enc({v:1,c:0,n:nm(),at:Date.now(),d:{}})};const j=await(await api('POST','/gists',{description:'からだ修行伝 同期データ(暗号化ずみ)',public:false,files:F})).json();C.gist=j.id;S.f=h}else{const j=await(await api('GET','/gists/'+C.gist)).json(),f=Object.entries(j.files||{}).find(([n])=>RX.test(n));if(!f)throw E('gone');if(!f[1].truncated)await dec(f[1].content);fresh=1}await set('cfg',C);await save()}catch(e){[C,S]=old;throw e}err=0;await sync()};
+const go=async(c,mk)=>{const old=[C,S];C={dev:[...crypto.getRandomValues(new Uint8Array(4))].map(x=>x.toString(16).padStart(2,'0')).join(''),at:Date.now(),...c};S=blank();try{if(mk){ // 同じカギで始めた同期がすでにあれば、そこへ合流する
+  let g=null;for(let p=1;p<11&&!g;p++){const l=await(await api('GET','/gists?per_page=100&page='+p)).json();g=l.filter(x=>Object.keys(x.files||{}).some(n=>/^karada-key-/.test(n)||RX.test(n))).sort((a,b)=>a.created_at<b.created_at?-1:1)[0]||null;if(l.length<100)break}
+  if(g){const f=(await(await api('GET','/gists/'+g.id)).json()).files?.[await wn(C.tok)];if(!f)throw E('wrap');C.gist=g.id;C.key=await unwrap(C.tok,f.content);mk=0}}
+ if(mk){stamp();const{F,h}=await files(1);F[await wn(C.tok)]={content:await wrap(C.tok,C.key)};const j=await(await api('POST','/gists',{description:'からだ修行伝 同期データ(暗号化ずみ)',public:false,files:F})).json();C.gist=j.id;S.f=h}else{const j=await(await api('GET','/gists/'+C.gist)).json(),N=Object.entries(j.files||{}),f=N.find(([n])=>RX.test(n));if(!f&&!N.some(([n])=>/^karada-key-/.test(n)))throw E('gone');if(f&&!f[1].truncated)await dec(f[1].content);fresh=1}await set('cfg',C);await save()}catch(e){[C,S]=old;throw e}err=0;await sync()};
 window.kdSync={get on(){return!!C},get st(){return st},get info(){return C?{at:S?.at,since:C.at,peers:S?.peers||{},me:nm(),gist:C.gist}:null},code,stop,now:()=>{err=0;return sync()},touch:(k,del)=>{if(del){if(C||!H)gone(k);if(C)set('S',S)}if(C)later(2500)},
  // 期限切れのカギを新しいものに替える。同じ置き場所の同期コードでもよい
- renew:async s=>{const m=CODE.exec(s.replace(/\s/g,''));if(m&&m[2]!==C.gist)return go({tok:m[1],gist:m[2],key:m[3]});const tok=m?m[1]:s.trim();if(!TOK.test(tok))throw E('auth');const o=C.tok;C.tok=tok;try{await api('GET','/gists/'+C.gist)}catch(e){C.tok=o;throw e}C.at=Date.now();await set('cfg',C);err=0;S.etag='';return sync()},msg:e=>T[e?.c]||'つなげませんでした。もう一度試してください。',
+ renew:async s=>{const m=CODE.exec(s.replace(/\s/g,''));if(m&&m[2]!==C.gist)return go({tok:m[1],gist:m[2],key:m[3]});const tok=m?m[1]:s.trim();if(!TOK.test(tok))throw E('auth');const o=C.tok;C.tok=tok;try{await api('GET','/gists/'+C.gist)}catch(e){C.tok=o;throw e}await api('PATCH','/gists/'+C.gist,{files:{[await wn(tok)]:{content:await wrap(tok,C.key)}}});C.at=Date.now();await set('cfg',C);err=0;S.etag='';return sync()},msg:e=>T[e?.c]||'つなげませんでした。もう一度試してください。',
+ // 同じブラウザで動く自作アプリ(サシ・参謀)のカギ。本人がボタンを押したときだけ使う
+ kin:()=>{for(const f of[()=>localStorage.getItem('sashi-github-key'),()=>JSON.parse(localStorage.getItem('sanbo-sync')||'{}')?.t])try{const v=f();if(v&&TOK.test(v))return v}catch(e){}return''},
  start:tok=>{tok=tok.trim();if(!TOK.test(tok))return Promise.reject(E('auth'));return go({tok,key:b64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')},1)},
  join:c=>{const m=CODE.exec(c.replace(/\s/g,''));if(!m)return Promise.reject(E('key'));return go({tok:m[1],gist:m[2],key:m[3]})},
  host:async h=>{H=h;try{C=await get('cfg')||null;S=await get('S')||null}catch(e){C=null}if(C&&!S){S=blank();fresh=1}if(C)for(const k of dels)gone(k);dels.clear();tell(C?'sync':'off');if(C)sync()}};
