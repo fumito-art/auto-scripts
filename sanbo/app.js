@@ -10,7 +10,7 @@
   const KS = Object.keys(SKILLS), PWA = window.HOST === 'pwa';
 
   // ───── 記録 ─────
-  const blank = () => ({ v: 1, at: 0, made: ymd(), xp: 0, rank: 0, sk: Object.fromEntries(KS.map(k => [k, 35])), days: {}, streak: 0, best: 0, last: '', ward: 0, cs: {}, ci: 0, rev: {}, seen: {}, arms: [], used: {}, field: null, fieldN: 0, perfect: 0, arena: 0, tro: {}, hist: [], logs: [], pens: [], extra: [], exam: '', today: null, set: { snd: true, room: true }, bak: '', intro: 0 });
+  const blank = () => ({ v: 1, at: 0, made: ymd(), xp: 0, rank: 0, sk: Object.fromEntries(KS.map(k => [k, 35])), days: {}, streak: 0, best: 0, last: '', ward: 0, cs: {}, ci: 0, rev: {}, seen: {}, arms: [], used: {}, field: null, fieldN: 0, perfect: 0, arena: 0, tro: {}, hist: [], logs: [], pens: [], extra: [], exam: '', today: null, nm: { lv: 1, run: 0 }, set: { snd: true, room: true }, bak: '', intro: 0 });
   let S = null, M = Merge.fresh(), DEV = '', JOINED = false, up = false, gone = false; // S=今の記録。M=同期用に、端末ごとの分をほどいて持つもの
   const rnd = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   const Store = (() => {
@@ -56,13 +56,17 @@
   const lvOf = k => S.sk[k] < 45 ? 1 : S.sk[k] < 68 ? 2 : 3;
   function gainXp(n) { S.xp += n; const d = S.days[ymd()] ||= { xp: 0 }; d.xp = (d.xp || 0) + n }
   function rate(k, lv, sc) { const e = 1 / (1 + 10 ** (([0, 35, 55, 75][lv] - S.sk[k]) / 25)); S.sk[k] = Math.round(clamp(S.sk[k] + 4.2 * (sc / 3 - e), 5, 99) * 10) / 10 }
+  function step(sc) { // 計算の段。3問続けて正解で上がり、1問外すと下がる
+    const n = S.nm, was = n.lv; if (sc === 3) { if (++n.run >= 3 && n.lv < 4) { n.lv++; n.run = 0 } } else { n.run = 0; n.lv = Math.max(1, n.lv - 1) }
+    if (n.lv !== was) toast(n.lv > was ? `3問続けて正解。次の計算は段${n.lv}に上げる。` : `次の計算は段${n.lv}に下げる。土台から固める。`);
+  }
   function mark(q, sc) { // 1問の結果を記録し、間違えた問題は日を空けて出し直す
-    rate(q.s, q.lv || 1, sc); if (sc === 3) S.perfect++; const t = ymd(); if (!q.id) return; S.seen[q.id] = t;
+    rate(q.s, q.num ? Math.max(1, q.lv - 1) : q.lv || 1, sc); if (q.num) step(sc); if (sc === 3) S.perfect++; const t = ymd(); if (!q.id) return; S.seen[q.id] = t;
     const r = S.rev[q.id]; if (sc < 3) S.rev[q.id] = { d: plus(t, sc < 2 ? 1 : 3), i: sc < 2 ? 1 : 3 }; else if (r) { const n = { 1: 3, 3: 8, 8: 21 }[r.i]; if (n) S.rev[q.id] = { d: plus(t, n), i: n }; else delete S.rev[q.id] }
   }
   const pool = k => [...D, ...S.extra].filter(q => q.s === k);
   function drill(k, not = []) {
-    if (!pool(k).length) return NUM(lvOf('n')); const t = ymd(), a = pool(k).filter(q => !not.includes(q.id)), lv = lvOf(k), due = a.filter(q => S.rev[q.id]?.d <= t); if (due.length) return due.sort((x, y) => S.rev[x.id].d < S.rev[y.id].d ? -1 : 1)[0];
+    if (!pool(k).length) return NUM(S.nm.lv); const t = ymd(), a = pool(k).filter(q => !not.includes(q.id)), lv = lvOf(k), due = a.filter(q => S.rev[q.id]?.d <= t); if (due.length) return due.sort((x, y) => S.rev[x.id].d < S.rev[y.id].d ? -1 : 1)[0];
     const fresh = a.filter(q => !S.seen[q.id]), ok = fresh.filter(q => q.lv <= lv); if (ok.length) { const m = Math.max(...ok.map(q => q.lv)); return pick(Math.random() < .7 ? ok.filter(q => q.lv === m) : ok) } if (fresh.length) return fresh.sort((x, y) => x.lv - y.lv)[0];
     return a.sort((x, y) => (S.seen[x.id] || '') < (S.seen[y.id] || '') ? -1 : 1)[Math.floor(Math.random() * Math.min(4, a.length))];
   }
@@ -72,11 +76,11 @@
   const STEP = { n: ['速', '速算'], l: ['論', '論理'], x: ['鍛', '鍛錬'], f: ['見', '見立て'], c: ['案', '案件'] };
   function caseNow() { for (let i = 0; i < CASES.length; i++) { const c = CASES[i]; if (!S.cs[c.id]?.grade) return { c, i, d: S.cs[c.id]?.n || 0 } } return null }
   function plan() {
-    const t = ymd(); if (S.today?.d === t) { const T = S.today; T.steps.forEach(([k, l], a) => 'nl'.includes(k) && l.forEach((q, b) => { if (q?.o && !q.ex && !T.done && (a > T.i || a === T.i && b >= T.sub)) l[b] = k === 'n' ? NUM(q.lv) : LOGIC() })); return T } const n = [1, 1, 1].map((_, i) => NUM(clamp(lvOf('n') + (i === 2 ? 1 : 0), 1, 3)));
+    const t = ymd(); if (S.today?.d === t) { const T = S.today; T.steps.forEach(([k, l], a) => 'nl'.includes(k) && l.forEach((q, b) => { if (q?.o && (!q.ex || q.num && q.v !== 2) && !T.done && (a > T.i || a === T.i && b >= T.sub)) l[b] = q.num ? NUM(S.nm.lv) : LOGIC() })); const F = T.steps.findIndex(x => x[0] === 'f'), easy1 = FERMI.find(q => !S.seen[q.id]); if (!T.done && !T.v && easy1 && F >= T.i && !(F === T.i && T.sub)) T.steps[F][1] = [easy1.id]; T.v = 2; return T } const n = [1, 1, 1].map(() => NUM(S.nm.lv));
     const l1 = drill('l'), l = Math.random() < .5 ? [LOGIC(), l1.id] : [l1.id, drill('l', [l1.id]).id];
     const w = weak().filter(k => !'nl'.includes(k)), x1 = drill(w[0]), k2 = Object.keys(S.rev).find(id => S.rev[id].d <= t && id !== x1.id && !l.includes(id) && byId(id) && 'khidt'.includes(byId(id).s)), x2 = k2 || drill(w[1 + Math.floor(Math.random() * 3)], [x1.id]).id;
     const f = FERMI.filter(q => !S.seen[q.id]), fq = f.length ? f[0] : pick(FERMI);
-    return S.today = { d: t, i: 0, sub: 0, xp: 0, got: 0, all: 0, sk0: { ...S.sk }, steps: [['n', n], ['l', l], ['x', [x1.id, x2]], ['f', [fq.id]], ['c', ['case']]], more: 0, done: 0 };
+    return S.today = { d: t, i: 0, sub: 0, xp: 0, got: 0, all: 0, sk0: { ...S.sk }, v: 2, steps: [['n', n], ['l', l], ['x', [x1.id, x2]], ['f', [fq.id]], ['c', ['case']]], more: 0, done: 0 };
   }
   function roll() { // 日付が変わった時の、連続出動の数え直し。守り札が1枚あれば、1日の休みを守る
     const t = ymd(); if (!S.last || S.last === t) return; const g = gap(S.last, t); if (g > 1 && S.streak) { const miss = g - 1; if (miss <= S.ward) { S.ward -= miss; S.last = plus(t, -1); S.saved = t } else { S.streak = 0 } save() }
@@ -116,7 +120,7 @@
   let live = null; // いま開いている流れ。閉じたら古い流れは進まない
   const open = html => { play.hidden = false; document.body.classList.add('lockd'); if (html != null) play.innerHTML = html; play.scrollTop = 0 };
   const close = () => { live = null; play.hidden = true; play.innerHTML = ''; over.innerHTML = ''; document.body.classList.remove('lockd'); Snd.stop(); if (!S.intro) return void intro(); Link.apply(); render() };
-  const head = (n, i) => `<div class="hd"><button data-a="quit" aria-label="閉じる">${IC.x}</button><div class="segs">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : k === i ? 'now' : ''}"></i>`).join('')}</div><button data-a="snd" aria-label="音の切り替え">${Snd.on ? IC.snd : IC.mute}</button></div>`;
+  const head = (n, i, day) => `<div class="hd"><button class="stop" data-a="${day ? 'pause' : 'quit'}">${day ? '中断' : 'やめる'}</button><div class="segs">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : k === i ? 'now' : ''}"></i>`).join('')}</div><button data-a="snd" aria-label="音の切り替え">${Snd.on ? IC.snd : IC.mute}</button></div>`;
   const until = sel => new Promise(r => { const e = $(sel, play) || $(sel, over); e.addEventListener('click', () => r(e), { once: true }) });
   const react = sc => { Snd.fx(sc === 3 ? 'good' : sc === 2 ? 'mid' : 'bad') };
   function options(o, el, plain) { // 選択肢。押すと、全部の理由を開く
@@ -125,7 +129,7 @@
       const best = $('.best', box); box.prepend(best); if (b !== best) best.after(b); const same = o.every(x => x[2] === o[0][2]); if (same) [...box.children].slice(1).forEach(k => $('small', k)?.remove()); const dim = [...box.children].filter(k => k !== best && k !== b); el.rest = same || !dim.length ? '' : `<details class="fo"><summary>ほかの答えが違う理由</summary><div class="o done">${dim.map(k => k.outerHTML).join('')}</div></details>`; if (el.rest) dim.forEach(k => k.remove()); r(c[0]) }));
   }
   async function ask(q, H, me) {
-    const s = SKILLS[q.s || 'n'], tag = `<p class="kind"><span class="seal">${s[0][0]}</span>${s[0]}${q.ai ? ' AIの作問' : S.rev[q.id] ? ' 再戦' : ''}</p>`; let sc = 0;
+    const s = SKILLS[q.s || 'n'], tag = `<p class="kind"><span class="seal">${s[0][0]}</span>${s[0]}${q.num ? ` 段${q.lv}/4` : ''}${q.ai ? ' AIの作問' : S.rev[q.id] ? ' 再戦' : ''}</p>`; let sc = 0;
     if (q.a) sc = await fermi(q, H, tag); else if (q.ty === 'sort') sc = await sorting(q, H, tag); else if (q.ty === 'ord') sc = await ordering(q, H, tag);
     else {
       open(`${H}<div class="wrap pad">${q.num ? '<div class="tm"><i></i></div>' : ''}${tag}<p class="q">${ph(q.q)}</p>${q.ch ? chart(q.ch) : ''}${hint(q.q, ...q.o.map(x => x[1]))}<div id="op"></div><div id="aft"></div></div>`); let fast = 0;
@@ -156,27 +160,27 @@
   // ───── 案件 ─────
   const setFace = (w, m) => { const i = $('.face img', play); if (i) i.src = face(w, m) };
   const stage = (w, id, H) => `${H}<button class="face" data-a="voice:${id}" aria-label="もう一度聞く"><img src="${face(w, 0)}" alt="${esc(CAST[w].n)}"><span><strong>${esc(CAST[w].n)}</strong>${esc(CAST[w].r)}</span><i class="ic">${IC.snd}</i></button>`;
-  async function scene(c, di, H, me) { // 1〜4日目
+  async function scene(c, di, H, me, done) { // 1〜4日目
     const d = c.d[di], id = c.id + '-' + di, q = { s: d.s, lv: clamp(1 + Math.floor(CASES.indexOf(c) / 4), 1, 3), id: null };
     if (di === 0) { open(`<div class="full" style="position:absolute"><img src="img/${c.img}.jpg" alt=""><div><p class="small" style="color:#fff">案件 ${CASES.indexOf(c) + 1}　${esc(c.place)}</p><p class="rank">${esc(c.t)}</p><button class="go" id="nx">依頼人に会う</button></div></div>`); Snd.fx('page'); await until('#nx'); if (live !== me) return }
     open(`${stage(d.w, id, H)}<div class="wrap pad" style="padding-top:0"><p class="bub">${ph(d.say)}</p>${d.x ? table(d.x) : ''}<p class="kind"><span class="seal">${SKILLS[d.s][0][0]}</span>${SKILLS[d.s][0]}の一手</p><p class="q">${ph(d.q)}</p>${hint(d.say, d.q, JSON.stringify(d.x || ''), ...d.o.map(x => x[1]))}<div id="own"><label for="ow" class="small">選ぶ前に、自分の答えを一言で書くと伸びる(書かなくてもよい)</label><textarea id="ow" style="min-height:64px;margin:6px 0 10px"></textarea><button class="sub" id="osh">選択肢を見る</button></div><div id="op"></div><div id="aft"></div></div>`);
     Snd.line(id); setFace(d.w, 3); setTimeout(() => { if (live === me && !$('.o.done', play)) setFace(d.w, 0) }, 4500); await until('#osh'); if (live !== me) return; const mine = $('#ow', play).value.trim(); $('#own', play).innerHTML = mine ? `<p class="box" style="margin-bottom:12px"><span class="small">あなたの答え</span><br>${esc(mine)}</p>` : '';
     const sc = await options(d.o, $('#op', play)); if (live !== me) return; react(sc); mark(q, sc); setFace(d.w, sc === 3 ? 1 : sc === 2 ? 0 : 2); const xp = 6 + sc * 5; gainXp(xp);
     $('.wrap>.fo', play)?.remove(); $('#aft', play).innerHTML = `<div class="bub m2">${mentor(d.m, id + 'm')}</div>${easy(EASY[c.id + '.' + di], `${d.say}${d.x ? `(表: ${[d.x.h, ...d.x.r].map(r => r.join(' ')).join(' / ')})` : ''} ${d.q}`, d.o, $('#op', play).rest)}`; $('.o', play).scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => live === me && Snd.line(id + 'm'), 700);
-    const s = S.cs[c.id] ||= { n: 0, sc: [] }; if (!s.grade) { s.sc[di] = sc; s.n = Math.max(s.n, di + 1) } save(); await next(); return { sc, xp };
+    const s = S.cs[c.id] ||= { n: 0, sc: [] }; if (!s.grade) { s.sc[di] = sc; s.n = Math.max(s.n, di + 1) } save(); done?.({ sc, xp }); await next(); return { sc, xp };
   }
-  async function boss(c, H, me) { // 5日目: 決裁を取りに行く
+  async function boss(c, H, me, done) { // 5日目: 決裁を取りに行く
     let left = 100, tot = 0; const N = c.boss.length;
     for (let i = 0; i < N; i++) {
       const b = c.boss[i], id = c.id + '-b' + i; open(`${stage(b.w, id, H)}<div class="wrap pad" style="padding-top:12px"><div class="row small" style="justify-content:space-between"><span>相手の懸念</span><b class="n" id="gn">${Math.round(left)}</b></div><div class="gauge"><i style="width:${left}%"></i></div><p class="bub">${ph(b.say)}</p>${hint(b.say, ...b.o.map(x => x[1]))}<div id="op"></div><div id="aft"></div></div>`);
       Snd.line(id); setFace(b.w, i ? 2 : 3); const sc = await options(b.o, $('#op', play)); if (live !== me) return; react(sc); tot += sc; left = Math.max(0, 100 - tot / (N * 3) * 100); rate('t', clamp(1 + Math.floor(CASES.indexOf(c) / 4), 1, 3), sc); if (sc === 3) S.perfect++;
       $('.gauge i', play).style.width = left + '%'; $('#gn', play).textContent = Math.round(left); setFace(b.w, sc === 3 ? 1 : 2); if (sc < 2) { const f = $('.face', play); f.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 260 }) } $('.wrap>.fo', play)?.remove(); $('#aft', play).innerHTML = easy(EASY[c.id + 'b' + i], `${CAST[b.w].r}の${CAST[b.w].n}が「${b.say}」と言った。どう答えるのが一番良いか。`, b.o, $('#op', play).rest); await next(i < N - 1 ? '次の一言' : '決裁を待つ'); if (live !== me) return;
     }
-    const ok = tot >= Math.ceil(N * 3 * .66), g = tot === N * 3 ? 'S' : tot >= N * 3 - 2 ? 'A' : 'B', s = S.cs[c.id] ||= { n: 4, sc: [] }, first = ok && !s.grade; if (ok && (!s.grade || 'SAB'.indexOf(g) < 'SAB'.indexOf(s.grade))) s.grade = g; const xp = ok ? (first ? 60 : 10) : 8; gainXp(xp); save();
+    const ok = tot >= Math.ceil(N * 3 * .66), g = tot === N * 3 ? 'S' : tot >= N * 3 - 2 ? 'A' : 'B', s = S.cs[c.id] ||= { n: 4, sc: [] }, first = ok && !s.grade; if (ok && (!s.grade || 'SAB'.indexOf(g) < 'SAB'.indexOf(s.grade))) s.grade = g; const xp = ok ? (first ? 60 : 10) : 8; gainXp(xp); save(); done?.({ sc: ok ? 3 : 1, xp, ok, first });
     open(`<div class="full" style="position:absolute"><img src="img/${c.img}.jpg" alt="">${ok ? `<div class="stamp"><span>${esc(CAST[c.c].n.split(' ')[0])}</span><b>${g === 'S' ? '満 点' : '承 認'}</b><span>${ymd().slice(2).replace(/-/g, '.')}</span></div>` : ''}<div><p>${ok ? esc(CAST[c.c].n) : '決裁は下りなかった'}</p><p style="margin:8px 0 18px">${ok ? esc(c.end) : '懸念が残っている。相手が何を失うのを恐れているかを考え、もう一度挑む。'}</p><button class="go" id="nx">${ok ? '判を受け取る' : '受け止める'}</button></div></div>`);
     if (ok) { setTimeout(() => Snd.fx('stamp'), 420); setTimeout(() => live === me && Snd.line(c.id + '-end'), 1100) } await until('#nx'); return { sc: ok ? 3 : 1, xp, ok, first };
   }
-  const runCase = (c, di, H, me) => di < 4 ? scene(c, di, H, me) : boss(c, H, me);
+  const runCase = (c, di, H, me, done) => di < 4 ? scene(c, di, H, me, done) : boss(c, H, me, done);
 
   // ───── 1日の流れ ─────
   async function daily() {
@@ -184,10 +188,9 @@
     while (T.i < N) {
       const [k, items] = T.steps[T.i];
       while (T.sub < items.length) {
-        const H = head(N, T.i); let r;
-        if (k === 'c') { const n = caseNow() || (() => { const i = gap(S.made, ymd()) % CASES.length; return { c: CASES[i], d: 4 } })(); r = await runCase(n.c, n.d, H, me); if (live !== me) return; T.xp += r.xp; T.got += r.sc; T.all += 3 }
-        else { const it = items[T.sub], q = typeof it === 'string' ? byId(it) || drill('l') : it, sc = await ask(q, H, me); if (live !== me) return; const xp = 2 + sc * 3; gainXp(xp); T.xp += xp; T.got += sc; T.all += 3; await next(T.sub < items.length - 1 ? '次の問い' : T.i < N - 1 ? '次の手へ' : '今日を終える'); if (live !== me) return }
-        T.sub++; save();
+        const H = head(N, T.i, 1); let r;
+        if (k === 'c') { const n = caseNow() || (() => { const i = gap(S.made, ymd()) % CASES.length; return { c: CASES[i], d: 4 } })(); r = await runCase(n.c, n.d, H, me, r => { T.xp += r.xp; T.got += r.sc; T.all += 3; T.sub++; save() }); if (live !== me) return }
+        else { const it = items[T.sub], q = typeof it === 'string' ? byId(it) || drill('l') : it, sc = await ask(q, H, me); if (live !== me) return; const xp = 2 + sc * 3; gainXp(xp); T.xp += xp; T.got += sc; T.all += 3; T.sub++; save(); await next(T.sub < items.length ? '次の問い' : T.i < N - 1 ? '次の手へ' : '今日を終える'); if (live !== me) return }
       }
       T.i++; T.sub = 0; save(); Snd.fx('page');
     }
@@ -207,7 +210,7 @@
   // ───── 昇進 ─────
   const canExam = () => nextRank() && S.xp >= nextRank().xp && S.exam !== ymd();
   async function exam() {
-    const me = live = {}, lv = clamp(1 + Math.floor((S.rank + 1) / 3), 1, 3); Snd.unlock(); const used = [], qs = [NUM(lv), LOGIC()]; for (const k of shuf(['l', 'k', 'h', 'i', 'd', 't', 'l', weak()[0]])) { const a = pool(k).filter(q => q.lv <= lv && !used.includes(q.id)), q = pick(a.length ? a : pool(k)) || NUM(lv); used.push(q.id); qs.push(q) }
+    const me = live = {}, lv = clamp(1 + Math.floor((S.rank + 1) / 3), 1, 3); Snd.unlock(); const used = [], qs = [NUM(S.nm.lv), LOGIC()]; for (const k of shuf(['l', 'k', 'h', 'i', 'd', 't', 'l', weak()[0]])) { const a = pool(k).filter(q => q.lv <= lv && !used.includes(q.id)), q = pick(a.length ? a : pool(k)) || NUM(S.nm.lv); used.push(q.id); qs.push(q) }
     open(`<div class="full" style="position:absolute"><img src="img/r${S.rank + 2}.jpg" alt="" style="filter:brightness(.6)"><div><p class="small" style="color:#fff">昇進試験</p><p class="rank">${nextRank().n}</p><p style="margin-bottom:18px">十問のうち、七問で合格。挑めるのは1日に1回。途中でやめると、今日はもう受けられない。</p><div class="stack"><button class="go" id="nx">受ける</button><button class="txt" style="color:#fff" data-a="quit!">今日はやめておく</button></div></div></div>`); Snd.line('m-exam'); await until('#nx'); if (live !== me) return; S.exam = ymd(); save(); let ok = 0;
     for (let i = 0; i < 10; i++) { const sc = await ask(qs[i], head(10, i), me); if (live !== me) return; if (sc === 3) ok++; save(); await next(`${i + 1}問目まで、正解${ok}`); if (live !== me) return }
     if (ok >= 7) { S.rank++; gainXp(40); const tro = newTro(); save(); await promo(me); for (const x of tro) await trophy(x); if (live === me) close() }
@@ -332,12 +335,13 @@
     book, why: (_, b) => why(b),
     go, daily, exam, pen, backup, code, restore, link, more, shut: () => over.innerHTML = '', arm: armView, 'quit!': () => close(),
     quit() { live?.voice?.close?.(); Snd.onTalk = () => { }; close() },
+    pause() { ACT.quit(); toast('中断した。「続きから始める」で、同じ所から再開する。') },
     snd() { S.set.snd = !Snd.on; Snd.set(S.set.snd); Snd.unlock(); save(); if (Snd.on && S.set.room && play.hidden) Snd.room(S.rank + 1); const b = play.querySelector('.hd [data-a=snd]'); if (b && !play.hidden) b.innerHTML = Snd.on ? IC.snd : IC.mute; else render() },
     room() { S.set.room = !S.set.room; save(); Snd.unlock(); Snd.room(S.set.room ? S.rank + 1 : 0); render() },
     voice(id) { Snd.unlock(); if (!Snd.on) return toast('音は消えている。右上のボタンで出せる。'); Snd.line(id) },
     locked: () => toast('前の案件を解決すると開く。'),
-    async again() { const me = live = {}; Snd.unlock(); const w = weak(); for (let i = 0; i < 5; i++) { const q = i === 0 ? NUM(lvOf('n')) : i === 1 ? LOGIC() : drill(w[i - 2]), sc = await ask(q, head(5, i), me); if (live !== me) return; gainXp(1 + sc); save(); await next(i < 4 ? '次の問い' : '席に戻る'); if (live !== me) return } close() },
-    async case(i) { const c = CASES[i], s = S.cs[c.id], n = caseNow(), me = live = {}; Snd.unlock(); if (s?.grade) { for (let d = 0; d < 5; d++) { await runCase(c, d, head(5, d), me); if (live !== me) return } return close() } const T = plan(), d = n.d; if (T.more && !(d === 4 && s?.try === ymd())) { live = null; toast('今日の分は読み終えた。続きは明日。'); return } if (!T.done) { live = null; toast('先に、今日の5手を終える。その中で1場面進む。'); return } const r = await runCase(c, d, head(5, d), me); if (live !== me) return; if (r.ok !== false) T.more = 1; else (S.cs[c.id].try = ymd()); const tro = newTro(); save(); for (const x of tro) await trophy(x); if (live === me) close() },
+    async again() { const me = live = {}; Snd.unlock(); const w = weak(); for (let i = 0; i < 5; i++) { const q = i === 0 ? NUM(S.nm.lv) : i === 1 ? LOGIC() : drill(w[i - 2]), sc = await ask(q, head(5, i), me); if (live !== me) return; gainXp(1 + sc); save(); await next(i < 4 ? '次の問い' : '席に戻る'); if (live !== me) return } close() },
+    async case(i) { const c = CASES[i], s = S.cs[c.id], n = caseNow(), me = live = {}; Snd.unlock(); if (s?.grade) { for (let d = 0; d < 5; d++) { await runCase(c, d, head(5, d), me); if (live !== me) return } return close() } const T = plan(), d = n.d; if (T.more && !(d === 4 && s?.try === ymd())) { live = null; toast('今日の分は読み終えた。続きは明日。'); return } if (!T.done) { live = null; toast('先に、今日の5手を終える。その中で1場面進む。'); return } const r = await runCase(c, d, head(5, d), me, r => { if (r.ok !== false) T.more = 1; else (S.cs[c.id].try = ymd()); save() }); if (live !== me) return; const tro = newTro(); save(); for (const x of tro) await trophy(x); if (live === me) close() },
     fight(id) { const s = SCENES.find(x => x.id === id); if (AI.kind) arena(s); else if (PWA) relay(s); else toast('ここでは相手役につながらない。') },
     async field(v) { const f = S.field; if (!f) return; f.ok = +v; if (+v) { S.fieldN++; S.used[f.id] = ymd(); gainXp(25); Snd.unlock(); Snd.fx('stamp'); toast('現場任務、完了。経験 +25') } else toast('次は、小さく切り出してやる。') ; const left = S.arms.filter(a => !S.used[a]); S.field = +v ? null : { id: f.id, d: ymd(), ok: 0 }; const tro = newTro(); save(); render(); if (tro.length) { const me = live = {}; for (const x of tro) await trophy(x); if (live === me) close() } },
     take(id) { S.field = { id, d: ymd() }; save(); over.innerHTML = ''; toast('任務を引き受けた。「今日」の画面に出る。'); if (play.hidden) render() },
@@ -350,7 +354,7 @@
   document.addEventListener('visibilitychange', () => { if (!S || gone) return; if (document.hidden) return void Link.flush(); Link.sync(); roll(); if (play.hidden) render() }); setInterval(() => { if (S && view === 'home' && play.hidden && !document.hidden) { roll(); if (S.today?.d !== ymd()) render(); else { const e = $('.row .small', app); if (e && !S.today.done) e.textContent = '残り ' + left() } } }, 30000);
   setInterval(() => { if (!document.hidden && !gone && PWA) Link.sync() }, 45000); addEventListener('online', () => Link.sync()); addEventListener('pagehide', () => Link.flush());
   addEventListener('keydown', e => { // PCのキーボード。数字で選び、Enterで進む
-    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey || !S || gone) return; const w = e.target.closest?.('textarea,input,select'); if (e.key === 'Escape') { const x = $('[data-a=shut]', over) || $('.hd [data-a=quit]', play); if (w) w.blur(); else if (x) x.click(); return } if (w) return;
+    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey || !S || gone) return; const w = e.target.closest?.('textarea,input,select'); if (e.key === 'Escape') { const x = $('[data-a=shut]', over) || $('.hd [data-a=quit], .hd [data-a=pause]', play); if (w) w.blur(); else if (x) x.click(); return } if (w) return;
     if (/^[1-9]$/.test(e.key)) { const l = play.hidden ? [] : [...play.querySelectorAll('.bk:not([hidden]) button,.o:not(.done) button')], b = play.hidden ? nav.children[e.key - 1] : l[e.key - 1]; if (b) { e.preventDefault(); b.click() } }
     else if (e.key === 'Enter' && !e.target.closest?.('button,a,summary')) { const b = play.hidden ? $('.go[data-a]', app) : [...play.querySelectorAll('#nx,#n2,#ox,#fx,#osh')].find(x => !x.disabled && x.offsetParent); if (b) { e.preventDefault(); b.click() } }
   });

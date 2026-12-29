@@ -94,9 +94,9 @@ nav b{font:700 21px/1 var(--min)}nav [aria-current=page]{color:var(--shu)}
 <style>
 #play{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 body.lockd{overflow:hidden}
-.hd{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center}
+.hd{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(44px,max-content) 1fr 44px;gap:10px;align-items:center}
 .hd .segs{display:flex;gap:4px}.hd .segs i{flex:1;height:5px;background:var(--line)}.hd .segs i.on{background:var(--ink)}.hd .segs i.now{background:var(--shu)}
-.hd svg{width:24px;height:24px}.hd button{display:grid;place-items:center;width:44px}
+.hd svg{width:24px;height:24px}.hd button{display:grid;place-items:center;width:44px}.hd button.stop{width:auto;min-height:40px;padding:0 10px;font-size:14px;border:1px solid var(--line);white-space:nowrap}
 .pad{padding-top:12px;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .ft{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 22%);padding:24px 0 calc(16px + env(safe-area-inset-bottom))}
 .kind{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center;margin-bottom:12px}

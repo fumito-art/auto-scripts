@@ -25,7 +25,7 @@ const Merge = (() => {
     const c = { xp: S.xp, perfect: S.perfect, fieldN: S.fieldN }, r = {}, ord = {}, put = (p, v, o) => { if (v !== undefined && v !== null) { r[p] = v; if (o) ord[p] = o } };
     for (const k in S.sk) c['sk.' + k] = Math.round(S.sk[k] * 10); for (const d in S.days) { const x = S.days[d]; if (x.xp) c['d.' + d] = x.xp; if (x.done) put('day.' + d, [1, x.p || 0]) }
     for (const [h, m] of [['rev', S.rev], ['seen', S.seen], ['cs', S.cs], ['tro', S.tro], ['used', S.used]]) for (const k in m) put(h + '.' + k, m[k]);
-    for (const k of ['rank', 'arena', 'best', 'intro']) if (S[k]) put(k, S[k]); for (const k of ['exam', 'bak', 'made']) if (S[k]) put(k, S[k]); for (const k of ['field', 'today', 'draft']) put(k, S[k]);
+    for (const k of ['rank', 'arena', 'best', 'intro']) if (S[k]) put(k, S[k]); for (const k of ['exam', 'bak', 'made']) if (S[k]) put(k, S[k]); for (const k of ['field', 'today', 'draft', 'nm']) put(k, S[k]);
     S.arms.forEach((a, i) => put('arm.' + a, 1, i)); const seen = {}; S.hist.forEach((h, i) => { const n = seen[h[0]] = (seen[h[0]] ?? -1) + 1; put(`hist.${h[0]}#${n}`, h, i) });
     S.logs.forEach((l, i) => put('log.' + hash(J([l.d, l.n, l.s, l.g])), l, -i)); S.pens.forEach((l, i) => put('pen.' + hash(J([l.d, l.q, l.a])), l, -i)); S.extra.forEach((q, i) => put('ex.' + q.id, q, i));
     return { c, r, ord };
