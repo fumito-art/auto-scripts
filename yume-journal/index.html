@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';worker-src 'self';manifest-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;connect-src 'self' data: blob:;base-uri 'none';form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>夢実現ジャーナリングラボ</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="夢ジャーナル">
+<meta name="theme-color" content="#1F3A5F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{color-scheme:light}
+html,body{margin:0;background:#F2EFE7;color:#1C2430;font-family:'Hiragino Sans','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-text-size-adjust:100%}
+body{overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#storage-banner{background:#FBF3E4;color:#7A5C1E;border-bottom:1px solid #E8C97A;font-size:12.5px;line-height:1.6;padding:10px 16px}
+#boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#5B6472;font-size:14px}
+#boot b{color:#1F3A5F;font-size:18px}
+input,textarea,select{font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="storage-banner" hidden></div>
+<div id="root"><div id="boot"><b>夢実現ジャーナリングラボ</b><span>記録を読み込んでいます…</span></div></div>
+<script src="react.production.min.js"></script>
+<script src="react-dom.production.min.js"></script>
+<script src="storage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
