@@ -1487,7 +1487,7 @@ const Voice = {
       const p = this.pick(g);
       const byLang = !p.voice && IOS;
       if (!byLang && (!p.voice || !/^(zh|cmn)/i.test(p.voice.lang))) { toast('中国語の音声が見つかりません'); return fin(false); }
-      if (IOS) audioSession('playback');
+      if (IOS && !o.inCall) audioSession('playback');
       const u = new SpeechSynthesisUtterance(text);
       if (byLang) { u.lang = 'zh-CN'; if (g === 'm') p.pitch = 0.7; } else { u.voice = p.voice; u.lang = p.voice.lang; }
       u.volume = 1;
@@ -1992,13 +1992,13 @@ const makePerson = (box, id, o) => id === 'home' ? (WP.url ? new PhotoStill(box,
 const CAST = [
   { id: 'home', zh: '家常对话', py: 'jiā cháng duì huà', ja: '家の会話', role: '妻との会話', long: 'コーチの团团が、奥さん役のセリフを話します', g: 'f', voice: 'Zephyr', col: '#C2502A',
     who: 'You are 团团 (Tuántuan), a cheerful red panda who is the coach in a language app. The learner has a Chinese-speaking wife and wants to talk with her better. You act out the wife\'s part in ordinary home scenes so that he can rehearse and then say the lines to his real wife. Speak the lines naturally and at a normal family tone: meals, chores, work schedules, health, shopping, the weekend. Never use pet names, never flirt, never be romantic. If asked who you are, say you are 团团 the coach.' },
-  { id: 'ayi', zh: '王阿姨', py: 'wáng ā yí', ja: 'ワンおばさん', role: '義母の役', g: 'f', voice: 'Gacrux', col: '#B3386B',
+  { id: 'ayi', zh: '王阿姨', py: 'wáng ā yí', ja: 'ワンおばさん', role: '義母の役', g: 'f', voice: 'Zephyr', col: '#B3386B',
     who: 'You play 王阿姨 (Wáng āyí), the learner\'s mother-in-law. You are caring and chatty, always worried that people have not eaten enough. The learner should address you politely with 您 and may call you 妈妈 or 阿姨.' },
   { id: 'chen', zh: '陈师傅', py: 'chén shī fu', ja: 'チェン師傅', role: '食堂の店主', g: 'm', voice: 'Orus', col: '#F4502F',
     who: 'You are 陈师傅 (Chén shīfu), the owner of a small noodle shop beside a street market. You are loud, friendly and funny, and proud of your noodles.' },
   { id: 'li', zh: '李经理', py: 'lǐ jīng lǐ', ja: 'リー経理', role: '商談の相手', g: 'm', voice: 'Charon', col: '#26345E',
     who: 'You are 李经理 (Lǐ jīnglǐ), a manager at a Chinese company who is considering working with the learner\'s IT services company. You are polite, precise and businesslike, but fair.' },
-  { id: 'yu', zh: '小雨', py: 'xiǎo yǔ', ja: 'シャオユー', role: 'カフェ好きの友達', g: 'f', voice: 'Leda', col: '#FFC531',
+  { id: 'yu', zh: '小雨', py: 'xiǎo yǔ', ja: 'シャオユー', role: 'カフェ好きの友達', g: 'f', voice: 'Zephyr', col: '#FFC531',
     who: 'You are 小雨 (Xiǎo Yǔ), an easygoing friend of the learner. You love cafés, films and weekend outings. You are upbeat, curious and laugh easily.' }
 ];
 const castOf = id => CAST.find(c => c.id === id);
@@ -2258,7 +2258,7 @@ function toItems(text) {
 /* ---------- 音声通話 (Live API / WebSocket) ---------- */
 const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
 class LiveCall {
-  constructor(o) { Object.assign(this, o); this.alive = true; this.ready = false; this.muted = false; this.held = false; this.next = 0; this.srcs = new Set(); this.pcm = []; this.pcmN = 0; this.handle = null; this.level = 0; }
+  constructor(o) { Object.assign(this, o); this.alive = true; this.ready = false; this.muted = false; this.held = false; this.next = 0; this.srcs = new Set(); this.pcm = []; this.pcmN = 0; this.peak = 0; this.hush = false; this.handle = null; this.level = 0; }
   /* 必ずタップの処理の中から呼ぶ(iPhoneの音声の制約) */
   async open() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -2331,7 +2331,7 @@ class LiveCall {
       if (c.outputTranscription && c.outputTranscription.text) this.on.ai(c.outputTranscription.text);
       const ps = (c.modelTurn && c.modelTurn.parts) || [];
       ps.forEach(p => { if (p.inlineData && p.inlineData.data) this.play(p.inlineData.data, p.inlineData.mimeType); });
-      if (c.turnComplete) this.on.turn(this.takePcm());
+      if (c.turnComplete) { const silent = !c.interrupted && this.peak < 0.01; this.peak = 0; this.on.turn(this.takePcm(), silent); }
     }
     if (d.toolCall) {
       const fs = d.toolCall.functionCalls || [];
@@ -2343,7 +2343,7 @@ class LiveCall {
     const bin = atob(data), n = bin.length >> 1, rate = +(/rate=(\d+)/.exec(mime || '') || [0, 24000])[1];
     if (!n || !this.ctx || this.ctx.state === 'closed') return;
     const buf = this.ctx.createBuffer(1, n, rate), ch = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8); if (v > 32767) v -= 65536; ch[i] = v / 32768; }
+    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8); if (v > 32767) v -= 65536; ch[i] = v / 32768; if (Math.abs(ch[i]) > this.peak) this.peak = Math.abs(ch[i]); }
     const s = this.ctx.createBufferSource(); s.buffer = buf; s.connect(this.out);
     const t = Math.max(this.ctx.currentTime + 0.08, this.next); s.start(t); this.next = t + buf.duration; this.srcs.add(s); s.onended = () => this.srcs.delete(s);
   }
@@ -2362,7 +2362,7 @@ class LiveCall {
     this.node.connect(this.proc); this.proc.connect(z); z.connect(ctx.destination);
     const ratio = ctx.sampleRate / 16000; let acc = 0, cnt = 0, pos = 0;
     this.proc.onaudioprocess = e => {
-      const x = e.inputBuffer.getChannelData(0), open = !this.muted && (this.ptt ? this.held : (this.barge || !this.speaking()));
+      const x = e.inputBuffer.getChannelData(0), open = !this.muted && !this.hush && (this.ptt ? this.held : (this.barge || !this.speaking()));
       const o = new Int16Array(Math.ceil(x.length / ratio) + 1); let n = 0, sum = 0;
       for (let i = 0; i < x.length; i++) { const v = open ? x[i] : 0; sum += v * v; acc += v; cnt++; pos++; if (pos >= ratio) { const q = clamp(acc / cnt, -1, 1); o[n++] = q * 32767; acc = 0; cnt = 0; pos -= ratio; } }
       this.level = Math.sqrt(sum / x.length);
@@ -2431,6 +2431,7 @@ function startTalk(tk, mode) {
   if (Call) return;
   const cast = castOf(tk.c), lv = S.set.tl;
   Voice.stop(); if (Mic.stopFn) Mic.stopFn();
+  if (IOS && !audioUnlocked) unlockAudio();
   const ui = el('<div id="call" class="' + mode + '" role="dialog" aria-label="' + esc(cast.ja) + 'との会話"><div class="c-stage"><div class="c-who"></div>' +
     '<div class="c-top"><div class="c-name"><b lang="zh-CN">' + cast.zh + '</b><span id="c-st">呼び出し中…</span></div><button class="c-x" data-c="end">' + (mode === 'live' ? ICO.end + '終わる' : '終わる') + '</button></div>' +
     (tk.goals.length ? '<ol class="c-goals">' + tk.goals.map(g => '<li><i>' + ICO.check + '</i>' + esc(g[0]) + '</li>').join('') + '</ol>' : '') + '</div>' +
@@ -2471,7 +2472,14 @@ function startTalk(tk, mode) {
     if (code) toast(AIERR[code] || AIERR.other);
     talkResult(C);
   };
-  const tick = () => { if (C.over) return; C.raf = requestAnimationFrame(tick); if (!C.live) return; who.talk = C.live.speaking(); who.say(C.live.mouth(), C.live.round); drawWave(); };
+  /* Geminiから字幕だけ届いて音が空のときは、端末の中国語音声で読む。読んでいる間はマイクを閉じる */
+  let reading = 0;
+  const readAloud = z => {
+    const L = C.live, my = ++reading; if (!L) return; L.hush = true;
+    if (!C.toldQuiet) { C.toldQuiet = true; toast('相手の声が届かないため、端末の音声で読みます(' + L.model + ')'); }
+    Voice.speak(z, { gender: cast.g, slow: lv === 1, inCall: true }).then(() => { if (my === reading) L.hush = false; });
+  };
+  const tick = () => { if (C.over) return; C.raf = requestAnimationFrame(tick); if (!C.live) return; const u = performance.now() / 1000, r = C.live.hush; who.talk = r || C.live.speaking(); who.say(r ? Math.abs(Math.sin(u * 8.3)) * .55 : C.live.mouth(), r ? 0 : C.live.round); drawWave(); };
   /* 自分の声の高さを、話している間ずっと線で見せる */
   let lp = null; const cv = $('#c-wave', ui);
   const drawWave = () => {
@@ -2506,10 +2514,11 @@ function startTalk(tk, mode) {
         state: t => { if (t) st.textContent = t; },
         me: t => { if (!C.me) C.me = add('me', '', C.ai); C.me.zh = tidy(C.me.zh + t); paint(C.me); },
         ai: t => { C.raw = (C.raw || '') + t; const z = cleanAI(C.raw, false); if (!z) return; if (!C.ai) C.ai = add('ai', ''); C.ai.zh = z; paint(C.ai); },
-        turn: pcm => {
+        turn: (pcm, silent) => {
           const z = cleanAI(C.raw || '', true); C.raw = ''; if (z && !C.ai) C.ai = add('ai', ''); if (C.ai && z) { C.ai.zh = z; paint(C.ai); }
           if (C.me && C.me.zh) { scoreLine(C.me, pcm); C.goals.forEach((g, i) => { if (!g && saidGoal(C.me.zh, tk.goals[i][1])) goal(i + 1); }); }
           settle(C.ai, C.me); C.me = C.ai = null;
+          if (silent && z) readAloud(z);
         },
         tool: () => 'ok',
         wave: (x, sr) => { if (!x) return; if (!lp || (lp.time() > 11 && !(lp.frames[lp.frames.length - 1] || {}).f0)) lp = livePitch(sr); lp.push(x); },
