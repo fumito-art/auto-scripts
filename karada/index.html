@@ -397,6 +397,7 @@ body.gl{overflow:hidden}
  <button type="button" class="q" id="syX">この端末の同期をやめる</button>
 </div>
 <p id="syM" role="status"></p>
+<div id="syNew" hidden style="background:var(--soft);border-radius:10px;padding:14px;margin-top:10px"><b>どの端末も同期できていない場合</b><p class="s">このカギで、新しい置き場所を作ります。この端末の記録は消えません。前の置き場所も消さずに残します。</p><button type="button" class="p" id="syNB" style="width:100%;margin-top:10px">新しく作って同期する</button><p class="s" style="margin-top:10px">すでに「同期ずみ」の端末がある場合は押さずに、その端末の「別の端末をつなぐ」からQRコードでつないでください。</p></div>
 <button type="button" id="syZ" style="width:100%;margin-top:16px">閉じる</button></dialog>
 <style>
 /* パソコンの広い画面: 左に目次、中身は2列。戦闘と物語は縦長の絵に合わせて中央に出す */
@@ -1268,10 +1269,12 @@ const ui=()=>{const on=Y.on,s=Y.st,i=Y.info,L={off:'同期していません',sy
  $('syL').innerHTML=[[i.me+'(この端末)',i.at],...Object.values(i.peers).sort((a,b)=>b.at-a.at).map(p=>[p.n,p.at])].map(([n,t])=>`<div><b>${esc(n)}</b><span>${ago(t)}</span></div>`).join('');
  $('syW').hidden=!(s.s==='err'&&/カギ/.test(s.t));if(s.t)m(s.t,s.s==='err');else m(s.s==='sync'?'同期しています。':'')};
 document.addEventListener('kdsync',ui);
-$('syB').onclick=()=>{m('');$('syQ').hidden=true;$('syA').setAttribute('aria-expanded','false');ui();$('syD').showModal();if(Y.on)Y.now()};$('syZ').onclick=()=>$('syD').close();
-const wrap=async(b,f,ok)=>{if(!ready())return;b.disabled=true;m('つないでいます。');try{await f();m('');ui();toast(ok)}catch(e){m(Y.msg(e),1);if(['auth','gem','form','pair'].includes(e?.c))$('syHow').open=true;$('syM').scrollIntoView({block:'nearest'})}finally{b.disabled=false}};
-$('syF').onsubmit=e=>{e.preventDefault();const t=$('syT').value;if(!t.trim())return m('GitHubのカギを貼ってください。',1);wrap(e.submitter||e.target.querySelector('button'),async()=>{await Y.start(t);$('syT').value='';qr()},'つながりました。もう1台にも同じカギを貼るか、QRコードでつなげます')};
-$('syH').querySelector('button').onclick=e=>wrap(e.target,async()=>{await Y.start(Y.kin());qr()},'つながりました。もう1台にも同じカギを貼るか、QRコードでつなげます');
+$('syB').onclick=()=>{m('');$('syNew').hidden=true;$('syQ').hidden=true;$('syA').setAttribute('aria-expanded','false');ui();$('syD').showModal();if(Y.on)Y.now()};$('syZ').onclick=()=>$('syD').close();
+let last='';
+const wrap=async(b,f,ok)=>{if(!ready())return;b.disabled=true;$('syNew').hidden=true;m('つないでいます。');try{await f();m('');ui();toast(ok)}catch(e){m(Y.msg(e),1);if(['auth','gem','form','pair'].includes(e?.c))$('syHow').open=true;if(e?.c==='wrap'){$('syNew').hidden=false;$('syNew').scrollIntoView({block:'nearest'})}else $('syM').scrollIntoView({block:'nearest'})}finally{b.disabled=false}};
+$('syF').onsubmit=e=>{e.preventDefault();const t=$('syT').value;if(!t.trim())return m('GitHubのカギを貼ってください。',1);last=t;wrap(e.submitter||e.target.querySelector('button'),async()=>{await Y.start(t);$('syT').value='';qr()},'つながりました。もう1台にも同じカギを貼るか、QRコードでつなげます')};
+$('syH').querySelector('button').onclick=e=>(last=Y.kin(),wrap(e.target,async()=>{await Y.start(last);qr()},'つながりました。もう1台にも同じカギを貼るか、QRコードでつなげます'));
+$('syNB').onclick=e=>wrap(e.target,async()=>{await Y.start(last,true);last='';$('syT').value='';qr()},'新しく作りました。もう1台はQRコードでつないでください');
 const join=(b,c)=>wrap(b,async()=>{await Y.join(c);$('syN').value=''},'つながりました。記録を合わせました');
 $('syJ').onsubmit=e=>{e.preventDefault();const c=$('syN').value;if(!c.trim())return m('同期コードを貼ってください。',1);join(e.submitter||e.target.querySelector('button'),c)};
 const lib=u=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('lib'))};document.head.append(s)});
