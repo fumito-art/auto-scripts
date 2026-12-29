@@ -1,0 +1,150 @@
+/* TCUの中継係。自分のGoogleアカウントの中だけで動く。
+   カギを持たない相手には何も返さない。記録は、このプログラム専用の隠し領域に1つのファイルで置く。 */
+const LOCK_HASH = '%%HASH%%';
+const P = PropertiesService.getScriptProperties();
+const OK_PATH = /^(tasks|routines|days|notes|meta)\/[\w.-]{1,80}$/;
+const DRIVE = 'https://www.googleapis.com/drive/v3/files', CALV = 'https://www.googleapis.com/calendar/v3', TODO = 'https://api.todoist.com/api/v1';
+const fail = (code, msg) => Object.assign(new Error(msg || code), { code: code });
+const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+
+function doGet() { return out({ e: 'denied' }); }
+function doPost(e) {
+  let q = null;
+  try { q = JSON.parse(e.postData.contents); } catch (x) { q = null; }
+  if (!q || !allowed(q.k)) return out({ e: 'denied' });
+  try {
+    if (!Object.prototype.hasOwnProperty.call(OPS, q.op)) throw fail('bad_request');
+    return out(OPS[q.op](q));
+  } catch (x) { return out({ e: x.code || 'failed', m: String(x.message || x).slice(0, 200) }); }
+}
+function allowed(k) {
+  if (typeof k !== 'string' || k.length < 40 || k.length > 60) return false;
+  const h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, k).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+  let d = h.length ^ LOCK_HASH.length;
+  for (let i = 0; i < h.length; i++) d |= h.charCodeAt(i) ^ LOCK_HASH.charCodeAt(i);
+  return d === 0;
+}
+function web(url, o, bearer) {
+  o = o || {};
+  const r = UrlFetchApp.fetch(url, Object.assign({ muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + (bearer || ScriptApp.getOAuthToken()) } }, o));
+  const c = r.getResponseCode(), t = r.getContentText();
+  if (c >= 300) throw fail(c === 401 || c === 403 ? 'needs_reauth' : c === 404 || c === 410 ? 'not_found' : c === 429 || c >= 500 ? 'upstream_error' : 'rejected', 'HTTP ' + c);
+  return t ? JSON.parse(t) : {};
+}
+const send = (method, body) => ({ method: method, contentType: 'application/json', payload: JSON.stringify(body) });
+const qs = o => Object.keys(o).filter(k => o[k] !== undefined && o[k] !== '').map(k => k + '=' + encodeURIComponent(o[k])).join('&');
+
+/* ---- 記録 ---- */
+function fileId() {
+  let id = P.getProperty('file');
+  if (id) return id;
+  const r = web(DRIVE + '?' + qs({ spaces: 'appDataFolder', q: "name='tcu.json' and trashed=false", fields: 'files(id)' }));
+  id = r.files && r.files[0] && r.files[0].id;
+  if (!id) {
+    id = web(DRIVE + '?fields=id', send('post', { name: 'tcu.json', parents: ['appDataFolder'] })).id;
+    save(id, { rev: 0, ep: Utilities.getUuid(), d: {} });
+  }
+  P.setProperty('file', id);
+  return id;
+}
+const load = id => web(DRIVE + '/' + id + '?alt=media');
+function save(id, s) { web('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media&fields=id', send('patch', s)); }
+function backup(s) { /* 1日1回、その日の最初の変更の前に控えを取る。14日分。失敗しても本体は止めない */
+  const day = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd');
+  if (P.getProperty('bak') === day) return;
+  try {
+    save(web(DRIVE + '?fields=id', send('post', { name: 'tcu-' + day + '.json', parents: ['appDataFolder'] })).id, s);
+    P.setProperty('bak', day);
+    const old = web(DRIVE + '?' + qs({ spaces: 'appDataFolder', q: "name contains 'tcu-' and trashed=false", orderBy: 'name desc', fields: 'files(id)' })).files || [];
+    old.slice(14).forEach(f => web(DRIVE + '/' + f.id, { method: 'delete' }));
+  } catch (x) {}
+}
+function sync(q) {
+  const since = Number(q.since) || 0, ch = Array.isArray(q.ch) ? q.ch.slice(0, 500) : [], had = P.getProperty('rev');
+  if (!ch.length && had !== null && Number(had) === since && q.ep === P.getProperty('ep')) return { rev: since, ep: q.ep, d: {} };
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw fail('unavailable');
+  try {
+    let id = fileId(), s;
+    try { s = load(id); } catch (x) { if (x.code !== 'not_found') throw x; P.deleteProperty('file'); id = fileId(); s = load(id); }
+    const back = {};
+    let dirty = false;
+    ch.forEach(c => {
+      const p = c[0], v = c[1];
+      if (!OK_PATH.test(p) || (v !== null && (typeof v !== 'object' || Array.isArray(v))) || JSON.stringify(v).length > 60000) throw fail('invalid_argument');
+      const o = s.d[p];
+      if (o && o[1] && v && typeof o[1].u === 'number' && typeof v.u === 'number' && o[1].u > v.u) { back[p] = o[1]; return; }
+      if (!dirty) { backup(s); dirty = true; s.rev++; }
+      s.d[p] = [s.rev, v];
+    });
+    if (dirty) save(id, s);
+    P.setProperties({ rev: String(s.rev), ep: s.ep });
+    const reset = since > 0 && q.ep !== s.ep, full = reset || since === 0;
+    Object.keys(s.d).forEach(p => { if (full ? s.d[p][1] !== null : s.d[p][0] > since) back[p] = s.d[p][1]; });
+    return { rev: s.rev, ep: s.ep, d: back, full: full, reset: reset };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---- Googleカレンダー ---- */
+const evUrl = (q, id) => CALV + '/calendars/' + encodeURIComponent(q.calendarId || 'primary') + '/events' + (id ? '/' + encodeURIComponent(id) : '');
+function evBody(q, tz) {
+  const b = {};
+  if (q.summary !== undefined) b.summary = String(q.summary).slice(0, 300);
+  if (q.description !== undefined) b.description = q.description;
+  if (q.startTime) b.start = { dateTime: q.startTime, timeZone: tz };
+  if (q.endTime) b.end = { dateTime: q.endTime, timeZone: tz };
+  if (q.overrideReminders) b.reminders = { useDefault: false, overrides: q.overrideReminders };
+  else if (q.useDefaultReminders === false) b.reminders = { useDefault: false, overrides: [] };
+  if (q.availability === 'AVAILABILITY_FREE') b.transparency = 'transparent';
+  if (q.recurrenceData) b.recurrence = q.recurrenceData;
+  return b;
+}
+const CALS = {
+  list_events: (q) => {
+    const r = web(evUrl(q) + '?' + qs({ timeMin: q.startTime, timeMax: q.endTime, singleEvents: 'true', orderBy: 'startTime', maxResults: q.pageSize || 100, pageToken: q.pageToken, fields: 'nextPageToken,items(id,status,summary,description,location,start,end,hangoutLink,conferenceData/entryPoints/uri,attendees(self,responseStatus))' }));
+    return { events: r.items || [], nextPageToken: r.nextPageToken || '' };
+  },
+  list_calendars: () => ({ calendars: (web(CALV + '/users/me/calendarList?maxResults=100&fields=items(id,summary,summaryOverride,primary)').items || []).map(c => ({ id: c.id, summary: c.summaryOverride || c.summary, primary: !!c.primary })) }),
+  create_event: (q, tz) => ({ id: web(evUrl(q) + '?sendUpdates=none&fields=id', send('post', evBody(q, tz))).id }),
+  update_event: (q, tz) => ({ id: web(evUrl(q, q.eventId) + '?sendUpdates=none&fields=id', send('patch', evBody(q, tz))).id }),
+  delete_event: (q) => { try { web(evUrl(q, q.eventId) + '?sendUpdates=none', { method: 'delete' }); } catch (e) { if (e.code !== 'not_found') throw e; } return {}; }
+};
+
+/* ---- Todoist ---- */
+function td(path, o) { const t = P.getProperty('td'); if (!t) throw fail('server_not_connected'); return web(TODO + path, o, t); }
+const PRI = { p1: 4, p2: 3, p3: 2, p4: 1 };
+const dueOf = d => d ? (d.datetime || d.date || '') : '';
+const len = d => !d || d.unit !== 'minute' ? '' : (d.amount >= 60 ? Math.floor(d.amount / 60) + 'h' : '') + (d.amount % 60 ? d.amount % 60 + 'm' : '');
+const one = t => ({ id: t.id, content: t.content, description: t.description || '', dueDate: dueOf(t.due), recurring: t.due && t.due.is_recurring ? t.due.string : false, priority: 'p' + (5 - t.priority), projectId: t.project_id, duration: len(t.duration), dayOrder: t.day_order > 0 ? t.day_order : 0 });
+const many = (a, f) => { if (!Array.isArray(a) || a.length > 50) throw fail('invalid_argument'); return a.map(f); };
+const tid = x => { if (!/^\w{1,40}$/.test(String(x))) throw fail('invalid_argument'); return x; };
+const TDS = {
+  'find-projects': () => { let c = '', a = [], n = 0; do { const r = td('/projects?' + qs({ limit: 200, cursor: c })); a = a.concat(r.results || []); c = r.next_cursor || ''; } while (c && ++n < 5); return { projects: a.map(p => ({ id: p.id, name: p.name, inboxProject: !!p.inbox_project })) }; },
+  'find-tasks': q => { const r = td('/tasks/filter?' + qs({ query: q.filter, limit: q.limit || 100, cursor: q.cursor })); return { tasks: r.results.map(one), hasMore: !!r.next_cursor, nextCursor: r.next_cursor || '' }; },
+  'add-tasks': q => ({ tasks: many(q.tasks, t => { const b = { content: t.content, description: t.description, due_string: t.dueString, due_lang: 'en' }; if (t.priority) b.priority = PRI[t.priority]; if (t.projectId) b.project_id = t.projectId; return one(td('/tasks', send('post', b))); }) }),
+  'update-tasks': q => ({ tasks: many(q.tasks, t => { const b = {}; if (t.content !== undefined) b.content = t.content; if (t.description !== undefined) b.description = t.description; if (t.dueString) { b.due_string = t.dueString; b.due_lang = 'en'; } if (b.due_string && (td('/tasks/' + tid(t.id)).due || {}).is_recurring) delete b.due_string, delete b.due_lang; return Object.keys(b).length ? one(td('/tasks/' + tid(t.id), send('post', b))) : { id: t.id }; }) }),
+  'reschedule-tasks': q => {
+    const cmd = many(q.tasks, t => {
+      const d = td('/tasks/' + tid(t.id)).due || {}, was = dueOf(d), date = t.date.length === 10 && was.length > 10 ? t.date + was.slice(10) : t.date;
+      return { type: 'item_update', uuid: Utilities.getUuid(), args: { id: t.id, due: d.is_recurring ? { date: date, string: d.string, is_recurring: true, lang: d.lang || 'en', timezone: d.timezone || null } : { date: date } } };
+    });
+    const r = td('/sync', { method: 'post', payload: { commands: JSON.stringify(cmd) } });
+    cmd.forEach(c => { if (!r.sync_status || r.sync_status[c.uuid] !== 'ok') throw fail('rejected'); });
+    return {};
+  },
+  'complete-tasks': q => { many(q.ids, i => td('/tasks/' + tid(i) + '/close', { method: 'post' })); return {}; },
+  'uncomplete-tasks': q => { many(q.ids, i => td('/tasks/' + tid(i) + '/reopen', { method: 'post' })); return {}; },
+  'delete-object': q => { if (q.type !== 'task') throw fail('bad_request'); td('/tasks/' + tid(q.id), { method: 'delete' }); return {}; }
+};
+const run = (set, q) => { if (!Object.prototype.hasOwnProperty.call(set, q.tool)) throw fail('bad_request'); return { p: set[q.tool](q.inp || {}, q.tz || Session.getScriptTimeZone()) }; };
+
+const OPS = {
+  hello: () => { const r = sync({ since: -1 }); return { rev: r.rev, td: !!P.getProperty('td') }; },
+  sync: sync,
+  cal: q => run(CALS, q),
+  td: q => run(TDS, q),
+  token: q => {
+    if (!q.v) { P.deleteProperty('td'); return { td: false }; }
+    web(TODO + '/projects?limit=1', {}, String(q.v)); P.setProperty('td', String(q.v)); return { td: true };
+  }
+};
