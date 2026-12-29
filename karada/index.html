@@ -380,9 +380,9 @@ body.gl{overflow:hidden}
  <p class="s" style="margin-top:6px">戦績と運動の記録を、どの端末でも同じにします。記録は端末の中で暗号化してから、あなたのGitHubの非公開の場所に置きます。写真は同期しません。</p>
  <div id="syH" hidden style="background:var(--soft);border-radius:10px;padding:14px;margin-top:14px"><b>「サシ」「参謀」と同じカギが使えます</b><p class="s">このブラウザに保存ずみのカギです。記録は別々に置きます。</p><button type="button" class="p" style="width:100%;margin-top:10px">同じカギで同期する</button></div>
  <h3>カギでつなぐ</h3>
- <p class="s" style="margin-top:4px">1台目も2台目も、同じカギを貼るだけです。「サシ」「参謀」のカギも使えます。</p>
+ <p class="s" style="margin-top:4px">GitHubで作った「ghp_」で始まるカギを貼ります。2台目も同じカギです。「サシ」「参謀」の同期に使ったGitHubのカギも使えます(Geminiのカギは使えません)。</p>
  <form id="syF" class="f1"><label>GitHubのカギ<input type="password" id="syT" autocomplete="off" spellcheck="false" placeholder="ghp_ または github_pat_"></label><button class="p">同期する</button></form>
- <details><summary>カギがまだない場合</summary><ol><li><a id="syK" target="_blank" rel="noopener">GitHubでカギを作る</a>。必要な項目は入力ずみです</li><li>いちばん下の緑のボタン「Generate token」を押します</li><li>出てきた文字をコピーして、上の欄に貼ります</li></ol></details>
+ <details id="syHow"><summary>カギがまだない場合</summary><ol><li><a id="syK" target="_blank" rel="noopener">GitHubでカギを作る</a>。必要な項目は入力ずみです</li><li>いちばん下の緑のボタン「Generate token」を押します</li><li>出てきた文字をコピーして、上の欄に貼ります</li></ol></details>
  <h3>同期ずみの端末から引きつぐ</h3>
  <p class="s" style="margin-top:4px">つながっている端末でこの画面を開き、「別の端末をつなぐ」を押すと、QRコードが出ます。</p>
  <div class="f1"><label class="file" id="syC" style="text-align:center;min-height:54px">QRコードを撮って読み取る<input type="file" id="syP" accept="image/*" capture="environment"></label>
@@ -1269,7 +1269,7 @@ const ui=()=>{const on=Y.on,s=Y.st,i=Y.info,L={off:'同期していません',sy
  $('syW').hidden=!(s.s==='err'&&/カギ/.test(s.t));if(s.t)m(s.t,s.s==='err');else m(s.s==='sync'?'同期しています。':'')};
 document.addEventListener('kdsync',ui);
 $('syB').onclick=()=>{m('');$('syQ').hidden=true;$('syA').setAttribute('aria-expanded','false');ui();$('syD').showModal();if(Y.on)Y.now()};$('syZ').onclick=()=>$('syD').close();
-const wrap=async(b,f,ok)=>{if(!ready())return;b.disabled=true;m('つないでいます。');try{await f();m('');ui();toast(ok)}catch(e){m(Y.msg(e),1)}finally{b.disabled=false}};
+const wrap=async(b,f,ok)=>{if(!ready())return;b.disabled=true;m('つないでいます。');try{await f();m('');ui();toast(ok)}catch(e){m(Y.msg(e),1);if(['auth','gem','form','pair'].includes(e?.c))$('syHow').open=true;$('syM').scrollIntoView({block:'nearest'})}finally{b.disabled=false}};
 $('syF').onsubmit=e=>{e.preventDefault();const t=$('syT').value;if(!t.trim())return m('GitHubのカギを貼ってください。',1);wrap(e.submitter||e.target.querySelector('button'),async()=>{await Y.start(t);$('syT').value='';qr()},'つながりました。もう1台にも同じカギを貼るか、QRコードでつなげます')};
 $('syH').querySelector('button').onclick=e=>wrap(e.target,async()=>{await Y.start(Y.kin());qr()},'つながりました。もう1台にも同じカギを貼るか、QRコードでつなげます');
 const join=(b,c)=>wrap(b,async()=>{await Y.join(c);$('syN').value=''},'つながりました。記録を合わせました');
