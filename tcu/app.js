@@ -464,16 +464,21 @@ const GO=GO1+'|(?:作業|対応|実施)中';
 function since(raw,ref=Date.now()){
   const s=half(raw).trim().replace(/[。.!！\s]+$/,'').replace(/(る|す|た|中)(?:よ|ね|よね|んだ|ところ)$/,'$1');
   if(/\n|明日|明後日|あさって|来週|来月|毎日|毎週|毎月|昨日|きのう/.test(s))return null;
+  const u=s.replace(/前(?=(?:開始|着手|スタート)$)/,'前に').replace(/^(.*?前)に(?=.*(?:(?:開始|着手|スタート)(?:した|しました)?|(?:始め|はじめ)(?:た|ました))$)/,'$1から').replace(/^(.*?前(?:に|から))[、\s]*(この(?:タスク|仕事|作業)|これ)を?/,'$2を$1');
   const head=x=>new RegExp('(?<!の)'+x+'(?:から|より|に(?=[、\\s]*(?:開始|着手|始め|はじめ|スタート)))[、\\s]*(?:'+GO+')?'),going=new RegExp('(?:'+GO+')'),end=new RegExp('(?:'+GO+'|てる|ている|ています|中)$');
-  let st=0,m=s.match(head(SR));
+  let st=0,m=u.match(head(SR));
   if(m){const k=m[2],min=k==='分'?+m[1]:Math.round(+m[1]*60)+(/半/.test(k)?30:+(k.match(/(\d+)分/)||[])[1]||0);if(!min||min>720)return null;st=ref-min*MIN;
-    if(pastEnd(s)&&!going.test(m[0])&&!end.test(s))return null}
-  else{m=s.match(head(SA));if(!m||!(going.test(m[0])||end.test(s)))return null;
+    if(pastEnd(u)&&!going.test(m[0])&&!end.test(u))return null}
+  else{m=u.match(head(SA));if(!m||!(going.test(m[0])||end.test(u)))return null;
     const h=+m[2],q=m[3]?+m[3]:m[4]==='半'?30:parseInt(m[4])||0;if(h>23||q>59)return null;const d=ds(new Date(ref)),v=x=>at(d,pad(x)+':'+pad(q));
     st=m[1]==='午後'&&h<12?v(h+12):!m[1]&&h<12&&v(h+12)<=ref?v(h+12):v(h);if(st>ref)return null}
-  const t=(s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)).trim().replace(/(作業|対応|実施|作成|整理|勉強|確認|準備)中(?=$|\s)/,'$1').replace(new RegExp('[をは、\\s]*(?:'+GO1+')$'),'').replace(/[をがはも、\s]+$/,'').replace(/^[、,のは\s]+/,'');
-  return{t:t||'作業',st}}
+  const t=(u.slice(0,m.index)+' '+u.slice(m.index+m[0].length)).trim().replace(/(作業|対応|実施|作成|整理|勉強|確認|準備)中(?=$|\s)/,'$1').replace(new RegExp('[をは、\\s]*(?:'+GO1+')$'),'').replace(/[をがはも、\s]+$/,'').replace(/^[、,のは\s]+/,'');
+  const n=t.replace(/(?:(?:を|は|、|\s)+|^)(?:開始|着手|スタート)$/,'').trim();
+  /* no name, or "this task": the running one, else the next in line */
+  if(/^(?:この(?:タスク|仕事|作業)|これ)?$/.test(n)){const c=[...S.tasks.values()].find(x=>x.run&&!x.z)||nextT();return c?{t:c.t,st,id:c.id}:{t:'作業',st}}
+  return{t:n,st}}
 function beginSince(q){
+  if(q.id){const c=get(q.id);if(c?.run)return setSt(q.id,q.st);if(c){const own=S.tasks.has(q.id)?cl(S.tasks.get(q.id)):null;startT(q.id,q.st);chime(392,523,784);exec(q.id);return snack(`${hm(q.st)}から計測中<small> / ${esc(c.t)}</small>`,[['取消',()=>{if(D.open)D.close();own?put(own):drop(q.id)}]],'add')}}
   const o=parse(q.t),k=norm(o.t),T=today();index();
   const f=[...S.tasks.values(),...S.virt.values()].find(t=>!t.done&&!t.skip&&!t.z&&norm(t.t)===k&&eff(t)<=T),own=f&&S.tasks.has(f.id)?cl(S.tasks.get(f.id)):null,
     was=[...S.tasks.values()].filter(t=>t.run&&t.id!==f?.id).map(cl),est=S.add.est||o.est;
@@ -934,6 +939,7 @@ function sheet(id,keep){
   <div class="fd"><span class="lb">リンク</span>${(t.links||[]).map((u,i)=>`<div class="lk">${ic('link')}${safeUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(u)}<button data-a="lkdel" data-i="${i}" aria-label="リンクを削除">${ic('x')}</button></div>`).join('')}<div class="inl" style="margin-top:8px"><input id="e-url" inputmode="url" placeholder="https://" aria-label="リンクを追加"><button class="btn" data-a="lkadd">追加</button></div></div>
   ${t.gid||t.tid?'':`<div class="fd"><label for="e-rep">繰り返し</label><select id="e-rep">${[['','なし'],['d','毎日'],['wd','平日'],['w','毎週'],['m','毎月']].map(([k,l])=>`<option value="${k}" ${k===(r?.k||'')?'selected':''}>${l}</option>`).join('')}</select>${r?.k==='w'?`<div class="chips" style="margin-top:8px">${[1,2,3,4,5,6,0].map(w=>`<button class="chip" data-a="rw" data-w="${w}" aria-pressed="${r.w.includes(w)}">${WD[w]}</button>`).join('')}</div>`:''}${r?`<label class="ckb"><input type="checkbox" id="e-all" ${S.all!==false?'checked':''}>変更を今後の繰り返しにも反映する</label>`:''}</div>`}
   <div class="fd"><span class="lb">場所に着いたら通知(GPS)</span><div class="chips">${[...new Set([...S.set.places.map(p=>p.n),t.place,...(S.set.places.length?[]:['会社','自宅'])])].filter(Boolean).map(p=>`<button type="button" class="chip" data-a="plset" data-x="${esc(p)}" aria-pressed="${p===t.place}">${ic('pin')}${esc(p)}</button>`).join('')}</div><div class="inl" style="margin-top:8px"><input id="e-npl" placeholder="別の場所(例: 東京駅)" aria-label="新しい場所"><button class="btn" data-a="pladd">追加</button></div>${t.place?plHow(t.place):''}${t.loc?`<p class="hint" style="margin-top:6px"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.loc)}" target="_blank" rel="noopener">${esc(t.loc)}を地図で開く</a></p>`:''}</div>
+  ${t.done||t.run?'':`<div class="fd"><span class="lb">何分前から開始したことにするか</span><div class="chips">${[5,10,15,30,60].map(m=>`<button class="chip n" data-a="sback" data-id="${esc(id)}" data-m="${m}">${m}分前</button>`).join('')}</div></div>`}
   <div class="chips">${t.done?`<button class="btn" data-a="undone" data-id="${esc(id)}">未完了に戻す</button>`:`<button class="btn p" data-a="${t.run?'pause':'start'}" data-id="${esc(id)}">${t.run?'中断':'開始'}</button>${t.run?'':`<button class="btn" data-a="five" data-id="${esc(id)}">5分だけ</button>`}<button class="btn" data-a="fin">実績を入れて完了</button>`}${t.done||t.gid||cur!==T?'':`<button class="btn" data-a="settop" data-id="${esc(id)}">今日の最重要にする</button>`}${t.done||t.at?'':'<button class="btn" data-a="first">先頭へ</button>'}<button class="btn" data-a="dup">複製</button>${t.done||t.gid?'':'<button class="btn" data-a="split">2つに分ける</button>'}${t.gid&&!t.done?'<button class="btn" data-a="excl">この予定名は取り込まない</button>':''}<button class="btn d" data-a="kill" data-id="${esc(id)}">${ic('trash')}削除</button></div>`).replace('<button data-a="close"',`<button data-a="kill" data-id="${esc(id)}" aria-label="削除" style="margin-left:auto;color:var(--red)">${ic('trash')}</button><button data-a="close"`));
   D.scrollTop=y}
 function saveF(f,x,re=true){
@@ -1009,8 +1015,8 @@ const A={
   snd:()=>{const on=!S.set.snd;editSet(s=>{s.snd=on});sndUI();if(on)chime(659,988)},
   start:e=>{if(D.open)D.close();
     /* a task already filed with "started N minutes ago" in its name: count from when it was typed */
-    const x=S.tasks.get(e.id),q=x&&!x.done&&!x.acc&&!x.run&&x.c>=at(today(),'00:00')?since(x.t,x.c):null;if(q)put({...cl(x),t:q.t},true);
-    startT(e.id,q?.st);chime(392,523,784);exec(e.id)},detail:e=>sheet(e.id),fixst:e=>fixSt(e.id),fixen:e=>fixEn(e.id),gz:()=>startZ('i'),pause:e=>{if(D.open)D.close();const t=get(e.id);if(t?.run)put(pauseT(t))},done:e=>{if(D.open)D.close();finish(e.id)},
+    const x=S.tasks.get(e.id),q=x&&!x.done&&!x.acc&&!x.run&&x.c>=at(today(),'00:00')?since(x.t,x.c):null;if(q&&!q.id)put({...cl(x),t:q.t},true);
+    startT(e.id,q?.st);chime(392,523,784);exec(e.id)},detail:e=>sheet(e.id),fixst:e=>fixSt(e.id),sback:e=>{D.close();const v=Date.now()-e.m*MIN;startT(e.id,v);chime(392,523,784);exec(e.id);snack(`${hm(v)}から計測中`)},fixen:e=>fixEn(e.id),gz:()=>startZ('i'),pause:e=>{if(D.open)D.close();const t=get(e.id);if(t?.run)put(pauseT(t))},done:e=>{if(D.open)D.close();finish(e.id)},
   undone:e=>{const t=get(e.id);if(!t)return;if(t.lgid)delEv(t.lgid,'',S.set.logCal);if(D.open)D.close();if(t.tid)tdUndo(t);if((t.gid&&!t.ov)||(t.tid&&!t.tx))drop(t.id);else{t.done=false;t.tc=0;t.acc=0;t.st=0;t.en=0;t.act=0;t.lgid='';put(t)}},
   dz:()=>{const t=[...S.tasks.values()].find(x=>x.run&&x.z);$('#opt').hidden=true;ti.blur();if(t)zEnd(t.id);else startZ('i')},gx:()=>{const id=S.cur;D.close();ring(id);drop(id)},gpast:()=>{const id=S.cur;ring(id);drop(id);S.zk='i';zNew()},grest:e=>{const t=get(e.id);D.close();if(!t)return;ring(t.id,t.rgid);put({...t,z:'r',t:zn('r'),cat:zn('r'),why:'',rgid:''},true);snack('休憩に変更。ダラダラには数えない')},gfive:e=>{const t=stopZ(e.id);index();if(t)pop('−'+yen(t.act),true);five(e.n);cheer()},zk:e=>{S.zk=e.z;zNew()},zwhy:e=>{S.why=e.x;ls.set('why',e.x);zNew()},zset:e=>{S.why=e.x;ls.set('why',e.x);const t=get(S.cur);t.why=e.x;put(t,true);zSheet(t.id)},
   zlog:e=>{const z=S.zk||'i';D.close();logZ(z,+e.m,+e.from||0);cheer()},zgo:e=>{const z=S.zk||'i';D.close();startZ(z,+e.m)},zstop:e=>zEnd(e.id),zback:e=>{const t=get(S.cur),k=+e.m*MIN;t.st-=k;t.run-=k;put(t,true);if(t.z==='i')guilt(t.id);else D.close();snack(`開始を${hm(t.st)}に変更`,[],'z')},zdel:e=>removeT(e.id),
