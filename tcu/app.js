@@ -809,7 +809,8 @@ const DG=(()=>{let d=null,tm=0,eat=0;
 })();
 let rq=0;
 function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;sndUI();if(S.drag)return;index();note();
-  if(S.view==='board'){hero();tools();cols()}else if(S.view==='week')week();else if(S.view==='review')review();else if(S.view==='search')search();
+  if(S.view==='board'){/* rebuilding empties parts of the board for a moment and the browser drops the scroll to the top: keep the reader's place */
+    const M=$('#main'),keep=M.scrollTop,first=S.axS;hero();tools();cols();if(!(first&&!S.axS))M.scrollTop=keep}else if(S.view==='week')week();else if(S.view==='review')review();else if(S.view==='search')search();
   if(D.classList.contains('op')&&![...S.tasks.values()].some(t=>t.run&&!t.z))D.close();
   const g=idleNow();if(D.classList.contains('gl')){if(g)guilt(g.id);else D.close()}else if(g&&S.gs!==g.id&&!D.open)guilt(g.id);
   })}
