@@ -248,7 +248,7 @@ function exec(id){const t=get(id);if(!t?.run)return;index();const p=plan(today()
   show(`<div class="ox n"><div class="r1"><span><i class="lv"></i>作戦${pad(p.done.length+1)} 実行中</span><div class="r1b">${pipOK?`<button class="pb" data-a="pip">${ic('pip')}小窓で表示</button>`:''}<button data-a="close" aria-label="一覧に戻る">${ic('x')}</button></div></div>
   <div><h2>${esc(t.t)}</h2><p class="pj">${[t.top===today()?'今日の最重要':'',esc(t.proj),esc(t.cat)].filter(Boolean).join('・')}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}を開く</a>`:''}</p></div>
   <div class="dial"><div class="sw"></div><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="none" stroke="#52dccb80" stroke-width="5" stroke-dasharray="1 ${2*Math.PI*96/60-1}"/><circle cx="100" cy="100" r="88" fill="none" stroke="#1d3a3b" stroke-width="7"/><circle id="o-r" cx="100" cy="100" r="88" fill="none" stroke="#52dccb" stroke-width="7" stroke-dasharray="0 ${C}" transform="rotate(-90 100 100)"/></svg><div class="in"><small id="o-l"></small><b id="o-c"></b><small id="o-p"></small></div></div>
-  <dl><div><dt>開始</dt><dd>${hm(t.st)}</dd></div><div><dt>完了予定</dt><dd id="o-e"></dd></div><div><dt>今日の完了</dt><dd>${p.done.length}/${p.done.length+p.n}件</dd></div></dl>
+  <dl><div class="ed" data-a="fixst" data-id="${esc(id)}" role="button" tabindex="0" aria-label="開始時刻 ${hm(t.st)} を直す"><dt>開始（直す）</dt><dd>${hm(t.st)}</dd></div><div><dt>完了予定</dt><dd id="o-e"></dd></div><div><dt>今日の完了</dt><dd>${p.done.length}/${p.done.length+p.n}件</dd></div></dl>
   <p class="nx2">${nx?`次の任務 <b>${esc(nx.t)}</b>`:'これが今日最後の任務'}</p>
   ${muNow()?`<div class="mur">${muA(muNow(),'',`${ic('mus')}<span>${esc(muNow().t)}</span>${ic('play')}`)}<button data-a="music">曲を変える</button></div>`:''}
   <button class="go5" data-a="done" data-id="${esc(id)}">任務完了</button>
@@ -258,6 +258,12 @@ function opTick(t){const c=$('#o-c');if(!c)return;const el=(t.acc+Date.now()-t.r
   c.textContent=(l<0?'+':'')+(h?h+':'+pad(Math.floor(a%3600/60)):Math.floor(a/60))+':'+pad(a%60);$('#o-l').textContent=five5?'5分だけ・残り':l<0?'見積もり超過':'残り';$('#o-p').textContent=`経過${dur(Math.floor(el/60))} / 見積${t.est}分`;
   $('#o-e').textContent=hm(Date.now()+Math.max(0,t.est*60-el)*1e3);const o=$('#o-r');o.setAttribute('stroke-dasharray',`${q*C} ${C}`);o.setAttribute('stroke',l<0?'#ff705a':'#52dccb');$('.ox').classList.toggle('ov',l<0)}
 const ring=(id,g)=>{if(g||chain.has(id))seq(id,()=>delEv(S.remEv.get(id)||g,id))};
+/* correct the start of the running task: a later time shortens the elapsed time, an earlier one adds to it */
+function setSt(id,v){const t=get(id),n=Date.now();if(!t?.run)return;if(v>n)return snack('今より後の時刻にはできない');if(t.acc)t.run=Math.min(n,t.run+v-t.st);else t.run=v;t.st=v;put(t,true);exec(id);snack(`開始を${hm(v)}に変更`)}
+function fixSt(id){const t=get(id);if(!t?.run)return;
+  show(shell('開始時刻を直す',`<p>${esc(t.t)}</p><div class="fd"><label for="f-st">開始した時刻</label><input type="time" id="f-st" value="${hm2(t.st)}"></div><button class="btn p" id="f-ok">この時刻にする</button><div class="fd"><span class="lb">今の開始 ${hm(t.st)} より早める</span><div class="chips">${[5,10,15,30,60].map(m=>`<button class="chip n" data-m="${m}">${m}分前</button>`).join('')}</div></div>`));
+  $('#f-ok').onclick=()=>{const x=$('#f-st').value;if(!x)return;let v=at(ds(new Date(t.st)),x);/* just after midnight, 23:50 means yesterday */if(v>Date.now()&&Date.now()-(v-864e5)<3*36e5)v-=864e5;setSt(id,v)};
+  for(const b of D.querySelectorAll('.chips [data-m]'))b.onclick=()=>setSt(id,t.st-+b.dataset.m*MIN)}
 function five(id){if(D.open)D.close();startT(id);const t=get(id);if(!t)return;t.f5=Date.now()+5*MIN;put(t,true);chime(523,784);exec(id)}
 /* unrecorded stretch of today */
 function hole(){const T=today(),n=Date.now(),all=S.idx.get(T)||[],b=at(T,S.set.begin);let a=0;
@@ -995,7 +1001,7 @@ const A={
   start:e=>{if(D.open)D.close();
     /* a task already filed with "started N minutes ago" in its name: count from when it was typed */
     const x=S.tasks.get(e.id),q=x&&!x.done&&!x.acc&&!x.run&&x.c>=at(today(),'00:00')?since(x.t,x.c):null;if(q)put({...cl(x),t:q.t},true);
-    startT(e.id,q?.st);chime(392,523,784);exec(e.id)},detail:e=>sheet(e.id),gz:()=>startZ('i'),pause:e=>{if(D.open)D.close();const t=get(e.id);if(t?.run)put(pauseT(t))},done:e=>{if(D.open)D.close();finish(e.id)},
+    startT(e.id,q?.st);chime(392,523,784);exec(e.id)},detail:e=>sheet(e.id),fixst:e=>fixSt(e.id),gz:()=>startZ('i'),pause:e=>{if(D.open)D.close();const t=get(e.id);if(t?.run)put(pauseT(t))},done:e=>{if(D.open)D.close();finish(e.id)},
   undone:e=>{const t=get(e.id);if(!t)return;if(t.lgid)delEv(t.lgid,'',S.set.logCal);if(D.open)D.close();if(t.tid)tdUndo(t);if((t.gid&&!t.ov)||(t.tid&&!t.tx))drop(t.id);else{t.done=false;t.tc=0;t.acc=0;t.st=0;t.en=0;t.act=0;t.lgid='';put(t)}},
   dz:()=>{const t=[...S.tasks.values()].find(x=>x.run&&x.z);$('#opt').hidden=true;ti.blur();if(t)zEnd(t.id);else startZ('i')},gx:()=>{const id=S.cur;D.close();ring(id);drop(id)},gpast:()=>{const id=S.cur;ring(id);drop(id);S.zk='i';zNew()},grest:e=>{const t=get(e.id);D.close();if(!t)return;ring(t.id,t.rgid);put({...t,z:'r',t:zn('r'),cat:zn('r'),why:'',rgid:''},true);snack('休憩に変更。ダラダラには数えない')},gfive:e=>{const t=stopZ(e.id);index();if(t)pop('−'+yen(t.act),true);five(e.n);cheer()},zk:e=>{S.zk=e.z;zNew()},zwhy:e=>{S.why=e.x;ls.set('why',e.x);zNew()},zset:e=>{S.why=e.x;ls.set('why',e.x);const t=get(S.cur);t.why=e.x;put(t,true);zSheet(t.id)},
   zlog:e=>{const z=S.zk||'i';D.close();logZ(z,+e.m,+e.from||0);cheer()},zgo:e=>{const z=S.zk||'i';D.close();startZ(z,+e.m)},zstop:e=>zEnd(e.id),zback:e=>{const t=get(S.cur),k=+e.m*MIN;t.st-=k;t.run-=k;put(t,true);if(t.z==='i')guilt(t.id);else D.close();snack(`開始を${hm(t.st)}に変更`,[],'z')},zdel:e=>removeT(e.id),
