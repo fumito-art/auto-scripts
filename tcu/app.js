@@ -248,7 +248,7 @@ function exec(id){const t=get(id);if(!t?.run)return;index();const p=plan(today()
   show(`<div class="ox n"><div class="r1"><span><i class="lv"></i>作戦${pad(p.done.length+1)} 実行中</span><div class="r1b">${pipOK?`<button class="pb" data-a="pip">${ic('pip')}小窓で表示</button>`:''}<button data-a="close" aria-label="一覧に戻る">${ic('x')}</button></div></div>
   <div><h2>${esc(t.t)}</h2><p class="pj">${[t.top===today()?'今日の最重要':'',esc(t.proj),esc(t.cat)].filter(Boolean).join('・')}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}を開く</a>`:''}</p></div>
   <div class="dial"><div class="sw"></div><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="none" stroke="#52dccb80" stroke-width="5" stroke-dasharray="1 ${2*Math.PI*96/60-1}"/><circle cx="100" cy="100" r="88" fill="none" stroke="#1d3a3b" stroke-width="7"/><circle id="o-r" cx="100" cy="100" r="88" fill="none" stroke="#52dccb" stroke-width="7" stroke-dasharray="0 ${C}" transform="rotate(-90 100 100)"/></svg><div class="in"><small id="o-l"></small><b id="o-c"></b><small id="o-p"></small></div></div>
-  <dl><div class="ed" data-a="fixst" data-id="${esc(id)}" role="button" tabindex="0" aria-label="開始時刻 ${hm(t.st)} を直す"><dt>開始（直す）</dt><dd>${hm(t.st)}</dd></div><div><dt>完了予定</dt><dd id="o-e"></dd></div><div><dt>今日の完了</dt><dd>${p.done.length}/${p.done.length+p.n}件</dd></div></dl>
+  <dl><div class="ed" data-a="fixst" data-id="${esc(id)}" role="button" tabindex="0" aria-label="開始時刻 ${hm(t.st)} を直す"><dt>開始（直す）</dt><dd>${hm(t.st)}</dd></div><div class="ed" data-a="fixen" data-id="${esc(id)}" role="button" tabindex="0" aria-label="完了の時刻を直す"><dt>完了（直す）</dt><dd id="o-e"></dd></div><div><dt>今日の完了</dt><dd>${p.done.length}/${p.done.length+p.n}件</dd></div></dl>
   <p class="nx2">${nx?`次の任務 <b>${esc(nx.t)}</b>`:'これが今日最後の任務'}</p>
   ${muNow()?`<div class="mur">${muA(muNow(),'',`${ic('mus')}<span>${esc(muNow().t)}</span>${ic('play')}`)}<button data-a="music">曲を変える</button></div>`:''}
   <button class="go5" data-a="done" data-id="${esc(id)}">任務完了</button>
@@ -264,6 +264,15 @@ function fixSt(id){const t=get(id);if(!t?.run)return;
   show(shell('開始時刻を直す',`<p>${esc(t.t)}</p><div class="fd"><label for="f-st">開始した時刻</label><input type="time" id="f-st" value="${hm2(t.st)}"></div><button class="btn p" id="f-ok">この時刻にする</button><div class="fd"><span class="lb">今の開始 ${hm(t.st)} より早める</span><div class="chips">${[5,10,15,30,60].map(m=>`<button class="chip n" data-m="${m}">${m}分前</button>`).join('')}</div></div>`));
   $('#f-ok').onclick=()=>{const x=$('#f-st').value;if(!x)return;let v=at(ds(new Date(t.st)),x);/* just after midnight, 23:50 means yesterday */if(v>Date.now()&&Date.now()-(v-864e5)<3*36e5)v-=864e5;setSt(id,v)};
   for(const b of D.querySelectorAll('.chips [data-m]'))b.onclick=()=>setSt(id,t.st-+b.dataset.m*MIN)}
+/* the end of the running task: a time already past completes it at that time, a later time moves the planned end */
+function fixEn(id){const t=get(id);if(!t?.run)return;const E=()=>Math.max(t.run,Date.now()+Math.max(0,t.est*MIN-t.acc-(Date.now()-t.run)));
+  const done=v=>{if(v<=t.run)return snack('開始より後の時刻にする');D.close();finish(id,0,Math.min(v,Date.now()))};
+  const ago=[5,10,15,30,60].filter(m=>Date.now()-m*MIN>t.run);
+  show(shell('完了の時刻を直す',`<p>${esc(t.t)}</p><div class="fd"><label for="f-en">終わった時刻、または終わる予定の時刻</label><input type="time" id="f-en" value="${hm2(Date.now())}"></div><button class="btn p" id="f-ok">この時刻で完了にする</button>${ago.length?`<div class="fd"><span class="lb">もう終わっている</span><div class="chips">${ago.map(m=>`<button class="chip n" data-m="${m}">${m}分前に完了</button>`).join('')}</div></div>`:''}<p class="hint">今より後の時刻を入れると、完了にはせず見積もりを合わせる。今の完了予定は ${hm(E())}。</p>`));
+  const read=()=>{const x=$('#f-en').value;if(!x)return 0;let v=at(today(),x);if(v>Date.now()&&v-864e5>t.run&&v-864e5<=Date.now())v-=864e5;return v},later=v=>v>Date.now()+MIN;
+  $('#f-en').oninput=()=>{$('#f-ok').textContent=later(read())?'完了予定をこの時刻にする':'この時刻で完了にする'};
+  $('#f-ok').onclick=()=>{const v=read();if(!v)return;if(!later(v))return done(v);const x=get(id);x.est=Math.max(1,Math.ceil((x.acc+v-x.run)/MIN));x.f5=0;if(x.gid)x.ov=true;put(x);exec(id);snack(`完了予定を${hm(v)}に変更<small> / 見積${x.est}分</small>`)};
+  for(const b of D.querySelectorAll('.chips [data-m]'))b.onclick=()=>done(Date.now()-b.dataset.m*MIN)}
 function five(id){if(D.open)D.close();startT(id);const t=get(id);if(!t)return;t.f5=Date.now()+5*MIN;put(t,true);chime(523,784);exec(id)}
 /* unrecorded stretch of today */
 function hole(){const T=today(),n=Date.now(),all=S.idx.get(T)||[],b=at(T,S.set.begin);let a=0;
@@ -328,15 +337,15 @@ const lag=t=>(t.hist?.length||0)+(!t.done&&!t.rid&&!t.gid&&t.d<today()?diffD(t.d
 
 /* ---------- actions on tasks ---------- */
 function slip(t,to){const T=today();for(let x=t.d,i=0;x<T&&i<30;x=addD(x,1),i++)t.hist.push(x);if(to>T&&t.d<=T)t.hist.push(T)}
-function pauseT(t){const n=Date.now();t.f5=0;t.acc+=n-t.run;t.run=0;t.en=n;return t}
+function pauseT(t,end){const n=end||Date.now();t.f5=0;t.acc+=n-t.run;t.run=0;t.en=n;return t}
 function startT(id,from){
   for(const o of [...S.tasks.values()])if(o.run&&o.id!==id){if(o.z)stopZ(o.id,from);else{const x=cl(o),e=from?Math.max(x.run,from):Date.now();pauseT(x);x.acc-=Date.now()-e;x.en=e;put(x,true)}}
   const t=get(id);if(!t)return;if(t.run){if(from&&from<t.run){t.st=Math.min(t.st||from,from);t.run=from;put(t)}return}
   const n=from?Math.max(from,t.acc?t.en||0:0):Date.now(),T=today();
   if(!t.tid){if(t.d<T&&!t.rid&&!t.gid)slip(t,T);t.d=T}t.st=t.st||n;t.run=n;put(t)}
-function finish(id,min){
+function finish(id,min,end){
   const t=get(id);if(!t)return;const was=S.tasks.has(id)?cl(S.tasks.get(id)):null,n=Date.now(),T=today();
-  if(t.run){pauseT(t);t.act=Math.max(1,Math.round(t.acc/MIN))}
+  if(t.run){pauseT(t,end);t.act=Math.max(1,Math.round(t.acc/MIN))}
   else if(t.acc)t.act=Math.max(1,Math.round(t.acc/MIN));
   else if(t.at&&t.gid&&at(t.d,t.at)<n){t.st=at(t.d,t.at);t.en=Math.min(n,t.st+t.est*MIN);t.act=Math.max(1,Math.round((t.en-t.st)/MIN))}
   else{t.act=t.est;t.en=n;t.st=n-t.est*MIN}
@@ -1001,7 +1010,7 @@ const A={
   start:e=>{if(D.open)D.close();
     /* a task already filed with "started N minutes ago" in its name: count from when it was typed */
     const x=S.tasks.get(e.id),q=x&&!x.done&&!x.acc&&!x.run&&x.c>=at(today(),'00:00')?since(x.t,x.c):null;if(q)put({...cl(x),t:q.t},true);
-    startT(e.id,q?.st);chime(392,523,784);exec(e.id)},detail:e=>sheet(e.id),fixst:e=>fixSt(e.id),gz:()=>startZ('i'),pause:e=>{if(D.open)D.close();const t=get(e.id);if(t?.run)put(pauseT(t))},done:e=>{if(D.open)D.close();finish(e.id)},
+    startT(e.id,q?.st);chime(392,523,784);exec(e.id)},detail:e=>sheet(e.id),fixst:e=>fixSt(e.id),fixen:e=>fixEn(e.id),gz:()=>startZ('i'),pause:e=>{if(D.open)D.close();const t=get(e.id);if(t?.run)put(pauseT(t))},done:e=>{if(D.open)D.close();finish(e.id)},
   undone:e=>{const t=get(e.id);if(!t)return;if(t.lgid)delEv(t.lgid,'',S.set.logCal);if(D.open)D.close();if(t.tid)tdUndo(t);if((t.gid&&!t.ov)||(t.tid&&!t.tx))drop(t.id);else{t.done=false;t.tc=0;t.acc=0;t.st=0;t.en=0;t.act=0;t.lgid='';put(t)}},
   dz:()=>{const t=[...S.tasks.values()].find(x=>x.run&&x.z);$('#opt').hidden=true;ti.blur();if(t)zEnd(t.id);else startZ('i')},gx:()=>{const id=S.cur;D.close();ring(id);drop(id)},gpast:()=>{const id=S.cur;ring(id);drop(id);S.zk='i';zNew()},grest:e=>{const t=get(e.id);D.close();if(!t)return;ring(t.id,t.rgid);put({...t,z:'r',t:zn('r'),cat:zn('r'),why:'',rgid:''},true);snack('休憩に変更。ダラダラには数えない')},gfive:e=>{const t=stopZ(e.id);index();if(t)pop('−'+yen(t.act),true);five(e.n);cheer()},zk:e=>{S.zk=e.z;zNew()},zwhy:e=>{S.why=e.x;ls.set('why',e.x);zNew()},zset:e=>{S.why=e.x;ls.set('why',e.x);const t=get(S.cur);t.why=e.x;put(t,true);zSheet(t.id)},
   zlog:e=>{const z=S.zk||'i';D.close();logZ(z,+e.m,+e.from||0);cheer()},zgo:e=>{const z=S.zk||'i';D.close();startZ(z,+e.m)},zstop:e=>zEnd(e.id),zback:e=>{const t=get(S.cur),k=+e.m*MIN;t.st-=k;t.run-=k;put(t,true);if(t.z==='i')guilt(t.id);else D.close();snack(`開始を${hm(t.st)}に変更`,[],'z')},zdel:e=>removeT(e.id),
