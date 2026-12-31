@@ -118,9 +118,20 @@
 
   // ───── 出題。答えると点(0〜3)を返す ─────
   let live = null; // いま開いている流れ。閉じたら古い流れは進まない
-  const open = html => { play.hidden = false; document.body.classList.add('lockd'); if (html != null) play.innerHTML = html; play.scrollTop = 0 };
-  const close = () => { live = null; play.hidden = true; play.innerHTML = ''; over.innerHTML = ''; document.body.classList.remove('lockd'); Snd.stop(); if (!S.intro) return void intro(); Link.apply(); render() };
-  const head = (n, i, day) => `<div class="hd"><button class="stop" data-a="${day ? 'pause' : 'quit'}">${day ? '中断' : 'やめる'}</button><div class="segs">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : k === i ? 'now' : ''}"></i>`).join('')}</div><button data-a="snd" aria-label="音の切り替え">${Snd.on ? IC.snd : IC.mute}</button></div>`;
+  // 読み返し: 答えた画面を、この端末に当日分だけ取っておく(点数には関係しない)
+  let PAST; const past = () => { if (!PAST) try { PAST = JSON.parse(localStorage.getItem('sanbo-past')) } catch { } if (PAST?.d !== ymd()) PAST = { d: ymd(), l: [] }; return PAST.l };
+  function keep() { // 画面を移る直前に、答えた問題を写し取る
+    const w = play.querySelector(':scope>.wrap'); if (!w || !$('#nx', w) || !$('.q,.bub', w) || $('textarea', w)) return; const c = w.cloneNode(true), who = $('.face strong', play)?.textContent;
+    c.querySelectorAll('.ft,.tm,.qa,.gauge').forEach(e => e.remove()); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); c.querySelectorAll('[data-a]:not([data-a^="voice:"])').forEach(e => e.removeAttribute('data-a'));
+    const l = past(); l.push((who ? `<p class="small">${esc(who)}</p>` : '') + c.innerHTML); l.splice(0, l.length - 30); try { localStorage.setItem('sanbo-past', JSON.stringify(PAST)) } catch { }
+  }
+  function look(i) {
+    const l = past(); if (!l.length) return; i = clamp(i == null ? l.length - 1 : +i, 0, l.length - 1);
+    over.innerHTML = `<div style="position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto"><div class="hd"><button class="stop" data-a="shut">今に戻る</button><b class="m" style="text-align:center">読み返し ${i + 1}/${l.length}</b><span></span></div><div class="wrap pad">${l[i]}<div class="row" style="margin-top:20px">${i > 0 ? `<button class="sub" data-a="prev:${i - 1}">もっと前</button>` : ''}${i < l.length - 1 ? `<button class="sub" data-a="prev:${i + 1}">次の問題</button>` : ''}</div><button class="go" data-a="shut" style="margin-top:12px">今の問題に戻る</button></div></div>`;
+  }
+  const open = html => { play.hidden = false; document.body.classList.add('lockd'); if (html != null) { keep(); over.innerHTML = ''; document.body.classList.toggle('haspast', past().length > 0); play.innerHTML = html } play.scrollTop = 0 };
+  const close = () => { keep(); live = null; play.hidden = true; play.innerHTML = ''; over.innerHTML = ''; document.body.classList.remove('lockd'); Snd.stop(); if (!S.intro) return void intro(); Link.apply(); render() };
+  const head = (n, i, day) => `<div class="hd"><span class="lf"><button class="stop" data-a="${day ? 'pause' : 'quit'}">${day ? '中断' : 'やめる'}</button><button class="stop pvb" data-a="prev">前の問題</button></span><div class="segs">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : k === i ? 'now' : ''}"></i>`).join('')}</div><button data-a="snd" aria-label="音の切り替え">${Snd.on ? IC.snd : IC.mute}</button></div>`;
   const until = sel => new Promise(r => { const e = $(sel, play) || $(sel, over); e.addEventListener('click', () => r(e), { once: true }) });
   const react = sc => { Snd.fx(sc === 3 ? 'good' : sc === 2 ? 'mid' : 'bad') };
   function options(o, el, plain) { // 選択肢。押すと、全部の理由を開く
@@ -333,7 +344,7 @@
   }
   const ACT = {
     book, why: (_, b) => why(b),
-    go, daily, exam, pen, backup, code, restore, link, more, shut: () => over.innerHTML = '', arm: armView, 'quit!': () => close(),
+    go, daily, exam, pen, backup, code, restore, link, more, shut: () => over.innerHTML = '', prev: look, arm: armView, 'quit!': () => close(),
     quit() { live?.voice?.close?.(); Snd.onTalk = () => { }; close() },
     pause() { ACT.quit(); toast('中断した。「続きから始める」で、同じ所から再開する。') },
     snd() { S.set.snd = !Snd.on; Snd.set(S.set.snd); Snd.unlock(); save(); if (Snd.on && S.set.room && play.hidden) Snd.room(S.rank + 1); const b = play.querySelector('.hd [data-a=snd]'); if (b && !play.hidden) b.innerHTML = Snd.on ? IC.snd : IC.mute; else render() },
@@ -354,7 +365,7 @@
   document.addEventListener('visibilitychange', () => { if (!S || gone) return; if (document.hidden) return void Link.flush(); Link.sync(); roll(); if (play.hidden) render() }); setInterval(() => { if (S && view === 'home' && play.hidden && !document.hidden) { roll(); if (S.today?.d !== ymd()) render(); else { const e = $('.row .small', app); if (e && !S.today.done) e.textContent = '残り ' + left() } } }, 30000);
   setInterval(() => { if (!document.hidden && !gone && PWA) Link.sync() }, 45000); addEventListener('online', () => Link.sync()); addEventListener('pagehide', () => Link.flush());
   addEventListener('keydown', e => { // PCのキーボード。数字で選び、Enterで進む
-    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey || !S || gone) return; const w = e.target.closest?.('textarea,input,select'); if (e.key === 'Escape') { const x = $('[data-a=shut]', over) || $('.hd [data-a=quit], .hd [data-a=pause]', play); if (w) w.blur(); else if (x) x.click(); return } if (w) return;
+    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey || !S || gone) return; const w = e.target.closest?.('textarea,input,select'); if (e.key === 'Escape') { const x = $('[data-a=shut]', over) || $('.hd [data-a=quit], .hd [data-a=pause]', play); if (w) w.blur(); else if (x) x.click(); return } if (w || over.firstChild) return;
     if (/^[1-9]$/.test(e.key)) { const l = play.hidden ? [] : [...play.querySelectorAll('.bk:not([hidden]) button,.o:not(.done) button')], b = play.hidden ? nav.children[e.key - 1] : l[e.key - 1]; if (b) { e.preventDefault(); b.click() } }
     else if (e.key === 'Enter' && !e.target.closest?.('button,a,summary')) { const b = play.hidden ? $('.go[data-a]', app) : [...play.querySelectorAll('#nx,#n2,#ox,#fx,#osh')].find(x => !x.disabled && x.offsetParent); if (b) { e.preventDefault(); b.click() } }
   });
