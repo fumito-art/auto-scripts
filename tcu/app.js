@@ -24,7 +24,7 @@ const cl=o=>JSON.parse(JSON.stringify(o));
 const ls={get(k,f){try{return JSON.parse(localStorage.getItem('dd.'+k))??f}catch{return f}},set(k,v){try{localStorage.setItem('dd.'+k,JSON.stringify(v))}catch{}}};
 const CATS=['会議','資料','連絡','思考','移動','私用'];
 const COL=['#0b7a82','#c8321f','#3b5bb5','#b07a00','#7a4aa0','#2f7d3b','#a03e6b','#6b777a'];
-const DEF={begin:'09:00',goal:'18:00',est:30,rem:30,cals:[],logCal:'',excl:[],proj:[],places:[],fg:120,il:30,rate:10000,snd:true,nag:true,tdo:true,tdx:true,tdEx:null,
+const DEF={begin:'09:00',goal:'18:00',est:30,rem:30,cals:[],logCal:'',excl:[],proj:[],places:[],fg:120,il:30,rate:10000,snd:true,nag:true,odn:true,tdo:true,tdx:true,tdEx:null,
   mus:[{t:'ニンニン忍者',a:'騒音のない世界',u:'https://music.apple.com/jp/album/%E3%83%8B%E3%83%B3%E3%83%8B%E3%83%B3%E5%BF%8D%E8%80%85/1490857589?i=1490858778'}],mu:0,mum:false};
 const TD='Todoist';
 const WHY=['スマホ','動画','SNS','ネット','横になる','考えごと','その他'];
@@ -514,7 +514,7 @@ const pid=p=>p?.id||p?.event?.id||p?.eventId||(JSON.stringify(p||{}).match(/"id"
 function plain(h){if(!h)return'';const d=new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>|<\/(p|div|tr|li)>/gi,'\n').replace(/<\/td>/gi,' '),'text/html');return d.body.textContent.replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n').trim().slice(0,1500)}
 function toEv(e,cal){
   if(e.status==='cancelled'||e.attendees?.some(a=>a.self&&a.responseStatus==='declined'))return null;
-  const desc=e.description||'',mk=desc.match(/dandori(-log)?:([\w-]+)/);if(mk){if(!mk[1])S.remEv.set(mk[2],e.id);return null}
+  const desc=e.description||'';if(desc.includes('tcu-od:'))return null;const mk=desc.match(/dandori(-log)?:([\w-]+)/);if(mk){if(!mk[1])S.remEv.set(mk[2],e.id);return null}
   const t=e.summary||'(無題)',cf=e.conferenceData?.entryPoints?.find(x=>/^https:/.test(x.uri))?.uri||e.hangoutLink||e.googleMeetUrl||'';
   if(e.start?.date)return{id:e.id,cal,t,all:1,d:e.start.date,d2:e.end?.date||addD(e.start.date,1)};
   if(!e.start?.dateTime)return null;const s=+new Date(e.start.dateTime),n=+new Date(e.end?.dateTime||s+30*MIN);
@@ -602,6 +602,29 @@ function remindR(r){const sig=r.at&&r.rem!=null?[r.t,r.at,r.est,r.rem,r.k,r.w,r.
     try{g=pid(body(await mcp.callTool(CAL,'create_event',{summary:x.t,startTime:iso(b),endTime:iso(b+x.est*MIN),recurrenceData:['RRULE:'+rr],overrideReminders:[{method:'popup',minutes:x.rem}],notificationLevel:'NONE',availability:'AVAILABILITY_FREE',description:'TCUの通知\ndandori:'+id})))}catch(e){remErr(e);return}}
   const y=cl(S.rt.get(r.id)||x);y.rgid=g.replace(/_\d{8}(T\d{6}Z)?$/,'');y.rsig=sig;if(S.rt.has(r.id)){S.rt.set(y.id,y);write('routines',y.id,y)}}),1500)}
 async function delEv(g,id,cal){g=g||S.remEv.get(id);if(!g||!mcp)return;try{await mcp.callTool(CAL,'delete_event',{eventId:g,...(cal?{calendarId:cal}:{}),notificationLevel:'NONE'});S.remEv.delete(id)}catch{}}
+/* overdue notices: one calendar entry per open task, one hour after its planned end, whose popups ring 15/30/45/60 minutes past it.
+   The same entry carries the 30-minute notice for tasks that remind() does not cover. The calendar itself is the record, so any device can tidy it */
+const OD='tcu-od:';let odT=0,odSig='',odAt=0,odRun=false;
+function odWant(){const w=new Map(),T=today();if(S.set.odn===false)return w;
+  for(const t of S.idx?.get(T)||[]){if(t.done||t.skip||t.z)continue;let s,e;
+    if(t.run){s=t.run-t.acc;e=s+t.est*MIN}else if(t.at&&!t.acc){s=at(T,t.at);e=s+t.est*MIN}else continue;
+    const base=e+60*MIN,r=t.rid&&S.rt.get(t.rid),done30=r?!!(r.at&&r.rem!=null):!!sigOf(t)||(t.gid?t.rem!=null:!t.tid),mins=[60-15,60-30,60-45,0];
+    if(!t.run&&!t.acc&&t.at&&!done30&&S.set.rem!=null)mins.push(Math.round((base-s)/MIN)+30);
+    w.set(t.id,{base,mins,sum:`⏱ ${String(t.t).slice(0,60)}｜${hm2(s)}〜${hm2(e)}`})}
+  return w}
+const odKey=w=>JSON.stringify([...w].map(([i,x])=>[i,x.base,x.sum,x.mins.length]));
+function odKick(){if(!mcp)return;clearTimeout(odT);odT=setTimeout(odSync,700)}
+async function odSync(){if(!mcp||odRun||!S.synced||!S.ready||(S.set.tdo&&!S.tdOk))return;
+  const want=odWant(),key=today()+odKey(want);if(key===odSig&&Date.now()-odAt<5*MIN)return;odRun=true;
+  try{const T=today(),have=[];let tok='';do{const p=body(await mcp.callTool(CAL,'list_events',{startTime:iso(at(T,'00:00')),endTime:iso(at(addD(T,2),'00:00')),pageSize:250,...(tok?{pageToken:tok}:{})}));
+      for(const e of p.events||[]){const m=(e.description||'').match(/tcu-od:([\w-]+)/);if(m)have.push({g:e.id,id:m[1],base:Date.parse(e.start?.dateTime),sum:e.summary})}tok=p.nextPageToken||''}while(tok);
+    const ok=new Set();
+    for(const h of have){const x=want.get(h.id);if(x&&!ok.has(h.id)&&Math.abs(h.base-x.base)<MIN&&h.sum===x.sum){ok.add(h.id);continue}await mcp.callTool(CAL,'delete_event',{eventId:h.g,notificationLevel:'NONE'})}
+    for(const[id,x]of want){if(ok.has(id)||x.base<=Date.now())continue;
+      await mcp.callTool(CAL,'create_event',{summary:x.sum,startTime:iso(x.base),endTime:iso(x.base+5*MIN),overrideReminders:x.mins.map(minutes=>({method:'popup',minutes})),notificationLevel:'NONE',availability:'AVAILABILITY_FREE',description:'TCUの通知（完了すると消える）\n'+OD+id})}
+    odSig=key;odAt=Date.now()
+  }catch(e){odSig='';console.warn('overdue notice',e?.code||e)}finally{odRun=false}
+  if(today()+odKey(odWant())!==key)odKick()}
 function logCal(id){const c=S.set.logCal;if(!c||!mcp)return;clearTimeout(logCal[id]);logCal[id]=setTimeout(()=>seq('l'+id,async()=>{
   const t=S.tasks.get(id);if(!t?.done||!t.st||t.z)return;const inp={calendarId:c,summary:t.t,startTime:iso(t.st),endTime:iso(Math.max(t.en,t.st+MIN)),notificationLevel:'NONE'};
   try{if(t.lgid)await mcp.callTool(CAL,'update_event',{eventId:t.lgid,...inp});else{const g=pid(body(await mcp.callTool(CAL,'create_event',{...inp,useDefaultReminders:false,description:`見積${t.est}分 / 実績${t.act}分${t.proj?' / '+t.proj:''}\ndandori-log:${id}`})));const y=cl(S.tasks.get(id)||t);y.lgid=g;if(S.tasks.has(id))put(y,true)}}
@@ -808,7 +831,7 @@ const DG=(()=>{let d=null,tm=0,eat=0;
   M.addEventListener('contextmenu',e=>{if(e.target.closest(SEL))e.preventDefault()});
 })();
 let rq=0;
-function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;sndUI();if(S.drag)return;index();note();
+function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;sndUI();if(S.drag)return;index();note();odKick();
   if(S.view==='board'){/* rebuilding empties parts of the board for a moment and the browser drops the scroll to the top: keep the reader's place */
     const M=$('#main'),keep=M.scrollTop,first=S.axS;hero();tools();cols();if(!(first&&!S.axS))M.scrollTop=keep}else if(S.view==='week')week();else if(S.view==='review')review();else if(S.view==='search')search();
   if(D.classList.contains('op')&&![...S.tasks.values()].some(t=>t.run&&!t.z))D.close();
@@ -874,6 +897,7 @@ function settings(){
   <details><summary>iPhoneのホーム画面に追加する</summary><ol><li>SafariでこのページのURLを開く <button class="btn" data-a="copy" data-x="${esc(APPURL)}">URLをコピー</button></li><li>共有ボタンから「ホーム画面に追加」を選ぶ</li><li>できたアイコンから開き、上の「接続」に接続コードを貼る。Safariで入れた分は引き継がれない</li></ol></details>
   <details><summary>押すだけでダラダラを始めるアイコンも作る</summary><ol><li><button class="btn" data-a="copy" data-x="${esc(APPURL)}#dara">開始用URLをコピー</button></li><li>Safariで開き、名前を「ダラダラ」にしてホーム画面に追加する</li><li>そのアイコンから開き、接続コードを貼る(最初の1回だけ)</li></ol></details></div>
   <h2>Todoist</h2><div class="set"><p id="tdst">${tdTx()}</p>
+  <label class="ckb"><input type="checkbox" id="s-odn" ${s.odn!==false?'checked':''}>終了予定を過ぎたら通知する（15・30・45・60分後）</label>
   <label class="ckb"><input type="checkbox" id="s-tdo" ${s.tdo?'checked':''}>Todoistと同期する</label>
   <label class="ckb"><input type="checkbox" id="s-tdx" ${s.tdx?'checked':''}>ここで追加したタスクをTodoistにも登録する</label>
   ${S.tpj.length?`<div><p class="hint">取り込むプロジェクト</p>${S.tpj.map(p=>`<label class="ckb"><input type="checkbox" class="s-tp" value="${esc(p.id)}" ${tdOut({pid:p.id})?'':'checked'}>${esc(p.inbox?'インボックス':p.n)}</label>`).join('')}</div>`:''}
@@ -1064,7 +1088,7 @@ D.addEventListener('input',e=>{const f=live[e.target.id];if(f){const v=e.target.
 D.addEventListener('change',e=>{const i=e.target.id,v=e.target.value;if(live[i]){clearTimeout(ft);saveF(live[i],v,false)}else if(i==='e-rep')setRep(v);else if(i==='e-all')S.all=e.target.checked;else if(i==='e-pl')saveF('place',v);else if(['e-d','e-est','e-at','e-rem','e-proj','e-st','e-en','e-act'].includes(i))saveF(i.slice(2),i==='e-proj'?v.trim():v)});
 $('#q').addEventListener('input',e=>{S.qs=e.target.value;search()});
 $('#v-set').addEventListener('change',e=>{const i=e.target.id,v=e.target.value;
-  if(i==='s-begin'&&v)editSet(s=>{s.begin=v});if(i==='s-goal')editSet(s=>{s.goal=v});if(i==='s-est')editSet(s=>{s.est=+v});if(i==='s-fg')editSet(s=>{s.fg=+v});if(i==='s-il')editSet(s=>{s.il=+v});if(i==='s-rate')editSet(s=>{s.rate=Math.max(0,+v||0)});if(i==='s-tdo'){const c=e.target.checked;editSet(s=>{s.tdo=c});if(c)pullT(true);settings()}if(i==='s-tdx'){const c=e.target.checked;editSet(s=>{s.tdx=c})}if(e.target.classList.contains('s-tp')){const a=$$('.s-tp').filter(x=>!x.checked).map(x=>x.value);editSet(s=>{s.tdEx=a})}if(i==='s-mum'){const c=e.target.checked;S.muf=false;editSet(s=>{s.mum=c})}if(i==='s-nag'){const c=e.target.checked;editSet(s=>{s.nag=c})}if(i==='s-snd'){const c=e.target.checked;editSet(s=>{s.snd=c});chime(659,988)}if(i==='s-rem')editSet(s=>{s.rem=v===''?null:+v});if(i==='s-log')editSet(s=>{s.logCal=v});
+  if(i==='s-begin'&&v)editSet(s=>{s.begin=v});if(i==='s-goal')editSet(s=>{s.goal=v});if(i==='s-est')editSet(s=>{s.est=+v});if(i==='s-fg')editSet(s=>{s.fg=+v});if(i==='s-il')editSet(s=>{s.il=+v});if(i==='s-rate')editSet(s=>{s.rate=Math.max(0,+v||0)});if(i==='s-odn'){const c=e.target.checked;editSet(s=>{s.odn=c})}if(i==='s-tdo'){const c=e.target.checked;editSet(s=>{s.tdo=c});if(c)pullT(true);settings()}if(i==='s-tdx'){const c=e.target.checked;editSet(s=>{s.tdx=c})}if(e.target.classList.contains('s-tp')){const a=$$('.s-tp').filter(x=>!x.checked).map(x=>x.value);editSet(s=>{s.tdEx=a})}if(i==='s-mum'){const c=e.target.checked;S.muf=false;editSet(s=>{s.mum=c})}if(i==='s-nag'){const c=e.target.checked;editSet(s=>{s.nag=c})}if(i==='s-snd'){const c=e.target.checked;editSet(s=>{s.snd=c});chime(659,988)}if(i==='s-rem')editSet(s=>{s.rem=v===''?null:+v});if(i==='s-log')editSet(s=>{s.logCal=v});
   if(e.target.classList.contains('s-cal')){const a=$$('.s-cal:checked').map(x=>x.value);editSet(s=>{s.cals=a});pull(true)}});
 let nt;$('#v-review').addEventListener('input',e=>{if(e.target.id!=='nt')return;const v=e.target.value,d=today();S.notes.set(d,{x:v});clearTimeout(nt);nt=setTimeout(()=>write('notes',d,{x:v}),700)});
 document.addEventListener('keydown',e=>{if(D.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey)return;if(e.key==='n'){e.preventDefault();ti.focus()}if(e.key==='/'){e.preventDefault();view('search')}});
@@ -1087,7 +1111,7 @@ async function start(h){h=h||{};
   const c=ls.get('cache',null);if(c){for(const t of c.t||[])snapD.set(t.id,t);for(const r of c.r||[])S.rt.set(r.id,r);S.set={...DEF,...c.s};S.ev=c.ev||[];S.evR=c.evR||null;S.td=c.td||[];S.tpj=c.tpj||[];S.tids=new Set(S.td.map(e=>e.id));S.ready=true}
   for(const[k,d]of queue)if(k.startsWith('tasks/'))loc.set(k.slice(6),d);
   merge();index();{const p=plan(today()),b=$('#boot-l');if(b&&(p.n||S.od.length))b.textContent=`${dl(today())}　任務${p.n}件${S.od.length?'・期限切れ'+S.od.length+'件':''}`;setTimeout(()=>$('#boot')?.remove(),2000)}if(h.v&&h.v!=='board')view(h.v);
-  let day=today();setInterval(tick,1000);setInterval(()=>{const T=today();if(T!==day){day=T;S.di=0;S.fold=null;pull(true)}if(S.view==='board'||S.view==='week')render();nudge();pull();pullT()},20000);
+  let day=today();setInterval(tick,1000);setInterval(()=>{const T=today();if(T!==day){day=T;S.di=0;S.fold=null;pull(true)}if(S.view==='board'||S.view==='week')render();nudge();pull();pullT();odKick()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){odSig='';odKick()}});
   const use=async n=>{try{return await window.claude?.use?.(n)}catch{return null}};
   use('sample').then(x=>{S.sm=x;render();const v=ls.get('ai',null);if(v&&!ti.value){ti.value=v;size();ls.set('ai',null)}});
   use('downloads').then(d=>{dls=d});
