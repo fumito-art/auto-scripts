@@ -1,4 +1,4 @@
-// 声(収録した台詞と読み上げ)、効果音、部屋の音。すべて機械の合成音
+// 声(収録した台詞と読み上げ)、効果音、BGM。すべて機械の合成音
 const Snd = (() => {
   let ac, amb, on = false, run = 0, tts = null, ready = false; const el = new Audio(); el.preload = 'auto';
   const X = { get on() { return on }, talking: false, onTalk() { }, set, unlock, line, speak, stop, fx, room };
@@ -44,12 +44,13 @@ const Snd = (() => {
     if (k === 'rise') [196, 294, 392, 587, 784].forEach((f, i) => { osc(f, t + i * .16, .1, 2.2, 'triangle'); osc(f * 2, t + i * .16, .025, 2.4) });
     if (k === 'page') puff(t, .22, .18, 3200);
   }
-  // 部屋の音。階級ごとに、雨・朝・夜の街などが変わる(ごく小さく)
+  // BGM。雑音は使わず、ゆっくり移る静かな和音だけ(設定で入れた時に鳴る)
+  const CHORDS = [[130.81, 196, 329.63], [110, 164.81, 261.63], [87.31, 174.61, 261.63], [98, 196, 293.66]];
   function room(k) {
-    if (amb) { const a = amb; amb = null; try { a.g.gain.linearRampToValueAtTime(0, ac.currentTime + 1); setTimeout(() => { a.s.stop(); clearInterval(a.i) }, 1200) } catch { } }
-    if (!k || !on || !ac) return; const P = { 1: [2600, .055], 2: [700, .03], 3: [420, .035], 4: [300, .05], 5: [260, .035], 6: [380, .025], 7: [220, .05], 8: [900, .035] }[k] || [400, .03];
-    const s = ac.createBufferSource(), g = ac.createGain(), q = ac.createBiquadFilter(); s.buffer = noise(); s.loop = true; q.type = k === 1 ? 'highpass' : 'lowpass'; q.frequency.value = k === 1 ? 900 : P[0]; g.gain.value = 0; g.gain.linearRampToValueAtTime(P[1] * (k === 1 ? 2.2 : 1), ac.currentTime + 2); s.connect(q).connect(g).connect(ac.destination); s.start();
-    amb = { s, g, i: setInterval(() => { if (on && ac.state === 'running' && !document.hidden && k === 1 && Math.random() < .7) osc(1400 + Math.random() * 1800, ac.currentTime, .006, .05) }, 420) };
+    if (amb) { const a = amb; amb = null; clearInterval(a.i); try { a.g.gain.setTargetAtTime(0, ac.currentTime, .25); setTimeout(() => a.os.forEach(o => o.stop()), 1200) } catch { } }
+    if (!k || !on || !ac) return; const g = ac.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(1, ac.currentTime, 1.5); g.connect(ac.destination);
+    const os = CHORDS[0].map((f, i) => { const o = ac.createOscillator(), v = ac.createGain(); o.type = 'sine'; o.frequency.value = f; v.gain.value = [.022, .014, .008][i]; o.connect(v).connect(g); o.start(); return o });
+    let c = 0; amb = { g, os, i: setInterval(() => { if (ac.state !== 'running') return; c = (c + 1) % CHORDS.length; os.forEach((o, i) => o.frequency.setTargetAtTime(CHORDS[c][i], ac.currentTime, 1.2)) }, 12000) };
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { ac?.suspend?.(); } else if (on) ac?.resume?.() });
   return X;
